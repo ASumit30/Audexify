@@ -4,7 +4,7 @@ function image(name){
  if(covers.has(name))return covers.get(name)
  const canvas=document.createElement('canvas');canvas.width=canvas.height=150
  const c=canvas.getContext('2d'),r=randomSeed(hash(name))
- const schemes=[['#171735','#887ac9','#ffb1da'],['#12070e','#b72027','#ffa261'],['#111523','#145992','#a8e9ee'],['#130f1c','#bd703d','#ffebae'],['#162622','#54887f','#e6edff'],['#050409','#464655','#eeedfa'],['#140c30','#9051fe','#ff87a1']]
+ const schemes=coverSchemes
  let [l,m,h]=schemes[hash(name)%schemes.length],g=c.createLinearGradient(0,0,45,155)
  g.addColorStop(0,l);g.addColorStop(.6,m);g.addColorStop(1,h);c.fillStyle=g;c.fillRect(0,0,150,150)
  c.fillStyle=h;c.beginPath();c.arc(30+r()*95,30+r()*62,9+r()*45,0,7);c.fill()
@@ -29,8 +29,8 @@ function wave(canvas){
  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return
  let scale=Math.min(devicePixelRatio*1.35,2.5);canvas.width=w*scale;canvas.height=h*scale
  const c=canvas.getContext('2d'),rand=randomSeed(78)
- c.scale(scale,scale);c.globalCompositeOperation='lighter'
- const hue={Violet:252,Mint:171,Apricot:28,Azure:214,Rose:327}[config.accent]
+ c.scale(scale,scale);canvas.style.filter=config.accent==='Mono'?'grayscale(1)':'';c.globalCompositeOperation='lighter'
+ const hue={Mono:222,Violet:252,Mint:171,Apricot:28,Azure:214,Rose:327}[config.accent]
  for(let layer=0;layer<3;layer++){
   for(let i=0;i<115;i++){
    let t=i/114,phase=t*1.25+layer*1.8

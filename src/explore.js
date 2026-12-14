@@ -42,7 +42,7 @@ const heart=k=>sq('favorite','heart','Toggle local favourite',k,'heart '+(favori
 function detail(arg){
  const [k,id]=JSON.parse(arg),r=S[k].find(x=>x.id===id)
  if(!r)return toast('Outside the selected range')
- theme(r.name)
+ theme(r.k==='artist'?r.name:r.album||r.name)
  const a=S.m.filter(e=>keyOf(e,k)===id),hours=Array(24).fill(0),before=[],after=[]
  let run=0,best=0,last,gap=0,comeback='',matches=new Set(a)
  for(let i=0;i<S.a.length;i++){
@@ -58,6 +58,7 @@ function detail(arg){
  const trend=series(a,'month').sort((a,b)=>b[1]-a[1])[0],sk=knownRate(a,'skipped'),lengths=a.filter(e=>e.duration)
  const monthly=[...group(S.m,e=>e.day.slice(0,7))].slice(-12).map(([m,ev])=>[m,rank(ev,k).findIndex(z=>z.id===id)+1]).filter(z=>z[1])
  modal(r.name,`<div class="line">${cover(r,'bigcover')}<div class="grow"><b>${esc(r.artist||'Artist profile')}</b><p class="small">${k==='track'?esc(r.album)+' · ':''}#${S[k].indexOf(r)+1} by ${orderNames[order].toLowerCase()}</p><p class="small">${date(r.firstDay)} – ${date(r.lastDay)}</p></div>${heart(arg)}</div>`+
+ (k==='track'?`<div class="wrap">${addButton(r,true)}${btn('goArt','Design a story','studio','btn',arg)}${btn('pin','Pin memory','plus','btn',arg)}</div>`:'')+
  statsGrid([['Time',dur(r.ms),'clock'],['Plays',fmt(r.plays),'track'],['Events',fmt(r.events),'wave'],['Skips',sk.n?Math.round(sk.rate)+'%':'—','next']])+
  chart(a,'month',165)+lifecycle(a,k)+note(`Peak month <b>${trend[0]}</b> · Peak hour <b>${pad(hours.indexOf(Math.max(...hours)))}:00</b><br>${percent(r.ms,sum(S.m))} of music time · ${k==='track'?best+' consecutive qualified plays · ':''}${gap>=DAY?'Longest gap '+Math.floor(gap/DAY)+' days, back on '+date(comeback):'No full-day gap'}<br>90% completion · ${lengths.length?percent(lengths.filter(e=>e.ms>=.9*e.duration).length,lengths.length)+' of '+lengths.length+' known durations':'duration unavailable'}`)+
  `<details><summary>Monthly positions by time · last 12 active months</summary>${monthly.map(([m,n])=>m+' #'+n).join(' · ')||'No matches'}</details>`+
@@ -77,10 +78,10 @@ function timeline(){
  const f=historyFilter,first=S.a[0],last=S.a.at(-1)
  const opt=(k,label,list)=>select('hist-'+k,{'':label,...opts(list||[...new Set(S.a.map(e=>e[k]))].sort())},f[k]||'',label)
  const onDay=S.a.filter(e=>e.day.slice(5)===(f.md||today().slice(5)))
- return header('Time machine')+(!first?emptyPage():
+ return header('Time machine')+(!first?emptyPage():monthJourney()+
  grid(panel('First recorded',esc(first.track)+'<br><small>'+date(first.day)+' · '+esc(first.artist)+'</small>')+panel('Latest recorded',esc(last.track)+'<br><small>'+date(last.day)+' · '+esc(last.artist)+'</small>')+panel('On this day',esc(onDay.length?onDay.length+' events · '+dur(sum(onDay)):'No matches')+'<br>'+btn('onDay','Pick a birthday or date','','plain')),'three')+
  panel('Playback history',`<div class="stack"><div class="wrap">${searchBox('term','Search your history',term)}${btn('historyCsv','CSV','down')}${btn('playlistFrom','Build playlist','plus','btn add')}</div><div class="wrap">${opt('type','All media')+opt('platform','All platforms')+(config.mask?'':opt('country','All countries'))+select('hist-hour',{'':'All hours',...Object.fromEntries(Array.from({length:24},(_,i)=>[i,pad(i)+':00']))},f.hour??'','End hour')+select('hist-flag',{'':'All flags',skipped:'Skipped',offline:'Offline',private:'Private',shuffle:'Shuffle'},f.flag||'','Playback flag')}<input type="number" min="0" style="width:122px" placeholder="Min seconds" aria-label="Minimum seconds" id="hist-min" value="${esc(f.min)}">${f.md?'<span class="badge">'+esc(f.md)+'</span>':''}${f.entity?'<span class="badge">Selected '+f.entity[0]+'</span>':''}${btn('resetHistory','Reset','','plain')}</div><div id="matches">${historyMatches()}</div></div>`)+
- panel('Memory vault',`<p class="small">Private notes and photos stay in this session unless you save your workspace.</p>${memories.map((m,i)=>`<div class="card"><div class="between"><b>${esc(m.day)}</b>${sq('removeNote','close','Remove memory',i)}</div>${esc(m.text)}${m.photo?'<img style="max-height:220px;max-width:100%;display:block" alt="Memory" src="'+esc(m.photo)+'">':''}</div>`).join('')}`,btn('addNote','Add memory','plus','btn add'))+
+ panel('Memory vault',`<p id="vault" class="small">Private notes and photos stay in this session unless you save your workspace.</p>${memories.map((m,i)=>`<div class="card"><div class="between"><b>${esc(m.day)}</b>${sq('removeNote','close','Remove memory',i)}</div>${esc(m.text)}${m.photo?'<img style="max-height:220px;max-width:100%;display:block" alt="Memory" src="'+esc(m.photo)+'">':''}</div>`).join('')}`,btn('addNote','Add memory','plus','btn add'))+
  panel('Your music autobiography',[...group(S.m,e=>e.day.slice(0,4))].map(([y,a])=>{
   let top=rank(a)[0]
   return `<p class="bar"><b class="accent">${y}</b> · You spent ${dur(sum(a))} with ${rank(a,'artist').length} credited artists. ${esc(top.track||top.name)} by ${esc(top.artist)} took the lead with ${dur(top.ms)}.</p>`

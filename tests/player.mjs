@@ -1,0 +1,84 @@
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+const host='https://example.test',location={origin:host}
+const html=fs.readFileSync('dist/player.html','utf8')
+const code=html.split('<script>')[1].split('</script>')[0]
+const id='abcdefghijklmnopqrstuv'
+const track={name:'Test',type:'track',id,uri:'spotify:track:'+id,artists:[{name:'Fixture'}]}
+class Element{
+ constructor(){this.children=[];this.checked=true;this.value='';this.textContent=''}
+ append(c){this.children.push(c)}
+ replaceChildren(){this.children=[]}
+ setAttribute(){}
+ querySelector(){return this.children[1]}
+ button(t){const b=this.children.find(c=>c.textContent===t);assert.ok(b,t);return b.onclick()}
+}
+const controls=new Map()
+function el(key){if(!controls.has(key))controls.set(key,new Element());return controls.get(key)}
+let auth,channel,message,mode=0
+const calls=[],signals=[],parent={postMessage:m=>signals.push(m)}
+class MockChannel{
+ constructor(n){this.name=n;channel=this}
+ postMessage(){}
+ close(){}
+}
+const context=vm.createContext({window:{isSecureContext:true,BroadcastChannel:MockChannel,open:()=>({location:{replace:url=>auth=new URL(url)}}),addEventListener:(_,f)=>message=f},
+ parent,document:{getElementById:el,createElement:()=>new Element(),body:{style:{setProperty(){}}}},
+ URLSearchParams,location,crypto,TextEncoder,btoa,clearTimeout,setTimeout,clearInterval,setInterval:()=>1,BroadcastChannel:MockChannel,
+ fetch:async(url,init)=>{
+  calls.push([url,init])
+  if(url.endsWith('/token')){
+   const verifier=init.body.get('code_verifier')
+   assert.equal(createHash('sha256').update(verifier).digest('base64url'),auth.searchParams.get('code_challenge'))
+   assert.equal(init.body.get('redirect_uri'),host+'/callback')
+   assert.equal(init.body.get('code'),'fixture')
+   assert.equal(init.body.get('client_secret'),null)
+   return Response.json({access_token:'test',expires_in:3600})
+  }
+  assert.equal(init.headers.Authorization,'Bearer test')
+  assert.ok(url.startsWith('https://api.spotify.com/v1/'))
+  if(mode)return new Response(null,{status:mode})
+  if(url.endsWith('/me/player'))return Response.json({is_playing:true,item:track})
+  if(url.includes('/search?'))return Response.json({tracks:{items:[track]}})
+  if(url.endsWith('/me/playlists'))return Response.json({type:'playlist',name:'Fixture',id})
+  return new Response(null,{status:204})
+ }})
+vm.runInContext(code,context)
+assert.equal(calls.length,0)
+assert.equal(signals[0].action,'ready')
+await el('authorize').onclick()
+assert.equal(auth.origin,'https://accounts.spotify.com')
+assert.equal(auth.searchParams.get('code_challenge_method'),'S256')
+assert.ok(auth.searchParams.get('state').length>=48)
+channel.onmessage({data:{state:'wrong',code:'fixture'}})
+assert.equal(calls.length,0)
+const valid={data:{state:auth.searchParams.get('state'),code:'fixture'}}
+channel.onmessage(valid);channel.onmessage(valid)
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(calls.filter(([p])=>p.endsWith('/token')).length,1)
+assert.equal(el('playing').textContent,'Now playing')
+el('search').value='fixture & more'
+await el('submit').onclick()
+assert.ok(calls.at(-1)[0].includes('fixture%20%26%20more'))
+const result=el('results').children[1]
+await result.button('Queue')
+assert.ok(calls.at(-1)[0].includes('/me/player/queue?uri=spotify%3Atrack%3A'))
+message({source:parent,origin:'https://invalid.test',data:{uris:[track.uri]}})
+assert.ok(el('send').hidden)
+message({source:parent,origin:host,data:{uris:['bad',track.uri]}})
+assert.equal(el('count').textContent,'1 selected track')
+assert.equal(calls.length,4)
+el('writes').children[1].value='Test playlist'
+await el('writes').button('Create private playlist')
+assert.deepEqual(JSON.parse(calls.at(-2)[1].body),{name:'Test playlist',public:false})
+assert.deepEqual(JSON.parse(calls.at(-1)[1].body),{uris:[track.uri]})
+assert.equal(calls.at(-1)[0],'https://api.spotify.com/v1/playlists/'+id+'/items')
+for(const [status,re] of [[403,/Access denied/],[404,/device/],[429,/rate limit/i]]){
+ mode=status;await el('submit').onclick();assert.match(el('status').textContent,re)
+}
+el('disconnect').onclick()
+assert.equal(signals.at(-1).action,'disconnect')
+assert.equal(vm.runInContext('access',context),'')
+console.log('PASS mocked PKCE, invalid and replayed state, playback, search, queue, URI validation, private playlist writes, error states and disconnect')

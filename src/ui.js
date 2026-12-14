@@ -4,6 +4,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US'),dur=n=>n>=3600000?(n/3600000)
 const date=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—'
 const percent=(x,n)=>!n?'—':x>0&&x/n<.005?'under 1%':x<n&&x/n>.995?'>99%':Math.round(100*x/n)+'%',pad=x=>String(x).padStart(2,'0')
 const paths={
+ queue:'M3 5h18M3 11h12M3 17h8M16 16v6l5-3z',arrow:'M4 12h16m-7-7 7 7-7 7',external:'M6 18 18 6M6 6h12v12',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
  home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  track:'M9 18V5l12-2v13M9 9l12-2M9 18a3.5 2.7 0 1 0-7 0 3.5 2.7 0 1 0 7 0M21 16a3.5 2.7 0 1 0-7 0 3.5 2.7 0 1 0 7 0',
  artist:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-4 8-4t8 4v2',
@@ -34,8 +35,8 @@ const paths={
 }
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]||paths.wave}"/></svg>`
 const brand=`<svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><path d="M3 23l4-9m2 16L20 5m-4 27 10-23m-2 20 7-15m1 10 3-6" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/></svg><span>Audexify</span>`
-const names={home:'Overview',track:'Tracks',artist:'Artists',album:'Albums',timeline:'Time machine',analytics:'Analytics',research:'Research mode',dna:'Music DNA',library:'Library',device:'Devices',privacy:'Privacy',studio:'Creative studio',friends:'Compare',game:'Music arcade',ask:'Ask Audexify',data:'Data centre',settings:'Settings'}
-const groups=[['',['home','timeline','ask']],['Your music',['track','artist','album','library']],['Intelligence',['analytics','dna','device','privacy','research']],['Play & create',['studio','friends','game']]]
+const names={queue:'Queue',home:'Overview',track:'Tracks',artist:'Artists',album:'Albums',timeline:'Time machine',analytics:'Analytics',research:'Research mode',dna:'Music DNA',library:'Library',device:'Devices',privacy:'Privacy',studio:'Creative studio',friends:'Compare',game:'Music arcade',ask:'Ask Audexify',data:'Data centre',settings:'Settings'}
+const groups=[['',['home','timeline','ask']],['Your music',['track','artist','album','library','queue']],['Intelligence',['analytics','dna','device','privacy','research']],['Play & create',['studio','friends','game']]]
 const btn=(act,label,ic='',cls='btn',arg='')=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${ic?icon(ic):''}${esc(label)}</button>`
 const sq=(act,ic,title,arg='',cls='')=>`<button class="square ${cls}" aria-label="${esc(title)}" title="${esc(title)}" data-act="${act}" data-arg="${esc(arg)}">${icon(ic)}</button>`
 const goBtn=(k,label='View all')=>btn('go',label,'','plain',k)
@@ -50,9 +51,9 @@ const empty=(s='No events in this selection.')=>`<div class="empty">${esc(s)}</d
 const note=s=>`<div class="note">${s}</div>`
 const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>'<th>'+esc(x)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 const orderNames={ms:'Listening time',plays:'Qualified plays',events:'Playback events',first:'First heard',last:'Recently heard'}
-const palette={Violet:['#b99cff','#6940be','166,128,255'],Azure:['#8abfff','#255ebe','93,165,255'],Rose:['#ffa9ce','#a82667','239,105,170'],Mint:['#6de4cf','#00735f','74,212,187'],Apricot:['#ffc693','#974100','234,147,80']}
-let config={zone:'local',light:false,adaptive:true,accent:'Violet',motion:true,compact:false,mask:true}
-let data=indexDates(demo(),config.zone),friends=[],snapshot=null,page='home',range='all',from='',to='',order='ms',part=0,term='',step='auto',historyFilter={},favorites=new Set(),memories=[],draft=[],cache={},S,periodName,callbacks=[],timer,quiz=null,score=0,rounds=0,quizType='mix',askResult,importMode,worker=null,artType='recap',ratio='4:5',design='Violet',subtitle='',hideTitles=false,artFont='Inter',replayIndex=0,sortMode='ms',libSearch='',playlistA=0,playlistB=1,chartUnit='month',focusArt='',eraIndex=0,comparePeriod='year',snapshotReport=null
+const palette={Mono:['#f3f3f1','#171717','220,220,218'],Violet:['#b99cff','#6940be','166,128,255'],Azure:['#8abfff','#255ebe','93,165,255'],Rose:['#ffa9ce','#a82667','239,105,170'],Mint:['#6de4cf','#00735f','74,212,187'],Apricot:['#ffc693','#974100','234,147,80']}
+let config={zone:'local',light:false,adaptive:true,nerd:false,intensity:'Calm',accent:'Mono',motion:true,compact:false,mask:true}
+let landing=true,slide=0,savedQueues=[],selectedTint='',data=blank(),friends=[],snapshot=null,page='home',range='all',from='',to='',order='ms',part=0,term='',step='auto',historyFilter={},favorites=new Set(),memories=[],draft=[],cache={},S,periodName,callbacks=[],timer,quiz=null,score=0,rounds=0,quizType='mix',askResult,importMode,worker=null,artType='chrome',ratio='9:16',design='Auto',subtitle='',hideTitles=false,artFont='Inter',replayIndex=0,sortMode='ms',libSearch='',playlistA=0,playlistB=1,chartUnit='month',focusArt='',eraIndex=0,comparePeriod='year',snapshotReport=null
 const today=()=>{let dt=new Date();return iso(+dt-dt.getTimezoneOffset()*60000)}
 const years=()=>[...new Set(data.events.map(e=>e.day.slice(0,4)))]
 function scope(d){
@@ -65,18 +66,23 @@ function getStats(){
  return cache.s
 }
 function theme(key=''){
- let id=config.adaptive&&key?Object.keys(palette)[hash(key)%5]:config.accent
- let colors=palette[id],b=document.body
- b.classList.toggle('light',config.light);b.classList.toggle('still',!config.motion)
- b.classList.toggle('compact',config.compact)
- b.style.setProperty('--ac',colors[Number(config.light)])
- b.style.setProperty('--rgb',colors[2])
+ const b=document.body,colors=palette[config.accent]||palette.Mono
+ b.classList.toggle('light',config.light&&!landing)
+ b.classList.toggle('still',!config.motion||config.intensity==='Reduced')
+ b.classList.toggle('compact',config.compact&&config.nerd)
+ b.classList.toggle('minimal',!config.nerd)
+ b.classList.toggle('immersive',config.intensity==='Immersive')
+ const tint=config.adaptive&&!landing&&(key?artColour(key):playerTint||selectedTint)
+ b.style.setProperty('--ac',tint?contrastTint(tint):colors[Number(config.light)])
+ b.style.setProperty('--rgb',tint?hexRGB(tint).join(','):colors[2])
+ b.classList.toggle('tinted',!!tint)
 }
-const noMotion=()=>!config.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+const noMotion=()=>!config.motion||config.intensity==='Reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches
 function nav(){
+ if(!config.nerd)return minimalNav()
  const navItem=k=>`<button class="navbtn ${page===k?'active':''}" ${page===k?'aria-current="page"':''} data-act="go" data-arg="${k}" title="${names[k]}">${icon(k)}<span>${names[k]}</span></button>`
  $('#side').inert=innerWidth<=960&&!document.body.classList.contains('menu');$('#side').innerHTML=`<button class="brand" data-act="go" data-arg="home" aria-label="Audexify home">${brand}</button>${groups.map(([n,items])=>(n?'<div class="navtag">'+n+'</div>':'')+items.map(navItem).join('')).join('')}<div class="sidefoot"><div class="divider"></div>${navItem('data')}${navItem('settings')}</div>`
- $('#top').innerHTML=`<div class="line">${sq('menu','menu','Toggle sidebar')}<button class="brand mobile" data-act="go" data-arg="home">${brand}</button><button class="search desktop" data-act="find">${icon('search')}<span class="grow cut">Search tracks, artists, albums…</span><kbd>Ctrl K</kbd></button></div><div class="line">${sq('find','search','Search','','mobile')}<button class="badge ${data.demo?'':'wide'}" data-act="go" data-arg="data">${icon(data.demo?'wave':'privacy')}${data.demo?'Demo data':'Local data'}</button>${sq('guide','info','How to get your data','','wide')}<button class="btn primary" data-act="import">${icon('up')}<span>Import<span class="wide"> data</span></span></button></div>`
+ $('#top').innerHTML=`<div class="line">${sq('menu','menu','Toggle sidebar')}<button class="brand mobile" data-act="go" data-arg="home">${brand}${data.demo?'<small class="demoTag">Demo</small>':''}</button><button class="search desktop" data-act="find">${icon('search')}<span class="grow cut">Search tracks, artists, albums…</span><kbd>Ctrl K</kbd></button></div><div class="line">${nerdToggle()}${sq('find','search','Search','','mobile')}<button class="badge ${data.demo?'':'wide'}" data-act="go" data-arg="data">${icon(data.demo?'wave':'privacy')}${data.demo?'Demo data':'Local data'}</button>${sq('guide','info','How to get your data','','wide')}<button class="btn primary" data-act="import">${icon('up')}<span>Import<span class="wide"> data</span></span></button></div>`
  $('#dock').innerHTML=['home','timeline','analytics','studio','more'].map((k,i)=>`<button data-act="${i===4?'menu':'go'}" data-arg="${k}" class="${page===k?'active':''}">${icon(k)}${['Home','History','Insights','Studio','More'][i]}</button>`).join('')
 }
 function header(title,extra='',filters=true){
@@ -93,16 +99,19 @@ function modal(title,html){
  if(!m.open)m.showModal()
  m.scrollTop=0
 }
-function closeModal(){if(worker){worker.terminate();worker=null}$('#modal').close();$('#modal').innerHTML='';theme()}
+function closeModal(){preparedFile=null;if(worker){worker.terminate();worker=null}$('#modal').close();clearTimeout(find.timer);$('#modal').innerHTML='';theme()}
 function go(k){
+ if(landing){stopLanding();landing=false}
  closeModal();document.body.classList.remove('menu')
  page=k;part=0;term='';historyFilter={};quiz=null;askResult=null;replayIndex=0
  render();window.scrollTo(0,0)
 }
 function render(){
+ document.body.classList.toggle("landing",landing)
+ if(landing)return welcome()
  clearInterval(timer);timer=null;theme();S=getStats();nav()
  document.title='Audexify · '+names[page]
- const pages={home,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,friends:compare,game,ask,data:centre,settings}
+ const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,friends:compare,game,ask,data:centre,settings}
  $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')}</footer></div>`
- if(page==='home')applyLayout();visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn()
+ if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn()
 }

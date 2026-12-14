@@ -41,7 +41,7 @@ function library(){
  (!ps.length&&!data.library.length?note('Import saved library and playlist JSON to explore your collection. You can also build playlists from the time machine.'):'')+
  statsGrid([['Saved tracks',fmt(data.library.length),'track'],['Playlists',ps.length,'library'],['Unheard in range',S.m.length?missing.length:'—','headphones'],['Overlapping pairs',pairs.length,'friends']])+
  panel('Playlist builder',`<div id="builder" class="stack">${ps.length?`<div class="wrap">${select('playlistA',sel,playlistA,'Playlist A')+btn('loadList','Load','plus','btn add')+select('playlistB',sel,playlistB,'Playlist B')+btn('mergeList','Merge')+btn('intersect','Common')}</div>`:''}<div class="wrap">${btn('pickTop','Top 25 tracks','track')+btn('splitList','Split in half')+btn('sortDraft','Sort A–Z')+btn('clearDraft','Clear')}</div>
- ${draft.length?`<div><b>${draft.length} tracks</b> · <small>Showing first 50</small>${draft.slice(0,50).map((v,i)=>`<div class="between bar"><span class="cut">${i+1}. ${esc(v.track)} · ${esc(v.artist)}</span>${sq('removeDraft','close','Remove',i)}</div>`).join('')}</div><div class="wrap">${['CSV','JSON','M3U','URI'].map(x=>btn('exportList',x,'down','btn',x)).join('')}</div>`:empty('Load a playlist, choose your top songs or add tracks below.')}</div>`)+
+ ${draft.length?`<div><b>${draft.length} tracks</b> · <small>Showing first 50</small>${draft.slice(0,50).map((v,i)=>`<div class="between bar"><span class="cut">${i+1}. ${esc(v.track)} · ${esc(v.artist)}</span>${sq('removeDraft','close','Remove',i)}</div>`).join('')}</div><div class="wrap">${btn('draftQueue','Add to queue','queue')}${['CSV','JSON','M3U','URI'].map(x=>btn('exportList',x,'down','btn',x)).join('')}</div>`:empty('Load a playlist, choose your top songs or add tracks below.')}</div>`)+
  (data.library.some(t=>t.saved)?panel('Saved library growth',table(['Month','Saved in month','Running total'],libraryGrowth())):'')+panel('Saved music',`<div class="wrap">${searchBox('libSearch','Search saved music and playlists',libSearch)}${missing.length&&S.m.length?btn('unheard','Unheard CSV','down'):''}</div><div id="matches">${libResults()}</div><details><summary>Saved albums and artists</summary>${esc([...data.albums,...data.artists].join(' · ')||'No album or artist list found.')}</details>`)+
  panel('Playlist contents',table(['Playlist','Tracks','Duplicates','Heard',''],ps.map((p,i)=>[esc(p.name),p.tracks.length,p.tracks.length-uniq(p.tracks).length,S.m.length?p.tracks.filter(heardTestCached).length:'—',btn('listCsv','CSV','down','btn',i)]))+'<small>Heard counts matches to playlist contents, regardless of playback source.</small>')+
  panel('Playlist overlap',pairs.length?table(['A','B','Shared'],pairs.sort((a,b)=>b[2]-a[2]).slice(0,50).map(([a,b,n])=>[esc(a),esc(b),n])):empty('No overlapping playlists.'))
@@ -60,7 +60,7 @@ function fieldTable(fields){
 }
 function privacy(){
  const d=data
- return header('Privacy observatory','',false)+note('Analysis takes place on this device. No login to Spotify, trackers, cloud analysis or remote artwork. Use the offline file for a disconnected session.')+
+ return header('Privacy observatory','',false)+note('Analysis takes place on this device. Your files stay here. Optional Spotify controls open a separate network-enabled player. Only approved searches and actions go to Spotify. Use the offline file for a disconnected session.')+
  statsGrid([['Files',d.files.length,'data'],['Categories',new Set(d.files.map(f=>f.kind)).size,'library'],['Sensitive fields',d.fields.filter(v=>v.sensitive).length,'privacy','Sampled field entries'],['Invalid events',d.bad,'info']])+
  panel('What your files contain',table(['Category','Files','Items or keys'],[...group(d.files,v=>v.kind)].map(([k,a])=>[esc(k),a.length,fmt(a.reduce((n,v)=>n+v.count,0))]))+
  '<br><details><summary>Field inventory and sensitivity</summary><p class="small">Category rules use filenames and structure. Field names are sampled to depth 6, up to 500 items per array within a work limit. Labels are heuristic. Account values are discarded.</p>'+fieldTable(d.fields)+'</details>')+
@@ -95,13 +95,19 @@ function compare(){
  }).sort((a,b)=>b[1]-a[1]).slice(0,100))+'<small>¹ Sum of qualified plays. Shared days indicate the same calendar date, regardless of time.</small>')
 }
 function ask(){
- const examples=['How many times did I listen to Track 10?','What was my top song in 2024?','What did I listen to on 30 May 2025?','How many hours after midnight?','Which artists did I stop listening to?','What is my skip rate?','What was my first song?','What is my longest streak?', "Songs played more than 100 times I haven't heard this year"]
+ const examples=['Queue my songs at 2am','Make a night drive queue','How many times did I listen to Track 10?','What was my top song in 2024?','What did I listen to on 30 May 2025?','How many hours after midnight?','Which artists did I stop listening to?','What is my skip rate?','What was my first song?','What is my longest streak?', "Songs played more than 100 times I haven't heard this year"]
  return header('Ask Audexify')+panel('Search your listening history',`<div class="stack"><div class="wrap"><input class="grow" id="question" aria-label="Question" placeholder="Ask about a song, date or habit…">${btn('query','Ask','ask','btn primary')}</div><div class="wrap">${examples.map(x=>btn('query',x,'','tab',x)).join('')}</div><div id="answer" aria-live="polite"></div></div>`)+note('Offline rules support the question patterns above. Dates narrow the selected period. Try a title followed by “by” and the artist to distinguish recordings. For more control use the time machine.')+goBtn('timeline','Open advanced filters')
 }
 function answer(q){
- $('#question').value=q;askResult=query(q,S.a)
+ $('#question').value=q
+ if(/\b(queue|mix|playlist)\b/i.test(q)||/^songs (at|on|from|by|in) /i.test(q)){
+  const result=planQueue(q,S)
+  $('#answer').innerHTML=`<h2>${esc(result.label)}</h2>${result.hits.length?rows(result.hits,5,'ms')+btn('plannedQueue','Add '+result.hits.length+' to queue','queue','btn primary',q):empty('No matching tracks in this date range.')}`
+  return
+ }
+ askResult=query(q,S.a)
  let a=askResult.a
- $('#answer').innerHTML=`<h2 class="accent">${esc(askResult.label)}</h2>${a.length?`<div class="bar">${fmt(a.length)} matched event${a.length===1?'':'s'} · ${fmt(a.filter(qual).length)} qualified · ${dur(sum(a))}</div>${rows(rank(music(a)),3,'ms')}${eventTable(a.slice(0,10))}<div class="wrap">${btn('answersCsv','All matches','down')}${btn('queryList','Build playlist','plus','btn add')}</div>`:''}`
+ $('#answer').innerHTML=`<h2 class="accent">${esc(askResult.label)}</h2>${a.length?`<div class="bar">${fmt(a.length)} matched event${a.length===1?'':'s'} · ${fmt(a.filter(qual).length)} qualified · ${dur(sum(a))}</div>${rows(rank(music(a)),3,'ms')}${eventTable(a.slice(0,10))}<div class="wrap">${btn('answersCsv','All matches','down')}${btn('answerQueue','Add to queue','queue')+btn('queryList','Build playlist','plus','btn add')}</div>`:''}`
 }
 function nextQuiz(){
  const pick=a=>a[Math.floor(Math.random()*a.length)]

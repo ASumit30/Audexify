@@ -1,43 +1,17 @@
 const templates={recap:'Personal Wrapped',receipt:'Listening receipt',festival:'Dream festival',passport:'Music passport',ticket:'Concert ticket',orbit:'Solar system',dna:'Music identity',bingo:'Song bingo',records:'Record book',timeline:'Music timeline',vinyl:'Vinyl sleeve',news:'Music newspaper',clock:'Listening clock',yearbook:'Yearbook',group:'Friendship recap'}
-function studio(){
- let filters=header('Creative studio')
- if(!S.a.length)return filters+emptyPage()
- if(artType==='group'&&!friends.length)artType='recap'
- const subject=focusArt?JSON.parse(focusArt):null
- const list=Object.fromEntries(Object.entries(templates).filter(([k])=>k!=='group'||friends.length))
- return filters+grid(panel('Design your recap',`<div class="stack">
- ${subject?note('Focused on '+esc(S[subject[0]].find(v=>v.id===subject[1])?.name||'selection')+' '+btn('clearFocus','Reset','','plain')):''}
- <label>Template ${select('artType',list,artType,'Template')}</label>
- <label>Format ${select('ratio',{'4:5':'Post · 4:5','9:16':'Story · 9:16','1:1':'Square · 1:1','16:9':'Wallpaper · 16:9'},ratio,'Format')}</label>
- <label>Palette ${select('design',opts(Object.keys(palette)),design,'Palette')}</label>
- <label>Typography ${select('artFont',opts(['Inter','Georgia','monospace']),artFont,'Typography')}</label>
- <input id="subtitle" placeholder="Custom headline" aria-label="Custom headline" maxlength="48" value="${esc(subtitle)}">
- <label><input type="checkbox" id="hideTitles" ${hideTitles?'checked':''}>Hide track and artist names</label>
- <small>Preview the final image before sharing. Your headline, dates and music patterns may identify you.</small>
- <div class="wrap">${btn('png','Save PNG','down','btn primary')+btn('pdf','Save PDF','down')+btn('book','Recap book','album')}</div>
- <small>${friends.length?'Group recap available.':'Add a listener in Compare for a group recap.'}</small></div>`)+
- `<div style="max-width:510px;width:100%;margin:auto;align-self:center" class="pile"><canvas class="poster tilt" id="art" aria-label="Live recap preview"></canvas></div>`)+
- panel('More designs',grid(Object.entries(list).filter(([k])=>k!==artType).map(([k,n])=>`<button data-act="template" data-arg="${k}" class="stack"><canvas data-style="${k}" class="poster" aria-label="${n}"></canvas><b>${n}</b></button>`).join(''),'four'))
-}
-function drawPosters(){
- let s=S
- if(focusArt){
-  let [k,id]=JSON.parse(focusArt)
-  s=totals(S.m.filter(e=>keyOf(e,k)===id))
- }
- poster($('#art'),artType,s)
- all('[data-style]').forEach(c=>poster(c,c.dataset.style,s,true))
-}
 function poster(canvas,type,s,tiny=false,book=false){
+ if(Object.hasOwn(editions,type))return drawEdition(canvas,type,s,tiny)
+ const colors=editionColours(s)
  const [w,h]=(tiny?'1:1':ratio).split(':').map(Number)
  canvas.width=tiny?320:w/h>1?1920:1080;canvas.height=canvas.width*h/w
  const c=canvas.getContext('2d'),H=1000*h/w
  c.scale(canvas.width/1000,canvas.width/1000)
  const paper=['receipt','news','passport'].includes(type),light=type==='festival'||type==='ticket'
- const ac=palette[design][0],fg=paper||light?'#17151c':'#fcf9ff',bg=paper?'#f6efdd':light?ac:'#100e1b',ink=paper?palette[design][1]:light?'#30223a':ac
+ const ac=colors[0],fg=paper||light?'#17151c':'#fcf9ff',bg=paper?'#f6efdd':light?ac:'#100e1b',ink=paper?colors[1]:light?'#30223a':ac
  c.fillStyle=bg;c.fillRect(0,0,1000,H)
  const hh=Math.min(1,H/1000)
  const text=(v,x,y,size,max=860,col=fg,weight=700,align='left')=>{
+  if(hideStats&&(/\b(?:minutes?|plays?|min|tracks|sec|h)\b|%|^\d+([.,]\d+)*$/i.test(String(v))||x===940&&y>=.3&&y<.81||type==='clock'&&/^\d+$/.test(v)))return
   c.fillStyle=col;c.textAlign=align;c.font=weight+' '+size*hh+'px '+(type==='receipt'?'monospace':type==='news'?'Georgia':artFont)
   c.fillText(String(v),x,y*H,max)
  }
@@ -53,10 +27,10 @@ function poster(canvas,type,s,tiny=false,book=false){
   }
  }
  const track=i=>hideTitles?'Track '+(i+1):s.track[i]?.name||'—'
- const artist=i=>hideTitles?'Artist '+(i+1):s.artist[i]?.name||'—'
+ const artist=i=>hideArtists?'Artist '+(i+1):s.artist[i]?.name||'—'
  const time=fmt(s.ms/60000),title=tiny||book?'':subtitle
  text('Audexify',60,.081,39,300)
- text(periodName||'All time',940,.081,29,550,fg,400,'right')
+ text(hideDates?'Archive':periodName||'All time',940,.081,29,550,fg,400,'right')
  line(60,.115,940,.115)
  text(title||templates[type],60,.212,67)
  if(!s.a.length)text('No events',60,.5,70)
@@ -94,14 +68,14 @@ function poster(canvas,type,s,tiny=false,book=false){
   }
  }else if(type==='ticket'||type==='passport'){
   text(artist(0),60,.41,111);text(track(0),60,.51,54,860,ink)
-  text(date(s.first)+' – '+date(s.last),60,.63,39);text(time+' MIN  /  '+s.track.length+' TRACKS',60,.71,38)
+  if(!hideDates)text(date(s.first)+' – '+date(s.last),60,.63,39);if(!hideStats)text(time+' MIN  /  '+s.track.length+' TRACKS',60,.71,38)
   let r=randomSeed(253)
   for(let x=62;x<932;x+=5+r()*9)line(x,.77,x,.86,fg,2+r()*6)
  }else if(['receipt','timeline','news','dna','records','group'].includes(type)){
   let lines
   if(type==='receipt'||type==='news')lines=s.track.slice(0,7).map((r,i)=>[track(i),fmt(r.plays)+' plays'])
-  if(type==='timeline')lines=[...group(s.m,e=>e.day.slice(0,4))].slice(-7).map(([y,a])=>[y,hideTitles?dur(sum(a)):rank(a)[0]?.name])
-  if(type==='records')lines=[['Active days',s.days.size],['Streak',s.streak+' days'],['Peak day',s.maxDay[0]||'—'],['Top song',track(0)],['Plays',fmt(s.plays)]]
+  if(type==='timeline')lines=[...group(s.m,e=>e.day.slice(0,4))].slice(-7).map(([y,a])=>[hideDates?'Year':y,hideTitles?dur(sum(a)):rank(a)[0]?.name])
+  if(type==='records')lines=[['Active days',s.days.size],['Streak',s.streak+' days'],['Peak day',hideDates?'—':s.maxDay[0]||'—'],['Top song',track(0)],['Plays',fmt(s.plays)]]
   if(type==='group')lines=[['Listeners',friends.length+1],['Shared songs',groupSongs().length],['Minutes together¹',fmt((S.ms+friends.reduce((t,d)=>t+sum(scope(d)),0))/60000)],['¹ Combined listening time','']]
   if(type==='dna')lines=[['Tracks',fmt(s.track.length)],['Artists',s.artist.length],['Top artist',artist(0)],['Top song',track(0)],['Repeat events',percent(s.m.length-s.track.length,s.m.length)]]
   lines.forEach(([l,r],i)=>{let y=.3+i*.51/Math.max(lines.length,1);text(l,60,y,37,type==='timeline'?155:495);text(r,940,y,35,type==='timeline'?660:345,ink,700,'right')})

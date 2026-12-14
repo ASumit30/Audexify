@@ -37,9 +37,7 @@ function centre(){
   return [k,fmt(n),fmt(s.events.length-n)]
  })),btn('methods','Definitions','','plain'))
 }
-function guide(){
- modal('Get your Spotify data',`<ol><li>Open <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer noopener">Spotify account privacy</a> and sign in there.</li><li>Look for the data download section. Request extended streaming history for playback details, account data for your library and playlists, and technical logs for field exploration, where offered.</li><li>Complete any confirmation step. When your download is available, save the ZIP files to this device.</li><li>Choose the ZIPs together. If decompression fails, extract the archives and select the JSON files.</li></ol>${note('Files stay on this device. Only the link above opens Spotify.')}${btn('import','Import data','up','btn primary')}`)
-}
+function guide(){modal('Get your Spotify data',instructions()+btn('import','I have my files','up','btn primary')+(landing&&!data.files.length?btn('demo','Explore the demo','play'):''))}
 function methods(){
  modal('How stats work',`<p><b>Playback events</b> include short and zero-duration records. A qualified play is an event with 30 seconds or more recorded. This is an Audexify rule.</p>
  <p><b>Time</b> sums recorded milliseconds across all media, including partial and overlapping events. Rankings use music only. Basic timestamps without an offset use UTC. Grouping uses playback end in your selected timezone. Relative ranges end at the last imported day.</p>
@@ -50,8 +48,8 @@ function methods(){
 }
 const check=(k,label)=>`<label><input id="opt-${k}" type="checkbox" ${config[k]?'checked':''}>${esc(label)}</label>`
 function settings(){
- return header('Settings','',false)+grid(panel('Appearance',`<div class="stack">${check('light','Light theme')}${check('adaptive','Adaptive colours on music profiles')}${check('motion','Motion and celebrations')}${check('compact','Compact sidebar')}<label>Accent ${select('accent',opts(Object.keys(palette)),config.accent,'Accent colour')}</label></div>`)+panel('Listening preferences',`<div class="stack"><label>Timezone ${select('zone',{local:'Device time',UTC:'UTC',...opts(Intl.supportedValuesOf?.('timeZone')||['Asia/Kolkata','Europe/London','America/New_York'])},config.zone,'Timezone')}</label><label>Rank by ${rankSort()}</label>${check('mask','Mask connection countries')}${btn('methods','How stats work','info')}</div>`))+
- panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('clear','Clear all data','close')}</div></div>`)+
+ return header('Settings','',false)+grid(panel('Appearance',`<div class="stack">${check('light','Light theme')}${check('adaptive','Adaptive colours on music profiles')}${select('intensity',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}${check('compact','Compact sidebar')}<label>Accent ${select('accent',opts(Object.keys(palette)),config.accent,'Accent colour')}</label></div>`)+panel('Listening preferences',`<div class="stack"><label>Timezone ${select('zone',{local:'Device time',UTC:'UTC',...opts(Intl.supportedValuesOf?.('timeZone')||['Asia/Kolkata','Europe/London','America/New_York'])},config.zone,'Timezone')}</label><label>Rank by ${rankSort()}</label>${check('mask','Mask connection countries')}${btn('methods','How stats work','info')}</div>`))+
+ panel('Music connection',btn('connect','Connect Spotify','headphones')+'<br>'+btn('welcome','Back to welcome','prev','plain'))+panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, named queues, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('clear','Clear all data','close')}</div></div>`)+
  panel('Audexify',`<p class="small">Independent music explorer · Built for local analysis. Use Ctrl or Cmd + K to search. The standalone HTML works offline. Inter is bundled under the SIL Open Font License.</p>`)
 }
 function storage(mode){
@@ -64,13 +62,13 @@ function storage(mode){
    const db=request.result
    const tx=db.transaction('snapshots',mode==='get'?'readonly':'readwrite')
    const s=tx.objectStore('snapshots')
-   const result=mode==='get'?s.get('current'):mode==='save'?s.put({data,config,memories,favorites,draft,rounds,score},'current'):s.clear()
+   const result=mode==='get'?s.get('current'):mode==='save'?s.put({data,config,memories,favorites,draft,savedQueues,rounds,score},'current'):s.clear()
    tx.oncomplete=()=>{db.close();resolve(result.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
 }
-function reset(d){labRows=[];labAgg=[];labFilters={};
+function reset(d){savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
  data=d;cache={};range='all';from=to=term=libSearch=focusArt=subtitle='';friends=[];memories=[];favorites=new Set();draft=[];quiz=askResult=snapshotReport=null
  score=rounds=playlistA=0;playlistB=1;race=[];covers.clear();heardTestCached=null;config.mask=true
 }
@@ -102,7 +100,7 @@ function ingest(files,mode){
    }else{
     if(mode==='merge'&&!data.demo){data=d;cache={};range='all';focusArt='';snapshotReport=null}
     else reset(d)
-    go(d.events.length?'home':'data')
+    go(d.events.length?'home':'data');confetti()
    }
    toast(fmt(d.events.length)+' events · '+d.warnings.length+' warnings')
    if(d.warnings.length||d.bad||d.ambiguous)modal('Review this import',`<p>${d.bad} invalid events · ${d.ambiguous} ambiguous overlaps</p>${d.warnings.slice(0,10).map(s=>note(esc(s))).join('')}${btn('close','Continue')}`)

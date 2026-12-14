@@ -1,0 +1,192 @@
+'use strict'
+const client='PUBLIC_CLIENT_ID',redirect=location.origin+'/callback',el=id=>document.getElementById(id)
+const ids=/^spotify:track:[a-zA-Z0-9]{22}$/
+const send=(action,value)=>parent.postMessage({action,value},location.origin)
+const note=t=>el('status').textContent=t
+let access='',expires=0,queue=[],login=null,ticker,blocked=0,writing=false,shown='',lastRequest=0
+const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')
+const scopes={now:'user-read-playback-state',control:'user-modify-playback-state',lists:'playlist-modify-private',library:'user-library-read playlist-read-private'}
+let allowed={}
+function closeLogin(){
+ if(!login)return
+ clearTimeout(login.timeout);login.channel.close();login=null
+}
+function disconnect(){
+ closeLogin();access='';queue=[];clearInterval(ticker);send('disconnect')
+}
+function run(fn){
+ return async()=>{try{await fn()}catch(e){note(e instanceof TypeError?'Check your connection and try again.':e.message)}}
+}
+function button(parent,label,fn){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=run(async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}})
+ parent.append(b)
+}
+async function authorize(){
+ if(!window.isSecureContext||!window.BroadcastChannel)throw Error('Use a current browser on HTTPS or a loopback address.')
+ closeLogin()
+ const popup=window.open('about:blank','_blank','popup,width=540,height=760')
+ if(!popup)throw Error('Allow the Spotify sign-in window and retry.')
+ popup.opener=null
+ const verifier=random(48),state=random(24),channel=new BroadcastChannel('audexify-'+state)
+ const scope=Object.entries(scopes).filter(([id])=>el(id).checked).map(([,v])=>v).join(' ')
+ login={channel,timeout:setTimeout(()=>{closeLogin();note('Login timed out. Please retry.')},300000)}
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ channel.onmessage=({data})=>{
+  if(data?.state!==state||login?.channel!==channel)return
+  channel.postMessage('received');closeLogin()
+  if(data.error||!data.code)return note('Sign-in cancelled. Local features stay available.')
+  el('authorize').disabled=true
+  run(async()=>{
+   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',credentials:'omit',redirect:'error',body:new URLSearchParams({grant_type:'authorization_code',client_id:client,code_verifier:verifier,redirect_uri:redirect,code:data.code})})
+   if(!res.ok)throw Error('Could not finish sign-in. Check the registered /callback URL and invite list.')
+   const token=await res.json()
+   if(!token.access_token)throw Error('Missing access token. Try again.')
+   access=token.access_token;expires=Date.now()+Number(token.expires_in)*1000
+   allowed=Object.fromEntries(Object.entries(scopes).map(([k,v])=>[k,v.split(' ').every(t=>(token.scope??scope).split(' ').includes(t))]))
+   connected()
+  })().finally(()=>el('authorize').disabled=false)
+ }
+ const query=new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',state,code_challenge_method:'S256',code_challenge:challenge})
+ if(scope)query.set('scope',scope)
+ popup.location.replace('https://accounts.spotify.com/authorize?'+query)
+ note('Finish sign-in in the Spotify window. If the redirect is rejected, ask the owner to register '+redirect)
+}
+async function api(path,method='GET',body){
+ if(!access||Date.now()>=expires){expired();throw Error('Session expired. Reconnect to continue.')}
+ if(Date.now()<blocked)throw Error('Rate limited. Retry in '+Math.ceil((blocked-Date.now())/1000)+' seconds.')
+ const res=await fetch('https://api.spotify.com/v1/'+path,{method,redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},body:body?JSON.stringify(body):undefined})
+ if(res.status===401)expired()
+ if(res.status===429)blocked=Date.now()+Math.max(1,Number(res.headers.get('Retry-After'))||30)*1000
+ if(!res.ok)throw Error(({401:'Session expired. Reconnect.',403:'Access denied. Check permissions, Premium and the app’s invite list.',404:'Item or active device unavailable. Open Spotify and play a track.',429:'Spotify rate limit reached. Please wait before retrying.'})[res.status]||'Spotify could not complete that request.')
+ const text=await res.text()
+ return text?JSON.parse(text):null
+}
+function expired(){
+ access='';clearInterval(ticker);shown='';el('active').hidden=true;el('intro').hidden=false
+ el('playing').replaceChildren();el('results').replaceChildren();tint('');review()
+}
+function tint(value){document.body.style.setProperty('--tint',value?value+'66':'#282828');send('tint',value)}
+function sampleArt(img){
+ try{
+  const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=12;g.drawImage(img,0,0,12,12)
+  const p=g.getImageData(0,0,12,12).data,channels=[0,0,0]
+  let sum=0
+  for(let i=0;i<p.length;i+=4){
+   const rgb=p.slice(i,i+3),w=10+Math.max(...rgb)-Math.min(...rgb)
+   sum+=w;channels.forEach((v,j)=>channels[j]+=p[i+j]*w)
+  }
+  tint('#'+channels.map(n=>Math.round(n/sum).toString(16).padStart(2,'0')).join(''))
+ }catch{tint('')}
+}
+function item(v,host,current=false){
+ if(!v||!v.id||!/^[a-zA-Z0-9]+$/.test(v.id)||!['track','playlist','episode'].includes(v.type))return
+ const row=document.createElement('div');row.className='row item'
+ const link=document.createElement('a');link.href='https://open.spotify.com/'+v.type+'/'+v.id;link.target='_blank';link.rel='noreferrer';link.className='grow'
+ link.textContent=(v.explicit?'[E] ':'')+v.name+(v.artists?' — '+v.artists.map(a=>a.name).join(', '):'')+' ↗'
+ const src=(v.album?.images||v.images)?.[0]?.url
+ if(current&&/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(src)){
+  const img=new Image();img.alt='Album artwork';img.crossOrigin='anonymous'
+  img.onload=()=>{if(img.isConnected&&current==='playing')sampleArt(img)}
+  img.onerror=()=>{img.onload=null;img.onerror=null;img.removeAttribute('crossorigin');img.src=src}
+  img.src=src;row.append(img)
+ }
+ row.append(link)
+ if(!current&&ids.test(v.uri)){
+  if(allowed.control)button(row,'Queue',async()=>{await api('me/player/queue?uri='+encodeURIComponent(v.uri),'POST');note('Queue request accepted.')})
+  if(allowed.lists)button(row,'Select',()=>{if(!queue.includes(v.uri))queue.push(v.uri);review();note('Selected '+queue.length+' tracks below.')})
+ }
+ host.append(row)
+}
+async function nowPlaying(){
+ const data=await api('me/player')
+ const key=(data?.item?.uri||'none')+Boolean(data?.is_playing)
+ if(shown===key||!access)return
+ shown=key;tint('')
+ const host=el('playing')
+ host.textContent=data?.item?data.is_playing?'Now playing':'Paused':'No active track. Start playback in Spotify.'
+ if(data?.item)item(data.item,host,data.is_playing?'playing':'paused')
+}
+async function browse(path,label,offset=0){
+ const request=++lastRequest
+ const payload=await api(path+(path.includes('?')?'&':'?')+'limit=10&offset='+offset)
+ if(request!==lastRequest||!access)return
+ const results=el('results');results.replaceChildren()
+ const block=payload.tracks||payload
+ const title=document.createElement('h2');title.textContent=label;results.append(title)
+ for(const v of block.items||[])item(v?.track||v,results)
+ if(!results.querySelector('a'))note('No matches.');else note('')
+ if(offset)button(results,'Previous',()=>browse(path,label,offset-10))
+ if(block.next)button(results,'Next',()=>browse(path,label,offset+10))
+}
+function connected(){
+ el('intro').hidden=true;el('active').hidden=false;note('Connected to Spotify.')
+ const t=el('transport'),tabs=el('tabs')
+ t.replaceChildren();tabs.replaceChildren()
+ if(allowed.control){
+  for(const [label,path,method] of [['Previous','previous','POST'],['Play','play','PUT'],['Pause','pause','PUT'],['Next','next','POST']]){
+   button(t,label,async()=>{await api('me/player/'+path,method);note('Request accepted.');if(allowed.now)setTimeout(run(nowPlaying),650)})
+  }
+ }
+ if(allowed.now){
+  button(tabs,'Refresh player',nowPlaying);run(nowPlaying)()
+  ticker=setInterval(()=>{if(!document.hidden&&access&&Date.now()>blocked)run(nowPlaying)()},20000)
+ }
+ if(allowed.library){
+  button(tabs,'Saved songs',()=>browse('me/tracks','Saved tracks'))
+  button(tabs,'Playlists',()=>browse('me/playlists','My playlists'))
+ }
+ review()
+}
+function review(){
+ el('send').hidden=!queue.length
+ el('count').textContent=queue.length+(queue.length===1?' selected track':' selected tracks')
+ const host=el('writes');host.replaceChildren()
+ if(!queue.length)return
+ if(!access||!allowed.control&&!allowed.lists)host.textContent='Enable playback controls or private playlists when connecting.'
+ else{
+  if(allowed.control)button(host,'Queue next '+Math.min(queue.length,25),async()=>{
+   if(writing)return
+   writing=true;let count=0
+   try{
+    while(queue.length&&count<25){
+     await api('me/player/queue?uri='+encodeURIComponent(queue[0]),'POST')
+     queue.shift();count++
+    }
+    note(count+' queue requests accepted. Order depends on the player.')
+   }catch(e){note(count+' accepted. '+e.message)}
+   finally{writing=false;review()}
+  })
+  if(allowed.lists){
+   const name=document.createElement('input');name.type='text';name.placeholder='Private playlist name';name.maxLength=80;name.setAttribute('aria-label','Playlist name');host.append(name)
+   button(host,'Create private playlist',async()=>{
+    if(writing)return
+    if(!name.value.trim())return note('Enter a playlist name.')
+    writing=true;let playlist,count=0
+    const selected=queue.slice()
+    try{
+     playlist=await api('me/playlists','POST',{name:name.value.trim(),public:false})
+     item(playlist,el('results'))
+     while(count<selected.length){
+      const uris=selected.slice(count,count+100)
+      await api('playlists/'+encodeURIComponent(playlist.id)+'/items','POST',{uris});count+=uris.length
+     }
+     note('Private playlist created with '+count+' tracks.');queue=[];review()
+    }catch(e){note((playlist?'Playlist created with '+count+' confirmed items. Check Spotify before retrying. ':'')+e.message)}
+    finally{writing=false}
+   })
+  }
+ }
+ button(host,'Clear selection',()=>{if(!writing){queue=[];review()}})
+}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||!Array.isArray(e.data?.uris)||writing)return
+ queue=e.data.uris.filter(v=>typeof v==='string'&&ids.test(v));review()
+})
+el('authorize').onclick=run(authorize)
+el('disconnect').onclick=disconnect
+el('close').onclick=()=>send('hide')
+el('submit').onclick=run(()=>{const q=el('search').value.trim();if(q)return browse('search?type=track&q='+encodeURIComponent(q),'Spotify results')})
+el('search').onkeydown=e=>{if(e.key==='Enter')el('submit').click()}
+send('ready')

@@ -1,12 +1,12 @@
-# Audexify
+# Audexify v2
 
-A standalone listening archive and analysis workspace for downloaded Spotify JSON and ZIP packages. This is an independent project. It has no API credentials, analytics backend or music playback service.
+A standalone listening archive and analysis workspace for downloaded Spotify JSON and ZIP packages. This is an independent project. Local analysis is independent of Spotify sign-in. An optional player uses the Spotify Web API for invited accounts.
 
 ## Run
 
-Open dist/index.html in a current browser with JavaScript enabled. The separate Audexify.html download is the same file. Use a real browser instead of an email or file manager preview. Start with the marked synthetic workspace or choose Import data. On a phone use More for the full menu. Ctrl/Cmd + K searches the current selection and all pages.
+Open dist/index.html in a current browser with JavaScript enabled. Use a real browser instead of an email or file manager preview. Use the welcome guide to request Extended streaming history from Spotify. Upload reads files locally. Explore demo generates a synthetic workspace only on request. On a phone use More for the full menu. Ctrl/Cmd + K searches the current selection and all pages.
 
-If you prefer localhost, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` and open http://127.0.0.1:8080/. Stop the server with Ctrl+C. A static host only needs the contents of dist. Serve over HTTPS and disable analytics, third-party injection and script rewriting. The standalone file is the simplest offline option. There is no service worker.
+If you prefer localhost, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` and open http://127.0.0.1:8080/. Stop the server with Ctrl+C. For Spotify, serve dist over HTTPS with clean paths for /player and /callback. The local Python server above is for offline features. Serve over HTTPS and disable analytics, third-party injection and script rewriting. The standalone file is the simplest offline option. There is no service worker.
 
 ## Build and verify
 
@@ -15,9 +15,10 @@ Use Node.js 24. No package install or network connection is required.
 ```sh
 node build.mjs
 node tests/test.mjs
+node tests/player.mjs
 ```
 
-The build assembles the source, runs syntax checks, embeds Inter subsets and the importer worker, and writes a single portable HTML document. Source files share one lexical scope in the order listed in build.mjs. Edit the source files and rebuild, as changes made directly to dist are overwritten.
+The build assembles the source, runs syntax checks, embeds Inter subsets and the importer worker, and writes a portable index.html plus separate player.html and callback.html documents. Source files share one lexical scope in the order listed in build.mjs. Edit the source files and rebuild, as changes made directly to dist are overwritten.
 
 | Source | Purpose |
 | --- | --- |
@@ -32,9 +33,24 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 | assets/ | Locally bundled Inter fonts and SIL Open Font License |
 | tests/ | Synthetic overlap fixtures and an executable suite against the compiled code |
 
+## What's new
+
+- Guided entry, optical disc with an optional WebGL highlight, original ambient sound off by default, and Calm / Immersive / Reduced motion.
+- Minimal home with swipe navigation, a separate Nerd Mode, a scrollable month journey (most recent 120 active months) and a zoomable artist network.
+- Press Ctrl/Cmd + K. Try “queue Charli songs”, “my late night music”, “on repeat” or “top 5 songs in 2025”. Review matches before using them. Matching uses local words, typos, time filters and same-artist suggestions. Mood phrases are only time-of-day shortcuts. Named queues can be included in a manually saved snapshot. The unsaved active queue is session-only.
+- Studio defaults to 1080 × 1920. Choose from up to 23 designs including a queue cover and a group design. Full-size PNG, JPEG slide ZIP, PDF, native sharing when supported and five-second silent MP4 or WebM clips. Browser codecs vary. Review hidden fields and free text before sharing.
+- Code in src/disc.js, experience.js, v2.css, queue.js and editions.js adds the v2 interface. src/bridge.js, player.html, player.js and callback.html implement the optional connection.
+
+## Optional Spotify setup
+
+1. Vercel runs node build.mjs and serves dist with clean URLs. For the current production host, register https://audexify-five.vercel.app/callback exactly in Spotify for Developers. For another host use its exact HTTPS origin plus /callback and set VITE_SPOTIFY_CLIENT_ID at build time to your public client ID. Never set a client secret or Soloist key. The default public client ID belongs to this project.
+2. Use an invited account on the Personal tier. Open Connect Spotify, select permissions and complete authorization in the pop-up. This uses PKCE, a fresh state and a same-origin BroadcastChannel. The original tab must stay open. Sign in again after expiry or reload. No refresh token is saved. Disconnect removes the player. Revoke access separately at https://www.spotify.com/account/apps/.
+3. The separate player displays playback and artwork, supports search, library browsing, active-device controls, queueing and private playlist creation for permitted accounts. Playback controls require an eligible Premium account and active device. Local demo IDs are never sent. A batch sends up to 25 tracks per queue action. A partial write can leave a playlist or tracks in Spotify. Verify there before retrying.
+4. For public rollout, review Spotify's current developer terms and access tier. Keep API content separate from metrics, games, generated images, exports and model training. No public API approval is implied.
+
 ## First use and coverage
 
-1. The help button opens a guide. The external account link opens Spotify only when clicked. Request your available history, account and technical packages there. Keep downloaded archives private.
+1. Use How it works on the welcome page to open the guide. The external account link opens Spotify only when clicked. Request your available history, account and technical packages there. Keep downloaded archives private.
 2. Import a ZIP or multiple JSON files for one listener. A new import replaces active history, playlist drafts, scores and memories. Save a snapshot first if needed. Use Merge files for additional packages from that same listener. Known multiple usernames within one batch are rejected. When usernames are absent or imports happen across batches, the app cannot verify ownership.
 3. Review Data centre for counts, date coverage, warnings and missing fields. A backup of reduced JSON can be reimported as history. A daily aggregate cannot reconstruct individual plays.
 4. Explore a track, save a favourite, open its event list or create a focused recap. Change the date range before opening a page to carry the selection across. Relative dates use the last recorded day. Use the calendar-day picker in Time machine for birthdays.
@@ -55,7 +71,7 @@ Artist diversity is normalized Shannon entropy. Monthly era boundaries use total
 
 ## Privacy and scope
 
-The application uses no network analysis calls. Its content security policy blocks outbound connections and permits inline application code, local fonts, data images and a blob worker. Opening a hosted page still contacts that site's host. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
+The archive makes no network analysis calls. Its content security policy blocks outbound connections and permits inline application code, local fonts, data images and a blob worker. Opening a hosted page still contacts the host. Only after choosing Spotify does the archive load a same-origin player frame, with its own policy allowing Spotify API, token and artwork hosts. The iframe separates code paths but shares the site origin. Signed-in playback refreshes every 20 seconds in the foreground, even when minimised. Catalogue searches and deliberately submitted track identifiers go to Spotify. The archive receives a colour for theming, never an OAuth token. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
 
 Raw account values are not preserved for a detailed account viewer. Field names are sampled, and sensitivity rules may miss unusual keys or label harmless ones. Raw platform strings are reduced to families. Technical log values are not interpreted as volume, battery measurements or device identities. Reduced exports omit account fields and device metadata but remain identifying. Redaction codes are pseudonyms. Even daily totals can be sensitive.
 

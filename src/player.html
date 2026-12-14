@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://i.scdn.co; connect-src https://accounts.spotify.com https://api.spotify.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Audexify · Spotify controls</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 30% 0,var(--tint,#282828),transparent 320px),#101010;color:#fff;padding:20px;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+a{color:inherit;text-underline-offset:4px;overflow-wrap:anywhere}img{width:86px;height:auto;display:block}small,p{color:#ddd}h1,h2{letter-spacing:-.04em}h1{font-size:24px;margin:0}h2{font-size:21px}
+.row,nav,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+button,input{font:inherit;color:inherit;padding:9px 13px;border:1px solid #ffffff42;border-radius:24px;background:#1b1b1b;max-width:100%;min-width:0}
+button{cursor:pointer}button:disabled{opacity:.6}button:hover,.primary{color:#111;background:white}.primary{font-weight:600}
+label{margin:14px 0}input[type=checkbox]{width:19px;height:19px;accent-color:white}input[type=text]{width:100%}nav{margin-block:14px;gap:6px}nav button{font-size:13px}
+.item{padding-block:12px;border-top:1px solid #ffffff24}.grow{flex:1;min-width:100px}
+#status{font-size:14px;color:#f2dbb5;display:block;margin:14px 0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="row"><h1 class="row"><svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="white"/><path d="M7 11 Q17 8 26 13M8 16 Q17 13 24 17.8M9 21 Q16 18.8 22.8 22" stroke="black" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>Spotify</h1>
+<button id="close" aria-label="Minimise Spotify">Minimise</button></header>
+<div id="intro">
+<h2>Connect your player</h2><p>For the app owner and invited accounts. The owner needs Premium. Your archive works without signing in.</p>
+<p>Sign in with Spotify in a new window. Choose what to allow. Search text and confirmed playback or playlist requests go to Spotify. Your files never enter this player.</p>
+<label><input id="now" type="checkbox" checked>Read playback and show cover art</label>
+<label><input id="control" type="checkbox">Control playback and add to queue</label>
+<label><input id="lists" type="checkbox">Create private playlists</label>
+<label><input id="library" type="checkbox">View saved tracks and playlists</label>
+<button id="authorize" class="primary">Continue with Spotify</button>
+<p><small>Credentials stay in this tab’s memory. Disconnect or reload to clear them. You can also <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noreferrer">revoke access at Spotify</a>.</small></p></div>
+<output id="status" aria-live="polite"></output>
+<section id="active" hidden><div id="playing"></div><div id="transport" class="row"></div>
+<nav id="tabs"></nav>
+<div id="lookup" class="row"><input type="search" class="grow" placeholder="Search Spotify" aria-label="Search Spotify" id="search"><button id="submit">Search</button></div>
+<div id="results"></div></section>
+<section id="send" hidden><h2 id="count"></h2><div id="writes" class="row"></div></section>
+<p><button id="disconnect">Disconnect and close</button></p>
+<script>/*APP*/</script></body></html>

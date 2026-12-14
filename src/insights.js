@@ -102,7 +102,7 @@ function dna(){
  grid(panel('Listening fingerprint',dnaRows.map(([n,v])=>bar(n,v,1,percent(v,1))).join(''),sq('methods','info','Metric definitions'))+panel('Musical eras',eras.slice(-12).map(e=>`<div class="bar"><b>${esc(e.leader)}</b><br><small>${e.start} – ${e.end} · ${dur(sum(e.events))}</small></div>`).join('')+(!eras.length?empty('Needs 15+ music events in a month.'):'')+'<small>New era when at least 33% of monthly artist time share shifts. Last 12 eras shown.</small>'))+
  grid(panel('Obsession detector',spikes.sort((a,b)=>b.ratio-a.ratio).slice(0,6).map(v=>bar(v.name,v.n,Math.max(v.n,spikes[0].n),v.month+' · '+v.ratio.toFixed(1)+'×')).join('')||empty('No clear spikes.'),sq('methods','info','Calculation'))+
  panel('Musical comebacks',comeback.sort((a,b)=>b.gap-a.gap).slice(0,6).map(v=>bar(v.name,v.gap,comeback[0].gap,v.gap+' days · '+v.when)).join('')||empty('No gaps of 90+ days.')))+
- discoveries(a)+chartHistory(a)+grid(replay()+panel('Music universe','<canvas id="network" style="width:100%;aspect-ratio:1" aria-label="Artist transition graph"></canvas><small>Select a node to open its artist profile. Links connect artists played consecutively within 30 minutes. Thicker lines indicate more transitions.</small>'))+
+ discoveries(a)+chartHistory(a)+grid(replay()+panel('Music universe','<div class="universe"><canvas id="network" style="width:100%;aspect-ratio:1" aria-label="Artist transition graph"></canvas></div><div class="line graphTools"><button class="btn" id="zoomOut" aria-label="Zoom out">−</button><button class="btn" id="mapReset">Reset</button><button class="btn" id="zoomIn" aria-label="Zoom in">+</button></div><small>Zoom and drag to explore. Select a node to open its artist profile. Links connect artists played consecutively within 30 minutes. Thicker lines indicate more transitions.</small>'))+
  panel('Music graveyard',`<small>At least 3 qualified plays and absent for the final 180 days of selected music history.</small>`+(grave.length?rows(grave,10,'ms'):empty('No forgotten favourites here.')),grave.length?btn('grave','Build playlist','plus','btn add'):'')
 }
 function drawNetwork(){
@@ -126,19 +126,36 @@ function drawNetwork(){
  p.globalAlpha=1;p.textAlign='center';p.font='27px Inter'
  for(const v of nodes){
   let g=p.createRadialGradient(v.x-12,v.y-12,1,v.x,v.y,50)
-  g.addColorStop(0,'white');g.addColorStop(.5,style.getPropertyValue('--ac'));g.addColorStop(1,'#514389')
+  g.addColorStop(0,'white');g.addColorStop(.5,style.getPropertyValue('--ac'));g.addColorStop(1,'#484848')
   p.fillStyle=g;p.beginPath();p.arc(v.x,v.y,18+32*v.ms/(nodes[0].ms||1),0,7);p.fill()
   p.fillStyle=style.getPropertyValue('--ink');p.fillText(v.name,v.x,v.y+79,214)
  }
 }
 function pointNetwork(canvas,nodes){
+ let scale=1,x=0,y=0,start=null,moved=false
  const at=e=>{
-  const box=canvas.getBoundingClientRect(),x=900*(e.clientX-box.left)/box.width,y=900*(e.clientY-box.top)/box.height
-  return nodes.find(n=>Math.hypot(n.x-x,n.y-y)<58)
+  const box=canvas.getBoundingClientRect(),px=900*(e.clientX-box.left)/box.width,py=900*(e.clientY-box.top)/box.height
+  return nodes.find(n=>Math.hypot(n.x-px,n.y-py)<58)
  }
+ const update=n=>{
+  scale=Math.max(1,Math.min(n,3))
+  const max=(scale-1)*canvas.clientWidth/2
+  x=Math.max(-max,Math.min(max,x));y=Math.max(-max,Math.min(max,y))
+  canvas.style.transform=`translate(${x}px,${y}px) scale(${scale})`
+  canvas.style.touchAction=scale>1?'none':'pan-y'
+ }
+ $('#zoomIn').onclick=()=>update(scale+.5);$('#zoomOut').onclick=()=>update(scale-.5)
+ $('#mapReset').onclick=()=>update(1)
+ canvas.onpointerdown=e=>{moved=false;start={x:e.clientX,y:e.clientY,dx:x,dy:y};canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointerup=canvas.onpointercancel=()=>{start=null}
  canvas.onpointermove=e=>{
+  if(start&&scale>1){
+   x=start.dx+e.clientX-start.x;y=start.dy+e.clientY-start.y
+   if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>5)moved=true
+   update(scale);return
+  }
   const n=at(e);canvas.title=n?n.name+' · '+dur(n.ms):''
-  canvas.style.cursor=n?'pointer':'default'
+  canvas.style.cursor=n?'pointer':scale>1?'grab':'default'
  }
- canvas.onclick=e=>{const n=at(e);if(n)detail(itemKey(n))}
+ canvas.onclick=e=>{const n=at(e);if(n&&!moved)detail(itemKey(n))}
 }

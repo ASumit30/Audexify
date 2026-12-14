@@ -1,8 +1,3 @@
-function find(q=''){
- const items=Object.entries(names).filter(([k,v])=>clean(v).includes(clean(q)))
- $('#results').innerHTML=`<div class="wrap">${items.map(([k,v])=>btn('go',v,k,'btn',k)).join('')}</div>`+
- (q?['track','artist','album'].map(k=>'<br><h3>'+names[k]+'</h3>'+rows(S[k].filter(r=>clean(r.name+' '+r.artist).includes(clean(q))),4)).join(''):'')
-}
 function confetti(){
  if(noMotion())return
  for(let i=0;i<45;i++){
@@ -16,7 +11,7 @@ function confetti(){
 function showImport(){modal('Import Spotify data',drop()+note('Select files from one listener. This replaces your active workspace. Use Merge to add another package. Data stays on this device.')+`<div class="wrap">${btn('merge','Merge files','plus','btn add')}${btn('guide','How to get your data','info')}</div>`)}
 function refreshMatches(){
  const el=$('#matches')
- if(el)el.innerHTML=page==='timeline'?historyMatches():page==='library'?libResults():rankTable()
+ if(el)el.innerHTML=page==='queue'?queueRows(localQueue.slice(part*50,part*50+50)):page==='timeline'?historyMatches():page==='library'?libResults():rankTable()
 }
 function splitExport(){
  if(draft.length<2)return toast('Choose at least two tracks')
@@ -29,11 +24,11 @@ function downloadPNG(){
   download(artType+'.png',blob);toast('PNG prepared');confetti()
  })
 }
-const actions={pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
+const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
  runLab,clearLab:()=>{labFilters={};render()},labCsv:()=>recordsCsv(labRows),saveLab:()=>saveJSON('research',{filters:labFilters,range,from,to,timezone:config.zone,groups:labAgg}),
+ plannedQueue:q=>{enqueueMany(planQueue(q,S).hits.map(toTrack));go('queue')},
  go:go,menu:()=>{if(innerWidth<=960){document.body.classList.toggle('menu');$('#side').inert=!document.body.classList.contains('menu')}else{config.compact=!config.compact;theme();visualise()}},
  close:closeModal,guide,methods,import:showImport,choose:()=>choose(),merge:()=>choose('merge'),retry:mode=>choose(mode),
- find:()=>{modal('Search Audexify',searchBox('find','Tracks, artists, albums or pages')+'<div id="results"></div>');find();$('#find').focus()},
  erase:id=>{const el=$('#'+id);if(!noMotion())el.animate([{filter:'blur(4px)',opacity:.3},{filter:'blur(0)',opacity:1}],240);el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()},
  detail,
  favorite:(k,el)=>{if(favorites.has(k))favorites.delete(k);else favorites.add(k);el.classList.toggle('active',favorites.has(k));refreshMatches()},
@@ -41,7 +36,7 @@ const actions={pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock
  forward:()=>{part++;refreshMatches();$('#matches').scrollIntoView({block:'start'})},back:()=>{part=Math.max(0,part-1);refreshMatches();$('#matches').scrollIntoView({block:'start'})},
  trace:key=>{go('timeline');historyFilter.entity=JSON.parse(key);render()},
  trackReport:()=>window.print(),print:()=>window.print(),report:()=>{go('analytics');window.print()},
- goArt:key=>{focusArt=key==='dna'?'':key;artType=key==='dna'?'dna':'recap';go('studio')},
+ goArt:key=>{focusArt=key==='dna'?'':key;artType=key==='dna'?'dna':'chrome';go('studio')},
  clearFocus:()=>{focusArt='';render()},
  resetDates:()=>{range='all';from=to='';part=0;render()},
  resetHistory:()=>go('timeline'),
@@ -91,9 +86,9 @@ const actions={pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock
  demo:()=>{reset(indexDates(demo(),config.zone));go('home')},
  save:()=>modal('Save this workspace?',note('This writes a local copy including your listening history and memories. It replaces any previous snapshot on this browser.')+btn('confirmSave','Save locally','data','btn primary')),
  confirmSave:async()=>{await storage('save');closeModal();toast('Snapshot saved on this device')},
- restore:async()=>{const d=await storage('get');if(!d)return toast('No saved snapshot here');reset(d.data);config={...d.config,mask:true};favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score;go('home');toast('Snapshot restored')},
+ restore:async()=>{const d=await storage('get');if(!d)return toast('No saved snapshot here');reset(d.data);config={...config,...d.config,mask:true};savedQueues=d.savedQueues||[];favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score;go('home');toast('Snapshot restored')},
  clear:()=>modal('Clear your workspace?',note('Removes this session, comparison data, memories and the saved browser snapshot. Original downloads stay on your device.')+btn('confirmClear','Clear all','close','btn primary')),
- confirmClear:async()=>{reset(blank());go('data');try{await storage('clear');toast('Workspace cleared')}catch{toast('Session cleared. Unable to confirm browser storage removal.')}}
+ confirmClear:async()=>{disconnectPlayer();reset(blank());go('data');try{await storage('clear');toast('Workspace cleared')}catch{toast('Session cleared. Unable to confirm browser storage removal.')}}
 }
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]')
@@ -108,6 +103,7 @@ $('#modal').onclick=e=>{if(e.target===$('#modal')&&!worker){const r=e.target.get
 $('#files').onchange=e=>{let files=[...e.target.files];e.target.value='';ingest(files,importMode)}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')hideMenu()
+ if(landing||preparedFile||$("#recording")||$("#packing"))return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!worker){e.preventDefault();actions.find()}
  if(e.key==='Enter'&&e.target.id==='question')answer(e.target.value)
 })
@@ -116,21 +112,24 @@ document.addEventListener('input',e=>{
  switch(e.target.id){
  case 'term':term=v;part=0;refreshMatches();break
  case 'libSearch':libSearch=v;part=0;refreshMatches();break
- case 'find':find(v);break
+ case 'find':clearTimeout(find.timer);find.timer=setTimeout(()=>find(v),90);break
  case 'scrub':replayIndex=+v;showRace();break
- case 'subtitle':subtitle=v;drawPosters();break
+ case 'subtitle':subtitle=v;drawPosters(true);break
  }
 })
 document.addEventListener('change',e=>{
  let id=e.target.id,v=e.target.value
  if(id.startsWith('opt-'))config[id.slice(4)]=e.target.checked
  else if(id.startsWith('hist-')){historyFilter[id.slice(5)]=v;part=0}
- else switch(id){
-  case 'range':range=v;part=0;quiz=null;focusArt='';break
-  case 'from':from=v;part=0;quiz=null;focusArt='';break
-  case 'to':to=v;part=0;quiz=null;focusArt='';break
+ else if(['hideTitles','hideArtists','hideDates','hideStats'].includes(id)){
+  const flags={hideTitles:v=>hideTitles=v,hideArtists:v=>hideArtists=v,hideDates:v=>hideDates=v,hideStats:v=>hideStats=v}
+  flags[id](e.target.checked);drawPosters();$('#shareOptions summary').textContent='Share settings'+(hideTitles||hideArtists||hideDates||hideStats?' · masked':'');return
+ }else switch(id){
+  case 'range':slide=0;selectedTint='';range=v;part=0;quiz=null;focusArt='';break
+  case 'from':slide=0;selectedTint='';from=v;part=0;quiz=null;focusArt='';break
+  case 'to':slide=0;selectedTint='';to=v;part=0;quiz=null;focusArt='';break
   case 'onlyFav':historyFilter.fav=e.target.checked;part=0;break
-  case 'order':order=v;part=0;break
+  case 'order':slide=0;selectedTint='';order=v;part=0;break
   case 'step':step=v;break
   case 'accent':config.accent=v;break
   case 'zone':config.zone=v;cache={};[data,...friends].forEach(d=>indexDates(d,v));break
@@ -139,9 +138,9 @@ document.addEventListener('change',e=>{
   case 'quizType':quizType=v;quiz=null;break
   case 'artType':artType=v;break
   case 'ratio':ratio=v;break
+  case 'intensity':config.intensity=v;config.motion=v!=='Reduced';break
   case 'design':design=v;break
   case 'artFont':artFont=v;break
-  case 'hideTitles':hideTitles=e.target.checked;break
   case 'a0':case 'a1':case 'b0':case 'b1':periodResult();return
   default:return
  }
@@ -164,8 +163,9 @@ let touchX,touchY
 document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true})
 document.addEventListener('touchend',e=>{
  const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY
- if(innerWidth>960||Math.abs(dy)>60||$('#modal').open)return
- if(touchX<25&&dx>75){document.body.classList.add('menu');$('#side').inert=false}
+ if(landing||!e.target.isConnected||e.target.closest('[data-qindex],.tour,.travel,.universe')||innerWidth>960||Math.abs(dy)>60||$('#modal').open)return
+ if(config.nerd&&touchX<25&&dx>75){document.body.classList.add('menu');$('#side').inert=false}
  if(dx<-75)hideMenu()
+ if(!config.nerd&&page==='home'&&e.target.closest('.spotlight')&&Math.abs(dx)>70)actions.slideTrack(dx<0?'1':'-1')
 },{passive:true})
 render()
