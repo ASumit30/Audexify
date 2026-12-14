@@ -1,0 +1,21 @@
+import fs from 'node:fs'
+import vm from 'node:vm'
+const read=file=>fs.readFileSync('src/'+file,'utf8')
+const code=files=>files.map(f=>read(f+'.js')).join('\n;\n')
+const engine=code(['zip','normalize','engine'])
+const worker=engine+`
+onmessage=async({data:{files,base,zone}})=>{
+ try{
+ const d=await readFiles(files,base,(n,total)=>postMessage({n,total}))
+ postMessage({d:indexDates(d,zone)})
+ }catch(err){postMessage({error:String(err.message)})}
+}`
+const app="'use strict';\nconst workerSource="+JSON.stringify(worker)+';\n'+engine+'\n;\n'+code(['demo','ui','charts','explore','insights','tools','research','studio','pdf','workspace','events'])
+new vm.Script(worker); new vm.Script(app)
+const font=['400Regular','700Bold'].map((s,i)=>'@font-face{font-family:Inter;font-weight:'+(i?'600 900':'100 500')+';font-display:swap;src:url(data:font/woff;base64,'+fs.readFileSync('assets/'+s+'.woff').toString('base64')+') format("woff")}').join('')
+const notices=fs.readFileSync('assets/OFL.txt','utf8').replaceAll('--','- -')
+const html=read('app.html').replace('</head>',()=>'<!-- '+notices+' -->\n</head>').replace('/*CSS*/',()=>font+read('style.css')).replace('/*APP*/',()=>app)
+fs.mkdirSync('dist',{recursive:true})
+fs.writeFileSync('dist/index.html',html)
+console.log('Audexify built',Buffer.byteLength(html),'bytes')
+

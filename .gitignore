@@ -1,0 +1,22 @@
+# Local credentials and authorization state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+spotify-credentials*.json
+tokens.json
+
+# Personal exports and workspace snapshots
+Streaming_History_*.json
+StreamingHistory*.json
+YourLibrary.json
+Playlist*.json
+*.zip
+*.sqlite
+*.db
+
+# Build and operating-system files
+node_modules/
+.DS_Store
+Thumbs.db
