@@ -1,6 +1,59 @@
-# Audexify 3.1
+<div align="center">
 
-A standalone listening archive and analysis workspace for downloaded Spotify JSON and ZIP packages. This is an independent project. Local analysis is independent of Spotify sign-in. An optional player uses the Spotify Web API for invited accounts.
+<img src="assets/brand/wave.svg" alt="Audexify logo" width="88" height="88" />
+
+# Audexify
+
+**Your music. Decoded.**
+
+A privacy-first listening archive and music intelligence workspace.
+
+`v3.1` · `Local-first` · `Spotify history` · `No build dependencies`
+
+[**Open Audexify**](https://audexify-five.vercel.app/) · [Quick start](#run) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
+
+</div>
+
+---
+
+## Discover your listening identity
+
+Audexify turns downloaded Spotify JSON and ZIP packages into a personal listening archive, interactive analytics and creative recaps. Explore your history in your browser without connecting a Spotify account. An optional Spotify Web API player is available for invited accounts.
+
+| Experience | What you can explore |
+| :--- | :--- |
+| **Listening analytics** | Top tracks and artists, trends, sessions, listening patterns and personal charts. |
+| **Music DNA & discovery** | Artist networks, musical eras, rediscovery and local music search. |
+| **Your year in sound** | A personalised year-in-review based on imported listening history. |
+| **Creative Studio** | Customisable designs, layers, artwork, slides and supported image, PDF and video exports. |
+| **Story** | Six illustrated chapters with local Canvas artwork and customisable exports. |
+| **Compare & research** | Compare listening periods or consenting listeners; filter and export results. |
+| **Optional Spotify player** | Search, playback, artwork, queues and private playlists for eligible invited accounts. |
+
+## Get started in three steps
+
+1. Request your Spotify Extended streaming history using the welcome guide.
+2. Open Audexify and import the downloaded ZIP or JSON files.
+3. Explore your analytics, build a recap or experiment with the synthetic demo.
+
+> **Privacy by design.** Local analysis does not require Spotify sign-in. Imported history is processed in the browser. Optional Spotify features have separate network and authorization requirements; see [Privacy and scope](#privacy-and-scope) for limitations.
+
+## Project links
+
+| Resource | Location |
+| :--- | :--- |
+| Production website | [audexify-five.vercel.app](https://audexify-five.vercel.app/) |
+| Registered custom domain | [audexify.in](https://audexify.in/) — migration in progress |
+| Development milestones | [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) |
+| Testing and known limits | [TESTING.md](TESTING.md) |
+
+Audexify is an independent project and is not affiliated with or endorsed by Spotify.
+
+---
+
+## Documentation
+
+[Run locally](#run) · [Build and verify](#build-and-verify) · [Creative tools](#public-site-and-creative-tools) · [3.1 changes](#31-changes) · [Existing features](#existing-features) · [Spotify setup](#optional-spotify-setup) · [First use](#first-use-and-coverage) · [Data contract](#data-contract-and-assumptions) · [Privacy](#privacy-and-scope)
 
 ## Run
 
@@ -94,3 +147,12 @@ Raw account values are not preserved for a detailed account viewer. Field names 
 
 Open tests and known limits are recorded in TESTING.md. Original application code has no new redistribution licence assigned. Inter is supplied under the included SIL OFL.
 
+---
+
+<div align="center">
+
+**Audexify** · Explore the music that shaped you.
+
+[Open Audexify](https://audexify-five.vercel.app/) · [Development history](DEVELOPMENT_HISTORY.md) · [Back to top](#audexify)
+
+</div>
