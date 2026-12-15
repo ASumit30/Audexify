@@ -24,7 +24,7 @@ function downloadPNG(){
   download(artType+'.png',blob);toast('PNG prepared');confetti()
  })
 }
-const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
+const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
  runLab,clearLab:()=>{labFilters={};render()},labCsv:()=>recordsCsv(labRows),saveLab:()=>saveJSON('research',{filters:labFilters,range,from,to,timezone:config.zone,groups:labAgg}),
  plannedQueue:q=>{enqueueMany(planQueue(q,S).hits.map(toTrack));go('queue')},
  go:go,menu:()=>{if(innerWidth<=960){document.body.classList.toggle('menu');$('#side').inert=!document.body.classList.contains('menu')}else{config.compact=!config.compact;theme();visualise()}},

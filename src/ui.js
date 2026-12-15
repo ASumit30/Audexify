@@ -35,7 +35,7 @@ const paths={
 }
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]||paths.wave}"/></svg>`
 const brand=`<svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><path d="M3 23l4-9m2 16L20 5m-4 27 10-23m-2 20 7-15m1 10 3-6" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/></svg><span>Audexify</span>`
-const names={queue:'Queue',home:'Overview',track:'Tracks',artist:'Artists',album:'Albums',timeline:'Time machine',analytics:'Analytics',research:'Research mode',dna:'Music DNA',library:'Library',device:'Devices',privacy:'Privacy',studio:'Creative studio',friends:'Compare',game:'Music arcade',ask:'Ask Audexify',data:'Data centre',settings:'Settings'}
+const names={queue:'Playlist builder',home:'Overview',track:'Tracks',artist:'Artists',album:'Albums',timeline:'Time machine',analytics:'Analytics',research:'Research mode',dna:'Music DNA',library:'Library',device:'Devices',privacy:'Privacy',studio:'Creative studio',story:'Listening story',friends:'Compare',game:'Music arcade',ask:'Ask Audexify',data:'Data centre',settings:'Settings'}
 const groups=[['',['home','timeline','ask']],['Your music',['track','artist','album','library','queue']],['Intelligence',['analytics','dna','device','privacy','research']],['Play & create',['studio','friends','game']]]
 const btn=(act,label,ic='',cls='btn',arg='')=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${ic?icon(ic):''}${esc(label)}</button>`
 const sq=(act,ic,title,arg='',cls='')=>`<button class="square ${cls}" aria-label="${esc(title)}" title="${esc(title)}" data-act="${act}" data-arg="${esc(arg)}">${icon(ic)}</button>`
@@ -83,7 +83,7 @@ function nav(){
  const navItem=k=>`<button class="navbtn ${page===k?'active':''}" ${page===k?'aria-current="page"':''} data-act="go" data-arg="${k}" title="${names[k]}">${icon(k)}<span>${names[k]}</span></button>`
  $('#side').inert=innerWidth<=960&&!document.body.classList.contains('menu');$('#side').innerHTML=`<button class="brand" data-act="go" data-arg="home" aria-label="Audexify home">${brand}</button>${groups.map(([n,items])=>(n?'<div class="navtag">'+n+'</div>':'')+items.map(navItem).join('')).join('')}<div class="sidefoot"><div class="divider"></div>${navItem('data')}${navItem('settings')}</div>`
  $('#top').innerHTML=`<div class="line">${sq('menu','menu','Toggle sidebar')}<button class="brand mobile" data-act="go" data-arg="home">${brand}${data.demo?'<small class="demoTag">Demo</small>':''}</button><button class="search desktop" data-act="find">${icon('search')}<span class="grow cut">Search tracks, artists, albums…</span><kbd>Ctrl K</kbd></button></div><div class="line">${nerdToggle()}${sq('find','search','Search','','mobile')}<button class="badge ${data.demo?'':'wide'}" data-act="go" data-arg="data">${icon(data.demo?'wave':'privacy')}${data.demo?'Demo data':'Local data'}</button>${sq('guide','info','How to get your data','','wide')}<button class="btn primary" data-act="import">${icon('up')}<span>Import<span class="wide"> data</span></span></button></div>`
- $('#dock').innerHTML=['home','timeline','analytics','studio','more'].map((k,i)=>`<button data-act="${i===4?'menu':'go'}" data-arg="${k}" class="${page===k?'active':''}">${icon(k)}${['Home','History','Insights','Studio','More'][i]}</button>`).join('')
+ $('#dock').innerHTML=['home','timeline','queue','studio','story','more'].map((k,i)=>`<button data-act="${i===5?'menu':'go'}" data-arg="${k}" class="${page===k?'active':''}">${icon(k)}${['Home','History','Playlist','Studio','Story','More'][i]}</button>`).join('')
 }
 function header(title,extra='',filters=true){
  const r={all:'All time',r7:'Last 7 days',r30:'Last 30 days',r90:'Last 90 days',...opts(years()),custom:'Custom dates'}
@@ -111,7 +111,7 @@ function render(){
  if(landing)return welcome()
  clearInterval(timer);timer=null;theme();S=getStats();nav()
  document.title='Audexify · '+names[page]
- const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,friends:compare,game,ask,data:centre,settings}
+ const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,story:listeningStory,friends:compare,game,ask,data:centre,settings}
  $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')}</footer></div>`
  if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn()
 }

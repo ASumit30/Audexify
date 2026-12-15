@@ -19,7 +19,7 @@ function welcome(){
  $('#welcome').innerHTML=`<div class="intro">
  <header class="landNav between"><button class="brand" data-act="toTop">${brand}</button>
  <nav class="line">${btn('scrollGuide','How it works','','plain')+btn('features','Features','','plain')+btn('policy','Privacy','','plain')}</nav>
- <button class="btn spotifyBtn" data-act="connect">${spotifyMark}Connect Spotify</button></header>
+ ${connectButton()}</header>
  <div class="lead">
  <section class="pitch">
  <div class="kicker"><span class="equalizer">${[5,12,18,10,15,6].map(h=>`<i style="height:${h}px"></i>`).join('')}</span> Personal music intelligence</div>
@@ -44,8 +44,9 @@ function welcome(){
   const observer=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('current',e.isIntersecting)},{rootMargin:'-12% 0px -18%'})
   all('.walk li,.tour article').forEach(el=>observer.observe(el))
 
-  $('#welcome')._observer?.disconnect();$('#welcome')._observer=observer
+ $('#welcome')._observer?.disconnect();$('#welcome')._observer=observer
  }
+ mountCredits()
 }
 function figure(i){
  if(i===0)return `<div class="spark">${Array.from({length:40},(_,i)=>`<i style="height:${10+65*Math.abs(Math.sin(i*.43)*Math.cos(i*.09))}%"></i>`).join('')}</div>`
@@ -53,21 +54,21 @@ function figure(i){
  return '<div class="miniPrint">04 / 12<br><em>On repeat.</em><br>MY MUSIC DIARY</div>'
 }
 const nerdToggle=()=>`<button class="nerdToggle line" role="switch" aria-checked="${config.nerd}" data-act="nerd">Nerd<span class="wide"> Mode</span><i></i></button>`
-const simplePages=['home','timeline','queue','studio']
+const simplePages=['home','timeline','queue','studio','story']
 function minimalNav(){
  $('#side').inert=true;$('#side').replaceChildren()
- const navItem=(p,i)=>`<button class="navbtn ${p===page?'active':''}" data-act="go" data-arg="${p}">${icon(p)}<span>${['Home','History','Queue','Studio'][i]}</span></button>`
+ const navItem=(p,i)=>`<button class="navbtn ${p===page?'active':''}" data-act="go" data-arg="${p}">${icon(p)}<span>${['Home','History','Playlist','Studio','Story'][i]}</span></button>`
  const links=simplePages.map(navItem).join('')
  $('#top').innerHTML=`<button class="brand" data-act="welcome" aria-label="Welcome page">${brand}${data.demo?'<small class="demoTag">Demo</small>':''}</button><nav class="line desktop">${links}</nav>
- <div class="line">${sq('find','search','Search or build a queue')+nerdToggle()+sq('moreMenu','menu','All tools','','desktop')}</div>`
+ <div class="line">${sq('find','search','Search or build a queue')+connectButton()+nerdToggle()+sq('moreMenu','menu','All tools','','desktop')}</div>`
  $('#dock').innerHTML=links+`<button data-act="moreMenu">${icon('more')}More</button>`
 }
 function journal(){
  const r=S.track[slide%S.track.length],a=S.artist[0],head=header(data.demo?'Demo archive':'Your archive',btn('import','Import','up'))
- if(!S.a.length)return head+emptyPage()
- return head+(r?`<section class="spotlight">
+ if(!S.a.length)return head+homeSearchBar()+emptyPage()
+ return head+homeSearchBar()+(r?`<section class="spotlight">
  <div class="storyCopy"><div class="kicker">${pad(slide%S.track.length+1)} / ${pad(S.track.length)} &nbsp; · &nbsp; ${orderNames[order]}</div>
- <h2>${esc(r.name)}</h2><p>${esc(r.artist)}</p><div class="wrap">${btn('detail','Track insights','wave','btn primary',itemKey(r))+addButton(r,true)+heart(itemKey(r))}</div></div>
+ <h2>${esc(r.name)}</h2><p>${esc(r.artist)}${r.album?' · '+esc(r.album):''}</p><div class="wrap">${btn('detail','Track insights','wave','btn primary',itemKey(r))+addButton(r,true)+heart(itemKey(r))}</div><div class="wrap artActions">${artLinks(r)+btn('go','Listening story','arrow','plain','story')}</div></div>
  <button class="sleeve tilt" data-act="detail" data-arg="${esc(itemKey(r))}" aria-label="View track details">${cover(r)}</button>
  <div class="slideButtons line">${sq('slideTrack','prev','Previous track','-1')+sq('slideTrack','next','Next track','1')}</div>
  </section>`:'')+`<div class="quick">${[['Minutes listened',fmt(S.ms/60000),'analytics'],['Active days',fmt(S.days.size),'timeline'],['Tracks',fmt(S.track.length),'track'],['Leading artist',a?.name||'—','artist']].map(([k,v,p])=>`<button data-act="go" data-arg="${p}"><small>${k}</small><b class="cut">${esc(v)}</b></button>`).join('')}</div>`+

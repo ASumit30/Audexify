@@ -121,6 +121,7 @@ async function browse(path,label,offset=0){
  if(block.next)button(results,'Next',()=>browse(path,label,offset+10))
 }
 function connected(){
+ send('connected')
  el('intro').hidden=true;el('active').hidden=false;note('Connected to Spotify.')
  const t=el('transport'),tabs=el('tabs')
  t.replaceChildren();tabs.replaceChildren()
@@ -183,6 +184,20 @@ function review(){
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||!Array.isArray(e.data?.uris)||writing)return
  queue=e.data.uris.filter(v=>typeof v==='string'&&ids.test(v));review()
+})
+window.addEventListener('message',async e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.action!=='lookupArtwork'||!access)return
+ const query=typeof e.data.query==='string'?e.data.query.slice(0,160):'',key=typeof e.data.key==='string'?e.data.key.slice(0,240):''
+ if(!query||!key)return
+ try{
+  let items=[]
+  if(/^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri||'')){
+   const t=await api('tracks/'+encodeURIComponent(e.data.uri.slice(14)))
+   items=t?[t]:[]
+  }
+  if(!items.length){const result=await api('search?type=track&limit=5&q='+encodeURIComponent(query));items=result?.tracks?.items||[]}
+  send('artResults',{key,exact:/^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri||''),items:items.slice(0,5).map(t=>({id:t.id,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album?.name||'',url:t.album?.images?.[0]?.url||''}))})
+ }catch(err){send('artResults',{key,items:[],error:err.message})}
 })
 el('authorize').onclick=run(authorize)
 el('disconnect').onclick=disconnect

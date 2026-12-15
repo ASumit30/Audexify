@@ -18,13 +18,13 @@ class Element{
 const controls=new Map()
 function el(key){if(!controls.has(key))controls.set(key,new Element());return controls.get(key)}
 let auth,channel,message,mode=0
-const calls=[],signals=[],parent={postMessage:m=>signals.push(m)}
+const calls=[],signals=[],messages=[],parent={postMessage:m=>signals.push(m)}
 class MockChannel{
  constructor(n){this.name=n;channel=this}
  postMessage(){}
  close(){}
 }
-const context=vm.createContext({window:{isSecureContext:true,BroadcastChannel:MockChannel,open:()=>({location:{replace:url=>auth=new URL(url)}}),addEventListener:(_,f)=>message=f},
+const context=vm.createContext({window:{isSecureContext:true,BroadcastChannel:MockChannel,open:()=>({location:{replace:url=>auth=new URL(url)}}),addEventListener:(_,f)=>messages.push(f)},
  parent,document:{getElementById:el,createElement:()=>new Element(),body:{style:{setProperty(){}}}},
  URLSearchParams,location,crypto,TextEncoder,btoa,clearTimeout,setTimeout,clearInterval,setInterval:()=>1,BroadcastChannel:MockChannel,
  fetch:async(url,init)=>{
@@ -65,9 +65,9 @@ assert.ok(calls.at(-1)[0].includes('fixture%20%26%20more'))
 const result=el('results').children[1]
 await result.button('Queue')
 assert.ok(calls.at(-1)[0].includes('/me/player/queue?uri=spotify%3Atrack%3A'))
-message({source:parent,origin:'https://invalid.test',data:{uris:[track.uri]}})
+ messages.forEach(message=>message({source:parent,origin:'https://invalid.test',data:{uris:[track.uri]}}))
 assert.ok(el('send').hidden)
-message({source:parent,origin:host,data:{uris:['bad',track.uri]}})
+ messages.forEach(message=>message({source:parent,origin:host,data:{uris:['bad',track.uri]}}))
 assert.equal(el('count').textContent,'1 selected track')
 assert.equal(calls.length,4)
 el('writes').children[1].value='Test playlist'
