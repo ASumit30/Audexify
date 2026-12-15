@@ -6,7 +6,7 @@ const host='https://example.test',location={origin:host}
 const html=fs.readFileSync('dist/player.html','utf8')
 const code=html.split('<script>')[1].split('</script>')[0]
 const id='abcdefghijklmnopqrstuv'
-const track={name:'Test',type:'track',id,uri:'spotify:track:'+id,artists:[{name:'Fixture'}]}
+const track={name:'Test',type:'track',id,uri:'spotify:track:'+id,artists:[{name:'Fixture'}],album:{name:'Fixture album',images:[{url:'https://i.scdn.co/image/ab67616d0000b273a123456789012345'}]}}
 class Element{
  constructor(){this.children=[];this.checked=true;this.value='';this.textContent=''}
  append(c){this.children.push(c)}
@@ -40,6 +40,7 @@ const context=vm.createContext({window:{isSecureContext:true,BroadcastChannel:Mo
   assert.equal(init.headers.Authorization,'Bearer test')
   assert.ok(url.startsWith('https://api.spotify.com/v1/'))
   if(mode)return new Response(null,{status:mode})
+  if(url.endsWith('/tracks/'+id))return Response.json(track)
   if(url.endsWith('/me/player'))return Response.json({is_playing:true,item:track})
   if(url.includes('/search?'))return Response.json({tracks:{items:[track]}})
   if(url.endsWith('/me/playlists'))return Response.json({type:'playlist',name:'Fixture',id})
@@ -78,7 +79,16 @@ assert.equal(calls.at(-1)[0],'https://api.spotify.com/v1/playlists/'+id+'/items'
 for(const [status,re] of [[403,/Access denied/],[404,/device/],[429,/rate limit/i]]){
  mode=status;await el('submit').onclick();assert.match(el('status').textContent,re)
 }
+mode=0
+vm.runInContext('blocked=0',context)
+await Promise.all(messages.map(message=>message({source:parent,origin:host,data:{action:'lookupArtwork',query:'Fixture',key:'fixture-search'}})))
+assert.ok(calls.at(-1)[0].includes('/search?type=track&limit=5&q=Fixture'))
+assert.deepEqual(JSON.parse(JSON.stringify(signals.at(-1).value.items[0])),{id,name:'Test',artist:'Fixture',album:'Fixture album',url:'https://i.scdn.co/image/ab67616d0000b273a123456789012345'})
+assert.equal(signals.at(-1).value.exact,false)
+await Promise.all(messages.map(message=>message({source:parent,origin:host,data:{action:'lookupArtwork',query:'Fixture',key:'fixture-id',uri:track.uri}})))
+assert.ok(calls.at(-1)[0].endsWith('/tracks/'+id))
+assert.equal(signals.at(-1).value.exact,true)
 el('disconnect').onclick()
 assert.equal(signals.at(-1).action,'disconnect')
 assert.equal(vm.runInContext('access',context),'')
-console.log('PASS mocked PKCE, invalid and replayed state, playback, search, queue, URI validation, private playlist writes, error states and disconnect')
+console.log('PASS mocked PKCE, state replay protection, player/search/queue/playlist controls, Spotify artwork lookup, API errors and disconnect')

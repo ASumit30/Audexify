@@ -224,13 +224,13 @@ window.addEventListener('message',async e=>{
  const query=typeof e.data.query==='string'?e.data.query.slice(0,160):'',key=typeof e.data.key==='string'?e.data.key.slice(0,240):''
  if(!query||!key)return
  try{
-  let items=[]
+  let items=[],exact=false
   if(/^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri||'')){
    const t=await api('tracks/'+encodeURIComponent(e.data.uri.slice(14)))
-   items=t?[t]:[]
+   if(t){items=[t];exact=true}
   }
   if(!items.length){const result=await api('search?type=track&limit=5&q='+encodeURIComponent(query));items=result?.tracks?.items||[]}
-  send('artResults',{key,exact:/^spotify:track:[A-Za-z0-9]{22}$/.test(e.data.uri||''),items:items.slice(0,5).map(t=>({id:t.id,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album?.name||'',url:t.album?.images?.[0]?.url||''}))})
+  send('artResults',{key,exact,items:items.slice(0,5).map(t=>({id:t.id,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album?.name||'',url:t.album?.images?.[0]?.url||''}))})
  }catch(err){send('artResults',{key,items:[],error:err.message})}
 })
 el('authorize').onclick=run(authorize)
