@@ -1,7 +1,7 @@
-let layerPhoto,activeLayer='caption',layers
+let layerPhoto,activeLayer='caption',layers,captionAlign='left',photoShape='rectangle'
 function resetDesign(){
  layers={photo:{x:50,y:38,size:34,opacity:100},caption:{text:'',x:50,y:50,size:6,color:'#ffffff',opacity:100}}
- layerPhoto=null;activeLayer='caption';studioChapter=1
+ layerPhoto=null;activeLayer='caption';studioChapter=1;captionAlign='left';photoShape='rectangle'
 }
 resetDesign()
 function layerUI(){
@@ -13,9 +13,11 @@ function layerUI(){
  <div class="stack"><small>Drag your selected layer on the preview or use the sliders. Personal layers appear on this design and all six Kyoto slides. Check them before sharing.</small>
  <div class="wrap">${btn('layer','Caption','ask','btn','caption')}${btn('layer','Photo','album','btn','photo')}${btn('resetLayers','Reset layers','close','plain')}</div>
  <section data-editor="caption"><label>Caption <input type="text" maxlength="90" id="captionText" placeholder="Write a memory…" value="${esc(caption.text)}"></label>
+ <label>Alignment <select id="captionAlign"><option value="left" ${captionAlign==='left'?'selected':''}>Left</option><option value="center" ${captionAlign==='center'?'selected':''}>Centre</option><option value="right" ${captionAlign==='right'?'selected':''}>Right</option></select></label>
  <label>Ink <input type="color" id="captionColor" value="${caption.color}"></label>
  ${slider('caption','size','Size',2,18)}${position('caption')}</section>
  <section data-editor="photo"><label>Your image<input type="file" id="layerFile" accept="image/jpeg,image/png,image/webp"></label>
+ <label>Photo shape <select id="photoShape"><option value="rectangle" ${photoShape==='rectangle'?'selected':''}>Rectangle</option><option value="circle" ${photoShape==='circle'?'selected':''}>Circle</option><option value="soft" ${photoShape==='soft'?'selected':''}>Soft corners</option></select></label>
  ${customCovers.has(key)?btn('useCover','Use my uploaded cover','album','plain'):''}
  ${slider('photo','size','Size',10,100)}${position('photo')}${btn('removePhoto','Remove photo','close','plain')}</section>
  </div></details>`
@@ -28,14 +30,23 @@ function paintLayers(canvas){
   const scale=Math.min(W/layerPhoto.width,H/layerPhoto.height)*p.size/100
   const w=layerPhoto.width*scale,h=layerPhoto.height*scale
   c.globalAlpha=p.opacity/100
-  c.drawImage(layerPhoto,(W-w)*p.x/100,(H-h)*p.y/100,w,h)
+  const px=(W-w)*p.x/100,py=(H-h)*p.y/100
+  c.save();c.beginPath()
+  if(photoShape==='circle'){const d=Math.min(w,h);c.arc(px+w/2,py+h/2,d/2,0,Math.PI*2)}
+  else if(photoShape==='soft')c.roundRect(px,py,w,h,Math.min(w,h)*.1)
+  else c.rect(px,py,w,h)
+  c.clip();c.drawImage(layerPhoto,px,py,w,h);c.restore()
  }
  if(t.text){
   const px=t.size*Math.min(W,H)/100
   c.globalAlpha=t.opacity/100;c.font='700 '+px+'px '+artFont;c.fillStyle=t.color
   c.shadowBlur=px*.24;c.shadowColor='#0009';c.textBaseline='middle'
   const width=Math.min(c.measureText(t.text).width,W*.95)
-  c.fillText(t.text,(W-width)*t.x/100,px*.65+(H-1.3*px)*t.y/100,width)
+  const x=(W-width)*t.x/100,y=px*.65+(H-1.3*px)*t.y/100
+  const words=t.text.split(/\s+/),lines=[];let line=''
+  for(const word of words){const next=line?line+' '+word:word;if(c.measureText(next).width>W*.78&&line){lines.push(line);line=word}else line=next}
+  if(line)lines.push(line)
+  lines.slice(0,4).forEach((text,i)=>{const measured=Math.min(c.measureText(text).width,W*.95);c.fillText(text,x+(captionAlign==='center'?(width-measured)/2:captionAlign==='right'?width-measured:0),y+i*px*1.12,W*.95)})
  }
  c.restore()
 }
@@ -60,6 +71,8 @@ function mountLayers(){
   if(layer)layers[layer][field]=Number(el.value)
   else if(el.id==='captionText')layers.caption.text=el.value
   else if(el.id==='captionColor')layers.caption.color=el.value
+  else if(el.id==='captionAlign')captionAlign=el.value
+  else if(el.id==='photoShape')photoShape=el.value
   else return
   selectLayer(activeLayer);drawPosters(true)
  }
