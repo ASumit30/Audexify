@@ -1,4 +1,4 @@
-# Audexify v2
+# Audexify 3.1
 
 A standalone listening archive and analysis workspace for downloaded Spotify JSON and ZIP packages. This is an independent project. Local analysis is independent of Spotify sign-in. An optional player uses the Spotify Web API for invited accounts.
 
@@ -33,12 +33,20 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 | assets/ | Locally bundled Inter fonts and SIL Open Font License |
 | tests/ | Synthetic overlap fixtures and an executable suite against the compiled code |
 
-## What's new
+## 3.1 changes
+
+- On Home, try “weekday evenings”, “Surprise me” or “Rediscover”. The random mix draws up to 15 tracks. Rediscover requires three qualified plays and 90 days of absence relative to the selected period’s last event. Press Enter to add the set to the local playlist. Choosing Search on Spotify copies the text into the separate player where you can review and submit it.
+- The default workspace includes an hourly chart, records, story and mix shortcuts. Compare periods in Compare or Analytics. The two dates on each side are inclusive and refer to the full import. Queue up to 25 songs per column ranked by time. Listener comparisons also offer a shared queue.
+- Open Story for six illustrated chapters. The scenes use local Canvas drawing, parallax and a reduced-motion mode. Use Customise & export to select a chapter, change type, palette and format, or download the six PNGs in a ZIP. Story video records 18 silent seconds in supported browsers. Keep the tab visible. The scene artwork and code are original.
+- In Studio, Photo & caption adds a local image and text with drag positioning, size, opacity and text colour. The current preview, single-card downloads, motion clip and all six Kyoto slides use these layers. Top 10 slides use their own layout. Masks apply to generated content only. Review custom text and photos separately. Uploaded covers and layers are session-only. Reset layers to remove them before making another design.
+- On a track, use Album art after connecting. Only the selected track ID goes to Spotify when available. Otherwise a title and artist query supplies choices for manual matching. A selected match can link a track without an ID to the Spotify playlist review. Live playback appears on Home when enabled. Spotify images are excluded from Studio outputs.
+
+## Existing features
 
 - Guided entry, optical disc with an optional WebGL highlight, original ambient sound off by default, and Calm / Immersive / Reduced motion.
 - Minimal home with swipe navigation, a separate Nerd Mode, a scrollable month journey (most recent 120 active months) and a zoomable artist network.
 - Press Ctrl/Cmd + K. Try “queue Charli songs”, “my late night music”, “on repeat” or “top 5 songs in 2025”. Review matches before using them. Matching uses local words, typos, time filters and same-artist suggestions. Mood phrases are only time-of-day shortcuts. Named queues can be included in a manually saved snapshot. The unsaved active queue is session-only.
-- Studio defaults to 1080 × 1920. Choose from up to 23 designs including a queue cover and a group design. Full-size PNG, JPEG slide ZIP, PDF, native sharing when supported and five-second silent MP4 or WebM clips. Browser codecs vary. Review hidden fields and free text before sharing.
+- Studio defaults to 1080 × 1920. Choose from up to 24 designs including a queue cover and a group design. Full-size PNG, JPEG slide ZIP, PDF, native sharing when supported and five-second silent MP4 or WebM clips. Browser codecs vary. Review hidden fields and free text before sharing.
 - Code in src/disc.js, experience.js, v2.css, queue.js and editions.js adds the v2 interface. src/bridge.js, player.html, player.js and callback.html implement the optional connection.
 
 ## Optional Spotify setup
@@ -71,7 +79,7 @@ Artist diversity is normalized Shannon entropy. Monthly era boundaries use total
 
 ## Privacy and scope
 
-The archive makes no network analysis calls. Its content security policy blocks outbound connections and permits inline application code, local fonts, data images and a blob worker. Opening a hosted page still contacts the host. Only after choosing Spotify does the archive load a same-origin player frame, with its own policy allowing Spotify API, token and artwork hosts. The iframe separates code paths but shares the site origin. Signed-in playback refreshes every 20 seconds in the foreground, even when minimised. Catalogue searches and deliberately submitted track identifiers go to Spotify. The archive receives a colour for theming, never an OAuth token. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
+The archive makes no network analysis calls. Its content security policy blocks outbound connections and permits inline application code, local fonts, data images, Spotify cover images and a blob worker. Opening a hosted page still contacts the host. Only after choosing Spotify does the archive load a same-origin player frame, with its own policy allowing Spotify API, token and artwork hosts. The iframe separates code paths but shares the site origin. Signed-in playback refreshes every 20 seconds in the foreground, even when minimised. Catalogue searches and deliberately submitted track identifiers go to Spotify. The archive receives a colour, track details for the playback strip and requested artwork matches. The player retains the OAuth token. Displaying remote covers loads images from i.scdn.co. Disconnect clears remote matches. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
 
 Raw account values are not preserved for a detailed account viewer. Field names are sampled, and sensitivity rules may miss unusual keys or label harmless ones. Raw platform strings are reduced to families. Technical log values are not interpreted as volume, battery measurements or device identities. Reduced exports omit account fields and device metadata but remain identifying. Redaction codes are pseudonyms. Even daily totals can be sensitive.
 

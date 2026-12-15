@@ -24,7 +24,6 @@ function image(name){
  if(covers.size>=170)covers.delete(covers.keys().next().value)
  covers.set(name,url);return url
 }
-function cover(v,cls=''){return `<img alt="" class="cover ${cls} ${v.k==='artist'?'circle':''}" src="${image(v.album&&v.k!=='artist'?v.album:v.name)}">`}
 function wave(canvas){
  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return
  let scale=Math.min(devicePixelRatio*1.35,2.5);canvas.width=w*scale;canvas.height=h*scale

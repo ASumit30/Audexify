@@ -24,7 +24,7 @@ function downloadPNG(){
   download(artType+'.png',blob);toast('PNG prepared');confetti()
  })
 }
-const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
+const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,...layerActions,...storyActions,...releaseActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
  runLab,clearLab:()=>{labFilters={};render()},labCsv:()=>recordsCsv(labRows),saveLab:()=>saveJSON('research',{filters:labFilters,range,from,to,timezone:config.zone,groups:labAgg}),
  plannedQueue:q=>{enqueueMany(planQueue(q,S).hits.map(toTrack));go('queue')},
  go:go,menu:()=>{if(innerWidth<=960){document.body.classList.toggle('menu');$('#side').inert=!document.body.classList.contains('menu')}else{config.compact=!config.compact;theme();visualise()}},
@@ -136,6 +136,7 @@ document.addEventListener('change',e=>{
   case 'playlistA':playlistA=+v;return
   case 'playlistB':playlistB=+v;return
   case 'quizType':quizType=v;quiz=null;break
+  case 'chapterSelect':studioChapter=+v;drawPosters();return
   case 'artType':artType=v;break
   case 'ratio':ratio=v;break
   case 'intensity':config.intensity=v;config.motion=v!=='Reduced';break
@@ -154,7 +155,7 @@ for(const event of ['dragover','dragleave','drop'])document.addEventListener(eve
 })
 document.addEventListener('pointermove',e=>{
  let c=e.target.closest('.tilt')
- if(!c||noMotion()||e.pointerType!=='mouse')return
+ if(!c||c.classList.contains('dragLayer')||noMotion()||e.pointerType!=='mouse')return
  const r=c.getBoundingClientRect()
  c.style.transform=`perspective(900px) rotateX(${(0.5-(e.clientY-r.top)/r.height)*9}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*9}deg)`
  c.onpointerleave=()=>c.style.transform=''

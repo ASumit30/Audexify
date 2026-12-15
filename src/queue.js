@@ -22,23 +22,32 @@ function planQueue(raw,s){
  if(literal.length)return {hits:literal.map(z=>z.v),label:'Exact title'}
  const directArtist=searchIndex.filter(z=>z.artist===target)
  if(directArtist.length)return {hits:directArtist.slice(0,25).map(z=>z.v),label:'Artist match'}
+ if(/^(?:surprise me|random|shuffle|random songs|surprise)$/.test(q)){
+  const pool=s.track.slice()
+  for(let i=0;i<Math.min(15,pool.length);i++){
+   const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]]
+  }
+  return {hits:pool.slice(0,15),label:'Random mix'}
+ }
+ if(/^(?:rediscover|forgotten songs|old favourites)$/.test(q))return {hits:s.track.filter(v=>v.plays>=3&&s.a.at(-1).t-v.last>=90*DAY).sort((a,b)=>b.plays-a.plays).slice(0,25),label:'3+ plays · absent for 90 days before the selection ends'}
  const year=q.match(/\b(?:19|20)\d\d\b/)?.[0]
  const time=q.match(/\b(1[0-2]|0?[1-9])\s*(am|pm)\b/)
  const hour=time?Number(time[1])%12+(time[2]==='pm'?12:0):null
  const moods=/\b(sad|heartbreak|night drive|chill)\b/.test(q)
  const night=moods||/\b(late night|after midnight|nighttime|night)\b/.test(q)
+ const evening=/\bevenings?\b/.test(q),afternoon=/\bafternoons?\b/.test(q),weekday=/\bweekdays?\b/.test(q)
  const morning=/\bmorning\b/.test(q),weekend=/\bweekends?\b/.test(q)
  const repeat=/\b(repeat|repeats)\b/.test(q),similar=/\b(similar|like)\b/.test(q)
  const amount=q.match(/\b(?:top|queue|make|give me) (\d{1,2})\b/)
  const n=Math.min(50,Math.max(1,Number(amount?.[1]||25)))
  let rest=q.replace(year||'\0',' ').replace(time?.[0]||'\0',' ').replace(amount?.[0]||'\0',' ')
  const exact=searchIndex.some(z=>z.title===rest.trim()||z.artist===rest.trim())
- if(!exact)rest=rest.replace(/\b(i|my|me|create|build|make|give|a|in|at|for|on|from|the|to|by|music|of|played|listen|listened|play|queue|playlist|tracks?|songs?|top|most|late|night|nighttime|drive|sad|chill|heartbreak|after|midnight|morning|weekends?|repeat|repeats|similar|like|please|mix)\b/g,' ')
+ if(!exact)rest=rest.replace(/\b(i|my|me|create|build|make|give|a|in|at|for|on|from|the|to|by|music|of|played|listen|listened|play|queue|playlist|tracks?|songs?|top|most|late|night|nighttime|drive|sad|chill|heartbreak|after|midnight|evenings?|afternoons?|weekdays?|morning|weekends?|repeat|repeats|similar|like|please|mix)\b/g,' ')
  const tokens=rest.trim().split(/\s+/).filter(Boolean)
- let label=[year,hour!==null?pad(hour)+':00–'+pad(hour)+':59':morning?'06–12h':night?'00–06h':'',weekend?'Weekends':'',repeat?'2+ plays':''].filter(Boolean)
+ let label=[year,hour!==null?pad(hour)+':00–'+pad(hour)+':59':morning?'06–12h':evening?'18–24h':afternoon?'12–18h':night?'00–06h':'',weekend?'Weekends':weekday?'Weekdays':'',repeat?'2+ plays':''].filter(Boolean)
  if(!tokens.length&&!label.length&&!similar&&!/\b(top|queue|playlist|songs?|tracks?|music|mix)\b/.test(q))return {hits:[],label:'Try a song or artist'}
- const filtered=year||time||night||morning||weekend
- const scores=filtered?new Map(rank(s.m.filter(e=>(!year||e.day.startsWith(year))&&(!weekend||e.weekday>=5)&&(hour!==null?e.hour===hour:morning?e.hour>=6&&e.hour<12:!night||e.hour<6))).map(v=>[v.id,v])):null
+ const filtered=year||time||night||morning||weekend||weekday||afternoon||evening
+ const scores=filtered?new Map(rank(s.m.filter(e=>(!year||e.day.startsWith(year))&&(!weekend||e.weekday>=5)&&(!weekday||e.weekday<5)&&(hour!==null?e.hour===hour:morning?e.hour>=6&&e.hour<12:evening?e.hour>=18:afternoon?e.hour>=12&&e.hour<18:!night||e.hour<6))).map(v=>[v.id,v])):null
  let hits=[]
  for(const z of searchIndex){
   const v=filtered?scores.get(z.v.id):z.v
@@ -87,16 +96,16 @@ function enqueueMany(items){
 }
 function queuePage(){
  const list=localQueue.slice(part*50,part*50+50)
- return header('Queue',btn('find','Find music','search','btn primary'),false)+
- panel(fmt(localQueue.length)+' tracks',localQueue.length?`<p class="small">Drag a row, swipe up or down from its number, or use the arrows. This queue stays local until you send it.</p><div id="matches">${queueRows(list)}</div>
- <div class="wrap queueActions">${btn('nameQueue','Save queue','check','btn primary')+btn('queueArt','Cover','studio')+btn('sendQueue','Send to Spotify','external')+btn('queueExport','CSV','down','btn','CSV')+btn('queueExport','JSON','down','btn','JSON')+btn('emptyQueue','Clear','close')}</div>`:
+ return header('Playlist builder',btn('find','Find music','search','btn primary'),false)+
+ panel(fmt(localQueue.length)+(localQueue.length===1?' track':' tracks'),localQueue.length?`<p class="small">Drag a row, swipe up or down from its number, or use the arrows. This queue stays local until you send it.</p><div id="matches">${queueRows(list)}</div>
+ <div class="wrap queueActions">${btn('nameQueue','Save queue','check','btn primary')+btn('queueArt','Cover','studio')+btn('sendQueue','Send to Spotify','external')+btn('queueExport','CSV','down','btn','CSV')+btn('queueExport','JSON','down','btn','JSON')+btn('queueExport','M3U','down','btn','M3U')+btn('shuffleQueue','Shuffle','wave')+btn('emptyQueue','Clear','close')}</div>`:
  `<div class="empty">Start with a song or a listening habit.</div><div class="wrap">${['On repeat','My late-night music','Top 10 tracks'].map(x=>btn('suggest',x,'search','btn',x)).join('')}</div>`)+
  panel('Saved queues',savedQueues.map((a,i)=>`<div class="between bar"><span class="cut">${esc(a.name)} · ${a.items.length}</span>${btn('loadQueue','Add tracks','plus','btn',i)}${sq('forgetQueue','close','Forget queue',i)}</div>`).join('')+'<small>Named queues stay in this session. Save a snapshot in Settings to keep them after reload.</small>',goBtn('settings','Settings'))
 }
 function queueRows(list){
  return list.map((v,j)=>{
  const i=part*50+j
- return `<div class="line queueRow" draggable="true" data-qindex="${i}"><span class="dim handle">${i+1}</span>${cover({name:v.track,album:v.album})}<span class="grow"><b class="cut">${esc(v.track)}</b><small class="cut">${esc(v.artist)}</small></span>
+ return `<div class="line queueRow" draggable="true" data-qindex="${i}"><span class="dim handle">${i+1}</span>${cover(v)}<span class="grow"><b class="cut">${esc(v.track)}</b><small class="cut">${esc(v.artist)}</small></span>
  ${i?sq('reorder','up','Move up',[i,i-1]):''}${i+1<localQueue.length?sq('reorder','down','Move down',[i,i+1]):''}${sq('unqueue','close','Remove track',i)}</div>`
  }).join('')+pagination(localQueue.length)
 }
@@ -105,6 +114,7 @@ function reorder(a,b){
  localQueue.splice(b,0,...localQueue.splice(a,1));part=Math.floor(b/50);render()
 }
 const queueActions={
+ shuffleQueue:()=>{for(let i=localQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[localQueue[i],localQueue[j]]=[localQueue[j],localQueue[i]]}part=0;render()},
  find:()=>{modal('Search or build a queue',searchBox('find','Try “queue Charli songs” or “songs at 2am”')+'<div id="results"></div>');find();$('#find').focus()},
  suggest:q=>{if(!$('#find'))actions.find();$('#find').value=q;find(q)},
  enqueue:(id,el)=>{
@@ -137,7 +147,7 @@ document.addEventListener('drop',e=>{const dest=e.target.closest('[data-qindex]'
 document.addEventListener('dragend',()=>{draggedTrack=null})
 document.addEventListener('keydown',e=>{
  if(e.target.id!=='find'||e.key!=='Enter'||e.isComposing)return
- clearTimeout(find.timer);find(e.target.value)
+ clearTimeout(find.timer);if(!/^(surprise me|random|shuffle|random songs|surprise)$/i.test(e.target.value.trim())||!$('#results [data-act=queueHits]'))find(e.target.value)
  if(!searchHits.length){
   const key=Object.keys(names).find(k=>fold(names[k])===fold(e.target.value))
   if(key)go(key)

@@ -66,14 +66,14 @@ function minimalNav(){
 function journal(){
  const r=S.track[slide%S.track.length],a=S.artist[0],head=header(data.demo?'Demo archive':'Your archive',btn('import','Import','up'))
  if(!S.a.length)return head+homeSearchBar()+emptyPage()
- return head+homeSearchBar()+(r?`<section class="spotlight">
+ return head+homeSearchBar()+`<div class="liveSlot">${liveStatus()}</div>`+(r?`<section class="spotlight">
  <div class="storyCopy"><div class="kicker">${pad(slide%S.track.length+1)} / ${pad(S.track.length)} &nbsp; · &nbsp; ${orderNames[order]}</div>
  <h2>${esc(r.name)}</h2><p>${esc(r.artist)}${r.album?' · '+esc(r.album):''}</p><div class="wrap">${btn('detail','Track insights','wave','btn primary',itemKey(r))+addButton(r,true)+heart(itemKey(r))}</div><div class="wrap artActions">${artLinks(r)+btn('go','Listening story','arrow','plain','story')}</div></div>
  <button class="sleeve tilt" data-act="detail" data-arg="${esc(itemKey(r))}" aria-label="View track details">${cover(r)}</button>
  <div class="slideButtons line">${sq('slideTrack','prev','Previous track','-1')+sq('slideTrack','next','Next track','1')}</div>
  </section>`:'')+`<div class="quick">${[['Minutes listened',fmt(S.ms/60000),'analytics'],['Active days',fmt(S.days.size),'timeline'],['Tracks',fmt(S.track.length),'track'],['Leading artist',a?.name||'—','artist']].map(([k,v,p])=>`<button data-act="go" data-arg="${p}"><small>${k}</small><b class="cut">${esc(v)}</b></button>`).join('')}</div>`+
  `<div class="between wrap"><h2>In rotation</h2>${tabs('listView',{track:'Tracks',artist:'Artists',album:'Albums'},listView)}</div><div class="rotation">${rows(S[listView],5)}</div>${goBtn(listView,'View all '+names[listView].toLowerCase())}`+
- `<details class="card" id="moreStats"><summary>More listening insights</summary>${date(S.first)} – ${date(S.last)} · ${fmt(S.plays)} qualified plays${chart(S.a)}<div class="wrap">${goBtn('dna','Music DNA')+goBtn('analytics','Analytics')+goBtn('ask','Ask Audexify')}</div></details>`
+ journalExtras()+`<details class="card" id="moreStats"><summary>More listening insights</summary>${date(S.first)} – ${date(S.last)} · ${fmt(S.plays)} qualified plays${chart(S.a)}<div class="wrap">${goBtn('dna','Music DNA')+goBtn('analytics','Analytics')+goBtn('ask','Ask Audexify')}</div></details>`
 }
 let listView='track'
 function monthJourney(){
@@ -86,10 +86,10 @@ function monthJourney(){
 }
 const scrollToSection=id=>$(id).scrollIntoView({behavior:noMotion()?'instant':'smooth'})
 const experienceActions={
- welcome:()=>{closeModal();landing=true;render();window.scrollTo(0,0)},
+ welcome:()=>{disposeStory?.();disposeStory=null;closeModal();landing=true;render();window.scrollTo(0,0)},
  toTop:()=>scrollToSection('#welcome'),scrollGuide:()=>scrollToSection('#guide'),features:()=>scrollToSection('#features'),
  sound:soundscape,resume:()=>go('home'),spin:()=>{if(!noMotion())$('#disc').animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:1400,easing:'cubic-bezier(.22,.7,.1,1)'})},
- policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives only requests for enabled features, including catalogue searches and tracks you explicitly send. Disconnect there to clear the session.</p>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
+ policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives active feature requests, chosen track IDs and catalogue queries. Artwork loads from Spotify when you request it or view the player. Your own cover images stay in memory. Disconnect there to clear the session.</p>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
  nerd:()=>{config.nerd=!config.nerd;go('home')},
  moreMenu:()=>modal('Your tools',`<div class="toolGrid">${Object.entries(names).filter(([k])=>!simplePages.includes(k)).map(([k,v])=>btn('go',v,k,'btn',k)).join('')}</div>${btn('connect','Connect Spotify','headphones')+btn('import','Import data','up','btn primary')+btn('welcome','Welcome page','prev','plain')}`),
  slideTrack:n=>{slide=(slide+Number(n)+S.track.length)%S.track.length;const v=S.track[slide];selectedTint=artColour(v.album||v.name);render()},

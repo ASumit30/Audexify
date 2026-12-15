@@ -1,3 +1,11 @@
+## 3.1 checks
+
+Run `node build.mjs`, then `node tests/test.mjs` and `node tests/player.mjs`. With @napi-rs/canvas installed, run `node tests/artwork.mjs` and `node tests/release.mjs`. The latter exercises dashboard and comparison rendering, time filters, both directions of the artwork interface with synthetic messages, all six story canvases, masks and workspace reset. For visual inspection set VISUAL_DIR to an existing temporary directory. The fixture includes a user caption.
+
+These tests simulate Spotify calls. They do not prove account authorization, delivery to an active device or real private playlist writes. The separate Playwright suite requires a working Chromium installation. Browser support for video encoding and native file sharing varies. Use the PNG ZIP when no encoder is available.
+
+## Earlier release notes
+
 # Audexify verification and release notes
 
 ## v2 verification

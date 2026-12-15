@@ -1,58 +1,109 @@
 // Audexify 3.0 additions. Spotify art remains live-linked and never enters exports.
-let connectedSpotify=false,artEnabled=false,artTarget='',artRecord=null,artMatches=[],artTimer
-const artworkCache=new Map(),customCovers=new Map(),artOverrides=new Map()
+let connectedSpotify=false,artTimer
 const creditMarkup=()=>`<div class="v3-credit"><span>Made with 💖 from Sambalpur<br><b>By A Sumit Ranjan</b></span><nav><a href="https://www.instagram.com/asumit_30/" target="_blank" rel="noopener noreferrer" aria-label="Sumit on Instagram">Instagram ↗</a><a href="https://www.linkedin.com/in/a-sumit-ranjan-338206442" target="_blank" rel="noopener noreferrer" aria-label="Sumit on LinkedIn">LinkedIn ↗</a></nav></div>`
 const connectButton=()=>`<button class="btn spotifyBtn accountButton" data-act="connect" aria-label="${connectedSpotify?'Open Spotify player':'Connect Spotify'}">${spotifyMark}${connectedSpotify?'<i class="statusDot"></i>Connected':'Connect Spotify'}</button>`
-function mountCredits(){const foot=$('#foot');if(foot&&!foot.querySelector('.v3-credit'))foot.insertAdjacentHTML('beforeend',creditMarkup())}
+function mountCredits(){const foot=$(landing?'#welcome footer':'#foot');if(foot&&!foot.querySelector('.v3-credit'))foot.insertAdjacentHTML('beforeend',creditMarkup())}
 function homeSearchBar(){
- return `<section class="homeFind"><div><span class="kicker">A shortcut into your archive</span><label class="homeFindBox">${icon('search')}<input id="homeSearch" type="search" autocomplete="off" placeholder="Try ‘Radiohead’, ‘my late night songs’…" aria-label="Search your music"><button data-act="runHomeSearch" class="square" aria-label="Search and queue">${icon('arrow')}</button></label><div id="homeSearchResults" aria-live="polite"></div></div><div class="homeFindActions">${btn('find','Ask or queue','spark','btn')+btn('go','Compare','friends','btn','friends')}</div></section>`
+ return `<section class="homeFind"><div><span class="kicker">Search your archive</span><label class="homeFindBox">${icon('search')}<input id="homeSearch" type="search" autocomplete="off" placeholder="Try ‘Radiohead’, ‘my late night songs’…" aria-label="Search your music"><button data-act="runHomeSearch" class="square" aria-label="Search and queue">${icon('arrow')}</button></label><div id="homeSearchResults" aria-live="polite"></div></div><div class="homeFindActions">${btn('find','Ask or queue','ask','btn')+btn('go','Compare','friends','btn','friends')}</div></section>`
 }
-document.addEventListener('keydown',e=>{if(e.target.id==='homeSearch'&&e.key==='Enter'){e.preventDefault();actions.runHomeSearch()}})
-document.addEventListener('input',e=>{if(e.target.id==='homeSearch'){clearTimeout(artTimer);artTimer=setTimeout(()=>actions.runHomeSearch(false),160)}})
-const homeActions={
- runHomeSearch:(submit=true)=>{const q=$('#homeSearch')?.value.trim(),out=$('#homeSearchResults');if(!out)return;if(!q){out.replaceChildren();return}const result=planQueue(q,S);searchHits=result.hits;out.innerHTML=`<div class="homeSearchPanel"><small>${esc(result.label)} · ${searchHits.length} matches</small>${searchHits.slice(0,4).map(v=>`<div class="homeSearchRow">${cover(v)}<span><b>${esc(v.name)}</b><small>${esc(v.artist)}</small></span>${addButton(v)}</div>`).join('')}${searchHits.length?btn('queueHomeResults','Queue these tracks','plus','btn primary'):empty('No archive match. Search Spotify’s catalogue instead.')+btn('connect','Search Spotify','headphones','btn')}${searchHits.length>4?`<small>Showing 4 of ${searchHits.length} matches</small>`:''}</div>`;if(submit){if(searchHits.length){const n=enqueueMany(searchHits.map(toTrack));go('queue');toast(n+' tracks added to your queue')}else out.scrollIntoView({block:'nearest'})}},
- queueHomeResults:()=>actions.queueHits(),
- openStory:()=>go('story'),
- lookupArt:arg=>lookupArtwork(arg),
- pickArtwork:arg=>pickArtwork(arg),
- enableArtwork:()=>{if(!connectedSpotify){toast('Connect Spotify, then search for this cover');actions.connect();return}artEnabled=true;if(artRecord){lookupRecord(artRecord);return}toast('Spotify artwork lookup enabled for tracks with IDs');syncCovers()},
- uploadCover:arg=>uploadCover(arg),
- clearArtwork:arg=>{const key=decodeURIComponent(arg);artOverrides.delete(key);customCovers.delete(key);artworkCache.delete(key);render()},
+document.addEventListener('keydown',e=>{if(e.target.id==='homeSearch'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();actions.runHomeSearch()}})
+document.addEventListener('input',e=>{if(e.target.id==='homeSearch'){clearTimeout(artTimer);artTimer=setTimeout(()=>homeSearch(false),160)}})
+
+let coverRequest=0, artMatches=[], artRecord, liveTrack
+const customCovers=new Map(),artworkCache=new Map()
+const artworkKey=v=>JSON.stringify([clean(v.artist||''),clean(v.name||v.track||''),clean(v.album||'')])
+function spotifyTrackId(v){
+ const value=v.id||''
+ return /^(?:spotify:track:)?[A-Za-z0-9]{22}$/.test(value)?value.slice(-22):''
 }
-function artworkKey(v){return JSON.stringify([clean(v.artist||''),clean(v.album||v.name||v.track||'')])}
-function spotifyTrackId(v){const raw=artOverrides.get(artworkKey(v))||v.id||'';return /^spotify:track:[A-Za-z0-9]{22}$/.test(raw)?raw.slice(14):/^[A-Za-z0-9]{22}$/.test(raw)?raw:''}
+const validArt=x=>x&&/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(x.url)&&/^[A-Za-z0-9]{22}$/.test(x.id)
 function cover(v,cls=''){
- const key=artworkKey(v),custom=customCovers.get(key),hit=artworkCache.get(key)
- const source=custom||hit?.url
- const isArtist=v.k==='artist'
- return `<img alt="${source?'Album artwork for '+esc(v.album||v.name||v.track||'track'):''}" class="cover ${cls} ${isArtist?'circle':''} ${source?'actual-cover':''}" data-art-key="${esc(key)}" src="${source||image(v.album&& !isArtist?v.album:v.name||v.track||'Music')}" ${isArtist?'':'data-art-id="'+esc(spotifyTrackId(v))+'" data-art-query="'+esc([v.name||v.track,v.artist].filter(Boolean).join(' '))+'"'}>`
+ const key=artworkKey(v),src=v.k!=='artist'&&(customCovers.get(key)||artworkCache.get(key)?.url)
+ return `<img alt="" class="cover ${cls} ${v.k==='artist'?'circle':''} ${src?'actual-cover':''}" src="${src||image(v.album&&v.k!=='artist'?v.album:v.name||v.track||'Music')}" referrerpolicy="no-referrer">`
 }
-function artworkLinks(v){const key=artworkKey(v),remote=artworkCache.get(key),uri=remote?`https://open.spotify.com/track/${remote.id}`:''
- return `<span class="artworkControls">${remote&&!customCovers.has(key)?`<a class="spotifyArtworkCredit" href="${uri}" target="_blank" rel="noopener noreferrer">${spotifyMark} Spotify ↗</a>`:''}${btn('lookupArt','Album art','album','plain',encodeURIComponent(JSON.stringify([v.k||'track',v.id||v.name])))}${btn('uploadCover','Upload cover','up','plain',encodeURIComponent(JSON.stringify([v.k||'track',v.id||v.name])))}</span>`
+const spotifyLink=(v,label='Open Spotify')=>`<a class="spotifyArtworkCredit" href="https://open.spotify.com/track/${v.id}" target="_blank" rel="noopener noreferrer">${spotifyMark}${esc(label)} ↗</a>`
+function artLinks(v){
+ const key=artworkKey(v),remote=artworkCache.get(key)
+ return `<span class="artworkControls">${remote?spotifyLink(remote):''}${btn('lookupArt',customCovers.has(key)||remote?'Change cover':'Album art','album','plain',v.id)}</span>`
 }
-const artLinks=artworkLinks
-function resolveArtworkRecord(arg){let [kind,id]=JSON.parse(decodeURIComponent(arg));if(kind==='album')return S.track.find(r=>r.id===id)||S.track.find(r=>r.album===id);return S[kind]?.find(r=>r.id===id)||S.track.find(r=>r.id===id||r.name===id)||S.artist.find(r=>r.name===id)}
-function lookupArtwork(arg){const v=resolveArtworkRecord(arg);if(!v)return toast('Choose a track from this archive first');artRecord=v;artTarget=artworkKey(v)
- modal('Find this cover',`<div class="line">${cover(v,'bigcover')}<div><b>${esc(v.album||v.name)}</b><p>${esc(v.artist||'')}</p></div></div><p>Search Spotify for the matching recording. Spotify receives the song and artist text when you press Search.</p><div class="wrap">${btn('enableArtwork','Load Spotify artwork','album','btn primary')}${btn('connect','Connect Spotify','headphones')}</div><label>Choose your own image <input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Your own cover stays in this browser session. Spotify artwork links back to its track.</small><div id="artResults"></div>`)
- $('#uploadArtwork').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8e6||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Choose a JPEG, PNG or WebP under 8 MB');const reader=new FileReader();reader.onload=()=>{customCovers.set(artTarget,reader.result);closeModal();render()};reader.readAsDataURL(f)}
+function clearCovers(all=false){
+ coverRequest++;artMatches=[];artRecord=null;artworkCache.clear()
+ if(all)customCovers.clear()
 }
-function lookupRecord(v){if(!connectedSpotify){toast('Connect Spotify before searching for artwork');return}const id=spotifyTrackId(v);sendPlayer({action:'lookupArtwork',query:[v.name||v.track,v.artist].filter(Boolean).join(' '),key:artworkKey(v),uri:id})}
-function syncCovers(){if(!connectedSpotify||!artEnabled||landing)return;const entries=new Map(all('img[data-art-query]').map(img=>[img.dataset.artKey,img]));for(const key of entries.keys()){if(artworkCache.has(key))continue;const r=S.track.find(t=>artworkKey(t)===key);if(r&&spotifyTrackId(r))lookupRecord(r)}}
-function pickArtwork(arg){const n=Number(arg),v=artMatches[n];if(!v||!artTarget)return;artworkCache.set(artTarget,v);artOverrides.set(artTarget,v.id);closeModal();render();toast('Spotify cover matched. It will not be embedded in exports.')}
-function uploadCover(arg){const v=resolveArtworkRecord(arg);if(!v)return;artTarget=artworkKey(v);modal('Choose your cover',`<p>${esc(v.album||v.name||v.track||'Selected music')}</p><input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload a cover image">`);$('#uploadArtwork').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8e6||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Choose a JPEG, PNG or WebP under 8 MB');const reader=new FileReader();reader.onload=()=>{customCovers.set(artTarget,reader.result);closeModal();render()};reader.readAsDataURL(f)}}
-window.addEventListener('message',e=>{
- const frame=$('#playerHost iframe');if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return
- const m=e.data||{}
- if(m.action==='connected'){connectedSpotify=true;toast('Spotify connected');return}
- if(m.action==='disconnect'){connectedSpotify=false;artEnabled=false;artworkCache.clear();render();return}
- if(m.action==='artResults'){const r=m.value||m;if(!r.key)return;artMatches=(r.items||[]).filter(x=>/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(x.url)&&/^[A-Za-z0-9]{22}$/.test(x.id));if(r.exact&&artMatches[0]){artworkCache.set(r.key,artMatches[0]);const img=all('img[data-art-key]').find(el=>el.dataset.artKey===r.key);if(img){img.src=artMatches[0].url;img.classList.add('actual-cover')}return}const out=$('#artResults');if(!out)return;out.innerHTML=artMatches.length?'<h3>Choose the right recording</h3>'+artMatches.map((x,i)=>`<button class="line artMatch" data-act="pickArtwork" data-arg="${i}"><img class="cover" alt="" src="${x.url}"><span>${esc(x.name)}<small>${esc(x.artist)} · ${esc(x.album)}</small></span></button>`).join(''):'<p>No matches. Try your own cover image.';return}
- if(m.action==='tint'&&artEnabled&&m.value){/* Existing theme handler owns the active tint. */}
-})
-function listeningStory(){
- const lead=S.track[0],artist=S.artist[0],album=S.album[0],night=rank(S.m.filter(e=>e.hour<5)),peak=S.maxDay?.[0],topHour=Array.from({length:24},(_,h)=>[h,sum(S.m.filter(e=>e.hour===h))]).sort((a,b)=>b[1]-a[1])[0]?.[0]??0
- const chapter=(n,name,eyebrow,body,stat,extra='')=>`<section class="kyotoChapter ch${n}" id="chapter${n}"><div class="chapterScene" aria-hidden="true"><div class="room3d"><i class="shoji"></i><i class="beam"></i><i class="table"></i><i class="vinyl"></i><i class="vase"></i><i class="plant"></i></div></div><div class="chapterCopy"><small>${String(n).padStart(2,'0')} / 06 · ${esc(eyebrow)}</small><h2>${esc(name)}</h2><p>${body}</p><strong>${esc(stat)}</strong>${extra}</div></section>`
- const sections=[chapter(1,'The shape of your year','A listening portrait',`This archive holds ${fmt(S.track.length)} tracks and ${fmt(S.artist.length)} artists, collected across ${fmt(S.days.size)} days.`,dur(S.ms)),chapter(2,lead?.name||'The first note','The track in rotation',`<span class="storyData">${esc(lead?.artist||'Import more history to see your leading track.')}</span> · ranked by listening time.`,lead?`${fmt(lead.plays)} qualified plays`:'Your archive is ready',lead?`<div class="storyAlbum">${cover(lead)}${artworkLinks(lead)}</div>`:''),chapter(3,artist?.name||'Many voices','The artist that stayed',`<span class="storyData">${esc(artist?.name||'Add listening history')}</span> leads this chapter. Your listening shifts as the year unfolds.`,artist?dur(artist.ms):'A new story starts with your export'),chapter(4,night[0]?.name||'After dark','Listening after midnight',`${fmt(night.length)} of your ranked recordings appeared in the hours after midnight. Your busiest listening hour was ${String(topHour).padStart(2,'0')}:00.`,night[0]?`${esc(night[0].name)} · ${esc(night[0].artist)}`:`${String(topHour).padStart(2,'0')}:00 was your peak`),chapter(5,album?.name||'A changing soundtrack','The album in focus',`Your first recorded day was ${date(S.first)}. Your latest available day was ${date(S.last)}.`,peak?`Peak day · ${date(peak)}`:'Listening dates will appear here'),chapter(6,'Keep the feeling','Your archive, in six scenes',`A story shaped only from the history you chose to import. Make a shareable cover in Creative Studio.`,`${fmt(S.plays)} qualified plays`,btn('go','Customise a share card','studio','btn primary'))]
- return header('Your listening story',btn('go','Customise story','studio','btn primary')+btn('find','Find music','search'))+`<div class="storyRail">${sections.join('')}</div><nav class="chapterRail" aria-label="Story chapters">${sections.map((_,i)=>`<a href="#chapter${i+1}">${String(i+1).padStart(2,'0')}</a>`).join('')}</nav><p class="storyFootnote">Built from recorded listening time. Quiet periods may reflect gaps in the export. Album artwork can be previewed from Spotify with attribution, but is omitted from downloaded story images.</p>`
+function refreshAccount(){
+ for(const b of all('.accountButton'))b.outerHTML=connectButton()
+ for(const b of all('.liveSlot'))b.innerHTML=liveStatus()
 }
-document.addEventListener('pointermove',e=>{const scene=e.target.closest('.room3d');if(!scene||innerWidth<760)return;const r=scene.getBoundingClientRect();scene.style.setProperty('--ry',`${((e.clientX-r.left)/r.width-.5)*7}deg`);scene.style.setProperty('--rx',`${(.5-(e.clientY-r.top)/r.height)*5}deg`)})
-const creatorActions={...homeActions,storySlide:i=>document.querySelector('#chapter'+i)?.scrollIntoView({behavior:noMotion()?'instant':'smooth'}),}
+function liveStatus(){
+ if(!liveTrack)return ''
+ const v=liveTrack
+ return `<section class="nowStrip">${validArt(v)?`<img alt="" width="52" height="52" referrerpolicy="no-referrer" src="${v.url}">`:''}<div class="grow"><small>${v.playing?'Now playing':'Paused'} · Spotify</small><b class="cut">${esc(v.name)} · ${esc(v.artist)}</b></div>${spotifyLink(v,'Listen')}${sq('connect','headphones','Player controls')}</section>`
+}
+function lookupArtwork(id){
+ const v=S.track.find(r=>r.id===id)
+ if(!v)return toast('Select a track first')
+ const key=artworkKey(v),direct=spotifyTrackId(v)
+ coverRequest++;artRecord=v;artMatches=[]
+ modal('Album art',`<div class="line">${cover(v,'bigcover')}<div class="grow"><b>${esc(v.album||v.name)}</b><p>${esc(v.artist)}</p></div></div>
+ <p>Only this ${direct?'track ID':'title and artist'} will be sent to Spotify when you request artwork. The cover stays in this session and is excluded from exports.</p>
+ ${connectedSpotify?btn('enableArtwork',direct?'Get Spotify cover':'Search Spotify','search','btn primary'):btn('connect','Connect Spotify','headphones','btn primary')}
+ <div id="artResults" aria-live="polite"></div>
+ <label>Use your own image<input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <small>Your own image can also be used in Studio. Up to 8 MB.</small>
+ ${customCovers.has(key)||artworkCache.has(key)?btn('clearArtwork','Reset artwork','close'):''}`)
+ $('#uploadArtwork').onchange=e=>loadPhoto(e.target.files[0],url=>applyArt(v,url))
+}
+async function loadPhoto(file,done){
+ if(!file)return
+ const token=coverRequest,dialog=$('#modal .stack')
+ try{
+  if(file.size>8e6||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error()
+  const bmp=await createImageBitmap(file),c=document.createElement('canvas')
+  const scale=Math.min(1,1920/Math.max(bmp.width,bmp.height))
+  c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale))
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close()
+  if(token===coverRequest&&(!dialog||dialog.isConnected))done(c.toDataURL('image/jpeg',.93))
+ }catch{if(dialog?.isConnected)$('#artResults').textContent='Choose a valid JPEG, PNG or WebP under 8 MB.';else toast('Choose a valid JPEG, PNG or WebP under 8 MB.')}
+}
+function applyArt(v,entry){
+ const key=artworkKey(v)
+ customCovers.delete(key);artworkCache.delete(key)
+ if(typeof entry==='string')customCovers.set(key,entry)
+ else if(validArt(entry))artworkCache.set(key,entry)
+ coverRequest++;artMatches=[];artRecord=null;closeModal();render();toast(entry?'Artwork updated':'Artwork reset')
+}
+function fetchCover(){
+ const frame=$('#playerHost iframe'),v=artRecord
+ if(!frame||!connectedSpotify||!v)return
+ const id=spotifyTrackId(v)
+ $('#artResults').innerHTML='<div class="loading"></div>Looking up this recording…'
+ frame.contentWindow.postMessage({action:'lookupArtwork',key:String(++coverRequest),...(id?{uri:'spotify:track:'+id}:{query:[v.name,v.artist].join(' ')})},location.origin)
+}
+function artworkResponse(r){
+ const out=$('#artResults')
+ if(!out||!artRecord||!connectedSpotify||r?.key!==String(coverRequest))return
+ artMatches=(r.items||[]).filter(validArt)
+ if(r.exact&&artMatches[0]&&artMatches[0].id===spotifyTrackId(artRecord))return applyArt(artRecord,artMatches[0])
+ out.innerHTML=artMatches.length?'<h3>Choose the right recording</h3>'+artMatches.map((x,i)=>`<div class="wrap"><button class="line artMatch grow" data-act="pickArtwork" data-arg="${i}"><img class="cover actual-cover" alt="" src="${x.url}"><span>${esc(x.name)}<small>${esc(x.artist)} · ${esc(x.album)}</small></span></button>${spotifyLink(x)}</div>`).join(''):esc(r.error||'No matching cover found. Try your own image.')
+}
+function homeSearch(submit=true){
+ clearTimeout(artTimer)
+ const q=$('#homeSearch')?.value.trim(),out=$('#homeSearchResults')
+ if(!out)return
+ if(!q){homeSearch.last=null;out.replaceChildren();return}
+ const {hits,label}=planQueue(q,S)
+ if(submit&&hits.length)return addMix(homeSearch.last?.q===q&&homeSearch.last.stats===S?homeSearch.last.hits:hits)
+ homeSearch.last={q,stats:S,hits}
+ out.innerHTML=`<div class="homeSearchPanel"><small>${esc(label)} · ${hits.length} match${hits.length===1?'':'es'}</small>
+ ${hits.slice(0,5).map(v=>`<div class="line">${row(v,-1,'ms')}${addButton(v)}</div>`).join('')}
+ <div class="wrap">${hits.length?btn('runHomeSearch','Queue '+hits.length+(hits.length===1?' track':' tracks'),'plus','btn primary'):''}${btn('askSearch','Ask about plays','ask','btn',q)}${btn('catalogue','Search on Spotify','external','plain',q)}</div></div>`
+}
+function addMix(hits){
+ const n=enqueueMany(hits.map(toTrack));go('queue');toast(n?n+(n===1?' track added':' tracks added'):'Already in your queue')
+}
+const creatorActions={
+ runHomeSearch:()=>homeSearch(),lookupArt:lookupArtwork,enableArtwork:fetchCover,
+ pickArtwork:i=>{if(artMatches[i])applyArt(artRecord,artMatches[i])},
+ clearArtwork:()=>applyArt(artRecord,null),
+ catalogue:q=>{pendingQuery=q.slice(0,160);openPlayer()},
+}

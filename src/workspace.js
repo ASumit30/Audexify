@@ -68,7 +68,7 @@ function storage(mode){
   }
  })
 }
-function reset(d){savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
+function reset(d){clearCovers(true);homeSearch.last=null;resetDesign();savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
  data=d;cache={};range='all';from=to=term=libSearch=focusArt=subtitle='';friends=[];memories=[];favorites=new Set();draft=[];quiz=askResult=snapshotReport=null
  score=rounds=playlistA=0;playlistB=1;race=[];covers.clear();heardTestCached=null;config.mask=true
 }

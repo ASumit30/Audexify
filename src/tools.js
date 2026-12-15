@@ -76,7 +76,7 @@ function compare(){
  const sets=[S,...friends.map(d=>totals(scope(d)))],b=sets[1]
  let html=header('Compare listeners')+
  panel('Local listening circle',`<div class="between wrap"><div class="faces">${sets.map((s,i)=>`<span class="face" title="${fmt(s.a.length)} events">${i||'You'}</span>`).join('')}</div><div class="wrap">${btn('demoFriend','Add demo')+btn('friend','Add listener','plus','btn primary add')}</div></div><br><p class="small">Only import histories with consent. All listeners use the same date selection. Comparison histories stay in memory.</p>`)
- if(!b)return html
+ if(!b)return html+(S.a.length?compareRanges():emptyPage())
  let shared=groupSongs(),map=new Map()
  for(let [i,s] of sets.entries())for(const e of s.m){
   const key=titleKey(e)
@@ -89,10 +89,10 @@ function compare(){
  })
  return html+statsGrid(similarity)+note('Overlap = shared by everyone ÷ distinct across everyone. Tracks match by credited artist and title. This describes music overlap only.')+
  grid(sets.map((s,i)=>panel(i?'Listener '+i+(friends[i-1].demo?' · Demo':''):'You'+(data.demo?' · Demo':''),`<strong>${dur(s.ms)}</strong> · ${fmt(s.plays)} qualified plays<br><small>${s.track.length} tracks · ${percent(sum(s.a.filter(e=>e.hour<6)),s.ms)} after midnight</small>${s.artist.slice(0,5).map(v=>bar(v.name,v.ms,s.artist[0].ms,dur(v.ms))).join('')}`,i?sq('removeFriend','close','Remove listener',i-1):'')).join(''))+
- panel('Shared favourites',`<div class="wrap">${btn('commonList','Combined playlist','library')+btn('groupCard','Group recap','studio')}</div>`+table(['Track','Plays together¹','First recorded by','Shared days'],shared.map(t=>{
+ panel('Shared favourites',`<div class="wrap">${(shared.length?btn('commonQueue','Queue shared tracks','plus','btn primary')+btn('commonList','Combined playlist','library'):'')+btn('groupCard','Group recap','studio')}</div>`+table(['Track','Plays together¹','First recorded by','Shared days'],shared.map(t=>{
   const stats=map.get(titleKey(t)),day=stats.map(v=>v.first).sort()[0]
   return [esc(t.track+' · '+t.artist),stats.reduce((s,v)=>s+v.n,0),stats.map((v,i)=>v.first===day?i?'Listener '+i:'You':'').filter(Boolean).join(', '),commonSets(stats.map(v=>v.days)).length]
- }).sort((a,b)=>b[1]-a[1]).slice(0,100))+'<small>¹ Sum of qualified plays. Shared days indicate the same calendar date, regardless of time.</small>')
+ }).sort((a,b)=>b[1]-a[1]).slice(0,100))+'<small>¹ Sum of qualified plays. Shared days indicate the same calendar date, regardless of time.</small>')+(S.a.length?compareRanges():'')
 }
 function ask(){
  const examples=['Queue my songs at 2am','Make a night drive queue','How many times did I listen to Track 10?','What was my top song in 2024?','What did I listen to on 30 May 2025?','How many hours after midnight?','Which artists did I stop listening to?','What is my skip rate?','What was my first song?','What is my longest streak?', "Songs played more than 100 times I haven't heard this year"]

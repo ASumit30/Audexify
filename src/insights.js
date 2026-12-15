@@ -12,13 +12,13 @@ function calendar(s){
  }).join('')}</div></div><small>${date(start)} – ${date(s.last)} · faint cells have no recorded time</small>`
 }
 function compareRanges(){
- return panel('Compare periods',`<div class="stack">${['A','B'].map((s,i)=>`<div class="wrap"><b>${s}</b><label>From <input type="date" id="a${i}" value="${i?shift(S.last,-59):shift(S.last,-29)}"></label><label>To <input type="date" id="b${i}" value="${i?shift(S.last,-30):S.last}"></label></div>`).join('')}<div id="rangeResult"></div></div>`,btn('periods','Compare','analytics'))
+ return panel('Compare periods',`<div class="stack">${years().length>1?btn('compareYears','Last two recorded years','date','plain'):''}${['A','B'].map((s,i)=>`<div class="wrap"><b>${s}</b><label>From <input type="date" id="a${i}" value="${i?shift(S.last,-59):shift(S.last,-29)}"></label><label>To <input type="date" id="b${i}" value="${i?shift(S.last,-30):S.last}"></label></div>`).join('')}<div id="rangeResult"></div></div>`,btn('periods','Compare','analytics'))
 }
 function periodResult(){
  const ranges=[0,1].map(i=>[$('#a'+i).value,$('#b'+i).value])
- if(ranges.some(([a,b])=>!a||!b||a>b))return toast('Check both date ranges')
+ if(ranges.some(([a,b])=>!a||!b||a>b))return $('#rangeResult').textContent='Check both date ranges'
  const [a,b]=ranges.map(([l,h])=>totals(data.events.filter(e=>e.day>=l&&e.day<=h)))
- $('#rangeResult').innerHTML=table(['Across full import','A','B'],[['Time',dur(a.ms),dur(b.ms)],['Qualified plays',a.plays,b.plays],['Artists',a.artist.length,b.artist.length],['Top track',esc(a.track[0]?.name||'—'),esc(b.track[0]?.name||'—')]])+`<small>${a.ms&&b.ms?Math.round(100*(a.ms-b.ms)/b.ms)+'% change in recorded time from B to A':'Insufficient history for time change'}</small>`
+ $('#rangeResult').innerHTML=table(['Across full import','A','B'],[['Time',dur(a.ms),dur(b.ms)],['Qualified plays',a.plays,b.plays],['Artists',a.artist.length,b.artist.length],['Active days',a.days.size,b.days.size],['Top artist',esc(a.artist[0]?.name||'—'),esc(b.artist[0]?.name||'—')],['Top track',esc(a.track[0]?.name||'—'),esc(b.track[0]?.name||'—')]])+`<small>${a.ms&&b.ms?Math.round(100*(a.ms-b.ms)/b.ms)+'% change in recorded time from B to A':'Insufficient history for time change'}</small>`+periodDifferences(a,b)
 }
 function analytics(){
  let s=S,a=s.a;if(!a.length)return header('Analytics')+emptyPage()

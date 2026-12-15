@@ -10,7 +10,7 @@ onmessage=async({data:{files,base,zone}})=>{
  postMessage({d:indexDates(d,zone)})
  }catch(err){postMessage({error:String(err.message)})}
 }`
-const app="'use strict';\nconst workerSource="+JSON.stringify(worker)+';\n'+engine+'\n;\n'+code(['demo','ui','charts','explore','insights','tools','research','studio','pdf','workspace','disc','experience','queue','editions','bridge','v3','events'])
+const app="'use strict';\nconst workerSource="+JSON.stringify(worker)+';\n'+engine+'\n;\n'+code(['demo','ui','charts','explore','insights','tools','research','studio','pdf','workspace','disc','experience','queue','editions','bridge','v3','room','story','layers','release','events'])
 new vm.Script(worker); new vm.Script(app)
 const font=['400Regular','700Bold'].map((s,i)=>'@font-face{font-family:Inter;font-weight:'+(i?'600 900':'100 500')+';font-display:swap;src:url(data:font/woff;base64,'+fs.readFileSync('assets/'+s+'.woff').toString('base64')+') format("woff")}').join('')
 const notices=fs.readFileSync('assets/OFL.txt','utf8').replaceAll('--','- -')

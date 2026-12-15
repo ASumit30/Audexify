@@ -16,7 +16,7 @@ function studio(){
  const subject=focusArt?JSON.parse(focusArt):null
  editionStats=subject?totals(S.m.filter(e=>keyOf(e,subject[0])===subject[1])):S
  if(!editionStats.a.length)return filters+btn('clearFocus','Clear selection')
- const list=Object.fromEntries(Object.entries({...editions,...templates}).filter(([k])=>(k!=='group'||friends.length)&&(k!=='mix'||localQueue.length)))
+ const list=Object.fromEntries(Object.entries({...editions,kyoto:templates.kyoto,...templates}).filter(([k])=>(k!=='group'||friends.length)&&(k!=='mix'||localQueue.length)))
  const toggle=(k,v,l)=>`<label><input type="checkbox" id="${k}" ${v?'checked':''}>${l}</label>`
  return filters+`<div class="studioLayout">
  <div class="stage"><div class="pile"><canvas class="poster tilt" id="art" aria-label="Live story preview"></canvas></div><small id="dimensions"></small></div>
@@ -25,14 +25,16 @@ function studio(){
  <div class="between"><h2>Design your story</h2>${btn('surprise','Shuffle','studio','plain')}</div>
  <div class="thumbs">${Object.entries(list).map(([k,n])=>`<button data-act="template" data-arg="${k}" aria-pressed="${k===artType}"><canvas data-style="${k}" class="poster"></canvas><span>${n}</span></button>`).join('')}</div>
  <label>Template ${select('artType',list,artType,'Template')}</label>
+ ${artType==='kyoto'?`<label>Chapter ${select('chapterSelect',Object.fromEntries(chapters(editionStats).map(([tag],i)=>[i,pad(i+1)+' · '+tag])),studioChapter,'Chapter')}</label>`:''}
  <label>Format ${select('ratio',formats,ratio,'Format')}</label>
  <div class="wrap"><label>Colour ${select('design',opts(['Auto',...Object.keys(palette)]),design,'Palette')}</label>
  <label>Type ${select('artFont',opts(['Inter','Georgia','monospace']),artFont,'Typography')}</label></div>
  <input id="subtitle" placeholder="Write your own headline" aria-label="Custom headline" maxlength="48" value="${esc(subtitle)}">
+ ${layerUI()}
  <details id="shareOptions"><summary>Share settings${hideTitles||hideDates||hideStats||hideArtists?' · masked':''}</summary>
  <div class="wrap">${toggle('hideTitles',hideTitles,'Hide song & album names')+toggle('hideArtists',hideArtists,'Hide artist names')+toggle('hideDates',hideDates,'Hide dates')+toggle('hideStats',hideStats,'Hide precise stats')}</div>
- <p class="small">Masking applies to downloads and PDF pages. Review custom text yourself. Graphics use locally generated colours and shapes.</p></details>
- <div class="wrap">${btn('png','Download PNG','down','btn primary')+btn('shareCard','Share','external')+btn('video','Motion clip','play')}</div>
+ <p class="small">Masking applies to downloads and PDF pages. Review custom text yourself. Personal layers stay visible. Check your image and caption too.</p></details>
+ <div class="wrap exportActions">${artType==='kyoto'?btn('packStory','All 6 slides · ZIP','album','btn primary')+btn('storyFilm','Story video · 18s','play'):''}${btn('png','Download PNG','down','btn primary')+btn('shareCard','Share','external')+btn('video','Motion clip','play')}</div>
  <div class="wrap">${btn('carousel','Top 10 slides · ZIP','album')+btn('pdf','PDF','down')+btn('book','Recap book','album')}</div>
  <small>Auto uses the lead track’s local illustration. Rankings in new designs use listening time. Monthly rewind uses the last recorded month in the selection. Queue covers use the full queue.</small>
  </section></div>`
@@ -40,7 +42,7 @@ function studio(){
 function drawPosters(onlyMain=false){
  const s=editionStats||S,c=$('#art')
  if(!c)return
- poster(c,artType,s)
+ poster(c,artType,s);paintLayers(c)
  $('#dimensions').textContent=c.width+' × '+c.height+' px'
  if(!onlyMain)all('[data-style]').forEach(canvas=>poster(canvas,canvas.dataset.style,s,true))
  const active=$('.thumbs [aria-pressed=true]');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-20
@@ -120,7 +122,7 @@ function drawEdition(canvas,type,stats,tiny,slideNo){
  }
  line(.906)
  text(data.demo?'SYNTHETIC DEMO':'MY LISTENING ARCHIVE',70,.944,21,540,ink,400,'left','monospace')
- text('AUD / 02',930,.944,21,255,ink,400,'right','monospace')
+ text('AUD / 03',930,.944,21,255,ink,400,'right','monospace')
 }
 function pngBlob(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG unavailable'))))}
 async function shareCard(){
@@ -167,16 +169,23 @@ async function carousel(){
  if(!target.isConnected)return
  readyToSave('slides.zip',slideZip(frames))
 }
-async function clip(){
- const src=$('#art'),c=document.createElement('canvas')
+async function clip(allScenes=false){
+ const src=allScenes?document.createElement('canvas'):$('#art'),c=document.createElement('canvas')
  if(!c.captureStream||!window.MediaRecorder)return toast('Video unavailable here. Use PNG.')
  const mimeType=['video/mp4;codecs=avc1.42E028','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
  if(!mimeType)return toast('No supported video encoder. Use PNG.')
+ const length=allScenes?18:5
+ let scene=-1
+ function drawScene(i){
+  if(i===scene)return
+  scene=i;chapterPoster(src,editionStats,i);paintLayers(src)
+ }
+ if(allScenes)drawScene(0)
  c.width=src.width;c.height=src.height
  const ctx=c.getContext('2d'),stream=c.captureStream(24),chunks=[]
  try{
   const encoder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5500000})
-  modal('Rendering a silent motion clip','<progress max="5" id="recording"></progress>'+btn('close','Cancel'))
+  modal('Rendering a silent motion clip','<progress max="'+length+'" id="recording"></progress>'+btn('close','Cancel'))
   const target=$('#recording'),start=performance.now()
   encoder.ondataavailable=e=>chunks.push(e.data)
   encoder.onstop=()=>{
@@ -184,14 +193,16 @@ async function clip(){
    if(!target.isConnected)return
    closeModal()
    if(!chunks.some(b=>b.size))return toast('Video unavailable. Use PNG.')
-   readyToSave('motion.'+(mimeType.includes('mp4')?'mp4':'webm'),new Blob(chunks,{type:mimeType}))
+   readyToSave((allScenes?'listening-story.':'motion.')+(mimeType.includes('mp4')?'mp4':'webm'),new Blob(chunks,{type:mimeType}))
   }
   encoder.onerror=()=>{closeModal();toast('Video encoder failed. Try a smaller format.')}
   function draw(){
    if(encoder.state!=='recording')return
-   const t=Math.min((performance.now()-start)/5000,1)
-   if(!target.isConnected||t>=1){encoder.stop();return}
-   target.value=t*5
+   const elapsed=(performance.now()-start)/1000
+   if(!target.isConnected||elapsed>=length){encoder.stop();return}
+   if(allScenes)drawScene(Math.floor(elapsed/3))
+   const t=allScenes?elapsed%3/3:elapsed/length
+   target.value=elapsed
    ctx.fillStyle='#090909';ctx.fillRect(0,0,c.width,c.height)
    ctx.save();ctx.translate(c.width/2,c.height/2)
    const z=1+.16*Math.exp(-t*11)+.015*Math.sin(t*6)
@@ -207,4 +218,4 @@ function readyToSave(name,blob){
  preparedFile={name,blob}
  modal('Ready to save',`<p>${esc(name)} · ${(blob.size/1e6).toFixed(1)} MB</p>`+btn('savePrepared','Download file','down','btn primary'))
 }
-const editionActions={savePrepared:()=>{if(preparedFile){download(preparedFile.name,preparedFile.blob);closeModal();confetti()}},video:clip,carousel,shareCard,surprise:()=>{artType=Object.keys(editions).filter(k=>k!=='mix'&&k!==artType&&k!=='nocturne')[Math.floor(Math.random()*5)];design=Object.keys(palette)[Math.floor(Math.random()*6)];render()}}
+const editionActions={savePrepared:()=>{if(preparedFile){download(preparedFile.name,preparedFile.blob);closeModal();confetti()}},video:()=>clip(),storyFilm:()=>clip(true),carousel,shareCard,surprise:()=>{artType=Object.keys(editions).filter(k=>k!=='mix'&&k!==artType&&k!=='nocturne')[Math.floor(Math.random()*5)];design=Object.keys(palette)[Math.floor(Math.random()*6)];render()}}

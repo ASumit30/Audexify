@@ -1,4 +1,5 @@
-// The archive never receives tokens, catalogue metadata or playback identifiers.
+// Only requested cover results and current playback cross into the interface. Tokens stay in the player.
+let pendingQuery=''
 let playerTint='',playerReady=false,pendingUris=[]
 function openPlayer(uris=[]){
  closeModal();stopSound()
@@ -13,7 +14,8 @@ function openPlayer(uris=[]){
 }
 function deliverUris(){
  if(pendingUris.length)$('#playerHost iframe').contentWindow.postMessage({uris:pendingUris},location.origin)
- pendingUris=[]
+ if(pendingQuery)$('#playerHost iframe').contentWindow.postMessage({action:'prefill',query:pendingQuery},location.origin)
+ pendingUris=[];pendingQuery=''
 }
 function playerButton(){
  const existing=$('#playerShortcut')
@@ -24,6 +26,7 @@ function playerButton(){
  document.body.append(el)
 }
 function disconnectPlayer(){
+ connectedSpotify=false;liveTrack=null;pendingQuery='';clearCovers();refreshAccount()
  $('#playerHost').hidden=true;$('#playerHost').replaceChildren();playerReady=false;pendingUris=[];playerTint='';playerButton();theme()
 }
 window.addEventListener('message',e=>{
@@ -32,15 +35,19 @@ window.addEventListener('message',e=>{
  switch(e.data?.action){
   case 'ready':playerReady=true;deliverUris();break
   case 'hide':$('#playerHost').hidden=true;playerButton();break
-  case 'disconnect':disconnectPlayer();toast('Spotify disconnected');break
+  case 'connected':connectedSpotify=true;refreshAccount();toast('Connected to Spotify');break
+  case 'playing':liveTrack=/^[a-zA-Z0-9]{22}$/.test(e.data.value?.id)?e.data.value:null;refreshAccount();break
+  case 'artResults':artworkResponse(e.data.value);break
+  case 'expired':connectedSpotify=false;liveTrack=null;clearCovers();refreshAccount();if(!landing)render();break
+  case 'disconnect':disconnectPlayer();if(!landing)render();toast('Spotify disconnected');break
   case 'tint':playerTint=/^#[0-9a-f]{6}$/i.test(e.data.value)?e.data.value:'';theme();break
  }
 })
 const bridgeActions={
  connect:()=>openPlayer(),
  sendQueue:()=>{
-  const ids=localQueue.map(t=>t.id).filter(v=>/^spotify:track:[a-zA-Z0-9]{22}$/.test(v))
-  if(!ids.length)return modal('No linked tracks',note('Demo tracks and basic histories can lack Spotify IDs. Search the Spotify catalogue in the player or import extended history.')+btn('connect','Open Spotify controls','headphones'))
+  const ids=[...new Set(localQueue.map(t=>spotifyTrackId(t)||artworkCache.get(artworkKey(t))?.id).filter(Boolean).map(id=>'spotify:track:'+id))]
+  if(!ids.length)return modal('No linked tracks',note('Match a recording from its Album art menu first. Basic histories and demo tracks can lack Spotify IDs. Search the Spotify catalogue in the player or import extended history.')+btn('connect','Open Spotify controls','headphones'))
   modal('Send tracks to Spotify?',note(ids.length+' of '+localQueue.length+' tracks have Spotify IDs. Only those IDs go to the player. Review and confirm playback or playlist creation there. Your archive stays private.')+btn('reviewSend','Review tracks','external','btn primary',JSON.stringify(ids)))
  },
  reviewSend:arg=>openPlayer(JSON.parse(arg))

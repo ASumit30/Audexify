@@ -419,15 +419,57 @@ body.light{--tint:rgba(60,60,60,.09)}
 @media(max-width:455px){body:not(.minimal) #top .brand span{display:none!important}}
 /* Audexify 3.0 · easier discovery, live Spotify covers and a six-scene music story. */
 .accountButton{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}.accountButton .statusDot{width:8px;height:8px;border-radius:50%;background:#79d3a2;box-shadow:0 0 12px #79d3a277}
-.homeFind{display:flex;align-items:end;justify-content:space-between;gap:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(110deg,var(--card),color-mix(in srgb,var(--card) 72%,var(--ac)));padding:20px 22px;margin:4px 0 8px}
-.homeFind>div:first-child{flex:1;min-width:0}.homeFindBox{display:flex;align-items:center;gap:12px;margin:10px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:5px 8px 5px 14px}.homeFindBox .ico{width:18px;flex:none}.homeFindBox input{border:0!important;background:transparent!important;min-height:42px;font-size:15px;width:100%;outline:0}.homeFindActions{display:flex;gap:8px;white-space:nowrap}.storyCallout{padding:24px;border-radius:18px;background:linear-gradient(115deg,#e5dac5,#bda981 56%,#73634d);color:#221c14;margin-top:18px;min-height:150px;align-items:center}.storyCallout h2{font:italic 36px Georgia,serif;margin:8px 0 0}.storyCallout small{letter-spacing:.13em;text-transform:uppercase;font-size:10px}.storyCallout .btn{background:#241f18;color:#f7f1e7;border:0}
+.homeFind{display:flex;align-items:start;justify-content:space-between;gap:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px 20px;margin:4px 0 8px}
+.homeFind>div:first-child{flex:1;min-width:0}.homeFindBox{display:flex;align-items:center;gap:12px;margin:10px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:5px 8px 5px 14px}.homeFindBox .ico{width:18px;flex:none}.homeFindBox input{border:0!important;background:transparent!important;min-height:42px;font-size:15px;width:100%;outline:0}.homeFindActions{display:flex;gap:8px;white-space:nowrap}
 .v3-credit{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding:18px 6px 8px;line-height:1.7}.v3-credit nav{display:flex;gap:18px}.v3-credit a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit;font-size:12px}.v3-credit a:hover{color:var(--ac)}
 .artworkControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.artworkControls .plain{font-size:12px}.actual-cover{object-fit:cover;filter:none!important}.spotifyArtworkCredit{font-size:11px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap}.spotifyArtworkCredit .spmark{width:16px;height:16px}.artActions{margin-top:8px}.artMatch{justify-content:flex-start;padding:8px}.artMatch span{display:flex;flex-direction:column;gap:4px}.artMatch small{color:var(--dim)}#artResults{display:grid;gap:6px}
-.storyRail{position:relative;overflow:clip;border-radius:22px;background:#12110f;color:#f4eddf}.kyotoChapter{position:relative;isolation:isolate;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:5%;min-height:min(760px,86svh);padding:clamp(28px,6vw,84px);overflow:hidden;border-bottom:1px solid #ffffff17;scroll-margin-top:76px}.kyotoChapter:nth-child(even){grid-template-columns:.9fr 1.1fr}.kyotoChapter:nth-child(even) .chapterScene{order:2}.kyotoChapter:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 38% 32%,var(--scene-light,#d6b47a33),transparent 55%),linear-gradient(140deg,#28241d,#10100f 67%)}.ch1{--scene-light:#cfab6755}.ch2{--scene-light:#b6a17444}.ch3{--scene-light:#bf874b44}.ch4{--scene-light:#8a8db344}.ch5{--scene-light:#7d9c7744}.ch6{--scene-light:#c2a76d55}
-.chapterScene{min-height:320px;display:grid;place-items:center;perspective:900px}.room3d{position:relative;width:min(100%,450px);aspect-ratio:1.16;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .2s ease-out;background:linear-gradient(90deg,#493d2d,#201b16 55%,#413626);border:1px solid #d9c38a66;box-shadow:0 22px 64px #0009,inset 0 0 0 12px #181511}.room3d:before{content:"";position:absolute;left:6%;right:5%;top:7%;height:23%;transform:skewY(-8deg);transform-origin:left;background:repeating-linear-gradient(0deg,#715b3c 0 3px,#30271c 3px 7px);border:1px solid #b09a6c55}.room3d:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 27% 37%,#f5d59c33,transparent 50%);pointer-events:none}.shoji{position:absolute;left:7%;top:16%;width:39%;height:52%;background:repeating-linear-gradient(90deg,transparent 0 32px,#544733 33px 37px),repeating-linear-gradient(0deg,#cfbd9855 0 34px,#544733 35px 39px);border:9px solid #634d32;box-shadow:0 6px 20px #0008}.beam{position:absolute;z-index:1;left:18%;top:25%;width:39%;height:48%;background:linear-gradient(128deg,#f3d89b35,transparent 62%);clip-path:polygon(0 0,100% 23%,90% 100%,18% 85%)}.table{position:absolute;z-index:2;left:37%;right:10%;bottom:18%;height:11%;background:linear-gradient(#8d7148,#4f3d28);border-radius:5px;box-shadow:0 13px 0 -4px #2a2116}.vinyl{position:absolute;z-index:3;left:54%;top:49%;width:32%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#151414 0 4px,#42403a 5px 6px);box-shadow:0 9px 18px #0008}.vinyl:after{content:"♪";position:absolute;inset:37%;display:grid;place-items:center;border-radius:50%;background:#b9985e;color:#211b13;font-size:25px}.vase{position:absolute;z-index:3;right:10%;bottom:27%;width:10%;height:20%;border-radius:46% 46% 35% 35%;background:linear-gradient(90deg,#504333,#b09968,#473d2e)}.plant{position:absolute;z-index:3;right:8%;bottom:43%;width:22%;height:27%;border-left:2px solid #81906c;transform:rotate(-12deg)}.plant:before,.plant:after{content:"";position:absolute;width:48px;height:21px;border-radius:100% 0 100% 0;background:#576548;transform:rotate(-27deg);top:0;left:-30px;box-shadow:10px -23px #687850,-4px -44px #596944,22px -58px #71805a}
-.chapterCopy{max-width:530px;z-index:2}.chapterCopy>small{color:#c4ae81;font:11px/1.7 monospace;letter-spacing:.16em;text-transform:uppercase}.chapterCopy h2{font:clamp(40px,5.6vw,76px)/1.03 Georgia,serif;letter-spacing:-.05em;font-weight:400;margin:18px 0 20px;max-width:10ch}.chapterCopy p{color:#d1cabc;line-height:1.8;font-size:15px;max-width:40em}.chapterCopy strong{display:block;margin-top:25px;font:13px monospace;letter-spacing:.08em;color:#d9bf88;text-transform:uppercase}.storyAlbum{margin-top:18px;display:grid;gap:8px;width:min(100%,200px)}.storyAlbum .cover{width:100%;height:auto;aspect-ratio:1}.storyData{color:#f6efdf}.chapterRail{position:sticky;z-index:4;bottom:16px;display:flex;justify-content:center;gap:8px;margin-top:-54px;padding-bottom:18px}.chapterRail a{border:1px solid #fff4;background:#201e1bd9;color:#eee5d5;border-radius:999px;padding:9px 13px;text-decoration:none;font:11px monospace;backdrop-filter:blur(12px)}.chapterRail a:hover{background:#c4a977;color:#191713}.storyFootnote{padding:20px;color:var(--dim);font-size:12px}
-@media(max-width:760px){.homeFind{align-items:stretch;flex-direction:column;padding:15px}.homeFindActions{justify-content:flex-start}.storyCallout{padding:18px;min-height:125px}.storyCallout h2{font-size:28px}.v3-credit nav{gap:12px}.kyotoChapter,.kyotoChapter:nth-child(even){grid-template-columns:1fr;gap:8px;min-height:88svh;padding:25px 20px 70px}.kyotoChapter:nth-child(even) .chapterScene{order:0}.chapterScene{min-height:240px}.room3d{width:90%}.chapterCopy h2{font-size:48px;max-width:11ch}.chapterCopy p{font-size:14px}.chapterRail{justify-content:flex-start;overflow-x:auto;margin-inline:-8px;padding:10px 12px 17px;scrollbar-width:none}.chapterRail a{flex:none;padding:8px 10px}.storyRail{border-radius:16px}}
-@media(prefers-reduced-motion:reduce){.room3d{transition:none}.kyotoChapter{scroll-snap-align:none}}
+
+.v3-credit{width:100%;text-align:left}.v3-credit nav{flex-wrap:wrap}.homeFindActions{padding-top:35px}
+.homeSearchPanel{padding:16px 0 0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.homeSearchPanel .row{flex:1}.homeFindBox:focus-within{outline:2px solid var(--ac)}
+.homeFindBox .square{background:var(--ink);color:var(--bg);border-radius:50%}
+.liveSlot:empty{display:none}.nowStrip{display:flex;gap:16px;align-items:center;padding:12px;background:var(--tint);border-radius:15px}
+.actual-cover{object-fit:contain!important;border-radius:0!important}.artMatch span{min-width:0;overflow-wrap:anywhere}
+.light .spotifyBtn{background:#151515}.light .accountButton .spmark{color:white}
+.roomPromo,.roomStory{background:#1d1617;color:#faead9;border-radius:24px;overflow:clip}
+.roomPromo{display:flex;align-items:center;gap:6%;background:linear-gradient(135deg,#312129,#151016)}
+.roomPromo canvas{width:35%;display:block;align-self:stretch;object-fit:cover}
+.roomPromo>div{padding:30px 22px 30px 0}
+.roomPromo small,.verse small{font:11px/1.6 monospace;color:#ecc398;letter-spacing:.11em;text-transform:uppercase}
+.roomPromo h2{font:normal clamp(32px,4vw,58px)/1.05 Georgia,serif;margin:16px 0 24px;max-width:18ch;letter-spacing:-.045em}
+.roomPromo .plain,.verse .plain{color:#ffe8d2}.roomPromo .btn,.verse .btn{background:#ffe8d2;color:#1e1719}
+.roomStory{display:grid;grid-template-columns:54% 46%;align-items:start;position:relative}
+.roomView{position:sticky;top:calc(50svh - min(21vw,280px) + 25px);margin:7%}
+.roomView canvas{display:block;width:100%;border-radius:6px;box-shadow:0 20px 60px #0005;max-height:60svh;object-fit:contain}
+.roomView nav{display:flex;justify-content:center;gap:6px;padding-top:20px}
+.roomView button{border:1px solid #ffeada40;font:12px monospace;border-radius:50%;width:40px;height:40px;color:#ffeada}
+.roomView button[aria-current=true],.roomView button:hover{color:#21161b;background:#ffdec3}
+.narrative{min-width:0}.verse{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:85svh;padding:70px 10% 70px 4%;overflow-wrap:anywhere;transition:opacity .45s;opacity:.62;gap:18px}
+.verse.present{opacity:1}.verse h2{font:normal clamp(42px,5.8vw,86px)/1 Georgia,serif;letter-spacing:-.05em;max-width:100%}.verse p{font-size:18px;color:#dfcebf}.verse strong{color:#f4c898;font-size:14px;font-weight:400}.verse button{margin-top:16px}
+.rhythm{height:100px;display:flex;align-items:end;gap:1%;margin:22px 0 8px}
+.rhythm button{background:var(--ac);flex:1;border-radius:5px;opacity:.65;transition:opacity .2s,transform .2s}
+.rhythm button:hover,.rhythm button:focus-visible{opacity:1;transform:scaleY(1.08)}
+.records>div{padding:9px 0;border-bottom:1px solid var(--line)}.records small{flex:none}
+.mixes{margin-top:16px}.changes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.changes b{font-size:14px;margin-top:9px}.changes .plain{margin-top:14px}
+.layerEdit section{margin-top:12px}.layerEdit input{max-width:62%;padding:6px}.layerEdit input[type=color]{width:65px}.layerEdit input[type=range]{width:56%;accent-color:var(--ink)}
+.layerEdit label{margin-top:6px}.layerEdit [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#art.dragLayer{touch-action:none;cursor:move;transform:none!important}.exportActions .btn{min-height:48px}
+@media(min-width:961px) and (max-width:1260px){.minimal #top .navbtn{padding-inline:7px;font-size:13px}.minimal #top{padding-inline:2vw}.minimal #top .navbtn .ico{display:none}.minimal #top .accountButton{padding-inline:10px;font-size:13px}.minimal #top .line{gap:4px}}
+@media(max-width:760px){
+ .homeFind{display:block;padding:12px}.homeFindActions{padding-top:12px;justify-content:space-between}.homeFindActions .btn{flex:1;font-size:13px}
+ .homeFindBox input{font-size:16px;padding-inline:0}.homeFind .kicker{display:none}.homeFindBox{margin:0}
+ #top .accountButton{font-size:0;padding:0;gap:0;width:39px;height:39px;justify-content:center;border-radius:50%}#top .accountButton .spmark{width:21px;height:21px}
+ #top .accountButton .statusDot{margin-left:2px}.minimal #top{gap:4px}.minimal #top .line{gap:2px}
+ .roomPromo{display:block}.roomPromo canvas{width:100%;height:205px;object-position:50% 62%}.roomPromo>div{padding:24px}
+ .roomStory{display:block}.roomView{top:64px;background:#1d1617;z-index:2;margin:0;padding:12px 14px 10px}
+ .roomView canvas{height:30svh;box-shadow:none}.roomView nav{padding-top:9px}.roomView button{height:34px;width:34px}
+ .verse{min-height:62svh;padding:32px 20px 60px;gap:12px;scroll-margin-top:40svh}.verse h2{font-size:clamp(34px,10vw,55px)}.verse p{font-size:15px}
+ .changes{grid-template-columns:1fr}.nowStrip{gap:8px}.nowStrip a{font-size:0;gap:0}
+ .v3-credit nav{gap:14px}.artActions{justify-content:center}
+}
+@media(max-width:420px){.minimal #top .demoTag{display:none}.minimal #dock button{font-size:10px}.minimal #dock .navbtn{width:auto}.minimal #top .brand{gap:4px}.minimal #top .brand span{font-size:17px}.homeSearchPanel .right{display:none}.roomPromo .btn{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.verse{transition:none;opacity:1}}
 </style><!-- Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -882,7 +924,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US'),dur=n=>n>=3600000?(n/3600000)
 const date=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—'
 const percent=(x,n)=>!n?'—':x>0&&x/n<.005?'under 1%':x<n&&x/n>.995?'>99%':Math.round(100*x/n)+'%',pad=x=>String(x).padStart(2,'0')
 const paths={
- queue:'M3 5h18M3 11h12M3 17h8M16 16v6l5-3z',arrow:'M4 12h16m-7-7 7 7-7 7',external:'M6 18 18 6M6 6h12v12',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
+ story:'M4 3h16v18H4zM9 8l7 4-7 4z',queue:'M3 5h18M3 11h12M3 17h8M16 16v6l5-3z',arrow:'M4 12h16m-7-7 7 7-7 7',external:'M6 18 18 6M6 6h12v12',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
  home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  track:'M9 18V5l12-2v13M9 9l12-2M9 18a3.5 2.7 0 1 0-7 0 3.5 2.7 0 1 0 7 0M21 16a3.5 2.7 0 1 0-7 0 3.5 2.7 0 1 0 7 0',
  artist:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-4 8-4t8 4v2',
@@ -914,7 +956,7 @@ const paths={
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]||paths.wave}"/></svg>`
 const brand=`<svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><path d="M3 23l4-9m2 16L20 5m-4 27 10-23m-2 20 7-15m1 10 3-6" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/></svg><span>Audexify</span>`
 const names={queue:'Playlist builder',home:'Overview',track:'Tracks',artist:'Artists',album:'Albums',timeline:'Time machine',analytics:'Analytics',research:'Research mode',dna:'Music DNA',library:'Library',device:'Devices',privacy:'Privacy',studio:'Creative studio',story:'Listening story',friends:'Compare',game:'Music arcade',ask:'Ask Audexify',data:'Data centre',settings:'Settings'}
-const groups=[['',['home','timeline','ask']],['Your music',['track','artist','album','library','queue']],['Intelligence',['analytics','dna','device','privacy','research']],['Play & create',['studio','friends','game']]]
+const groups=[['',['home','timeline','ask']],['Your music',['track','artist','album','library','queue']],['Intelligence',['analytics','dna','device','privacy','research']],['Play & create',['studio','story','friends','game']]]
 const btn=(act,label,ic='',cls='btn',arg='')=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${ic?icon(ic):''}${esc(label)}</button>`
 const sq=(act,ic,title,arg='',cls='')=>`<button class="square ${cls}" aria-label="${esc(title)}" title="${esc(title)}" data-act="${act}" data-arg="${esc(arg)}">${icon(ic)}</button>`
 const goBtn=(k,label='View all')=>btn('go',label,'','plain',k)
@@ -964,7 +1006,7 @@ function nav(){
  $('#dock').innerHTML=['home','timeline','queue','studio','story','more'].map((k,i)=>`<button data-act="${i===5?'menu':'go'}" data-arg="${k}" class="${page===k?'active':''}">${icon(k)}${['Home','History','Playlist','Studio','Story','More'][i]}</button>`).join('')
 }
 function header(title,extra='',filters=true){
- const r={all:'All time',r7:'Last 7 days',r30:'Last 30 days',r90:'Last 90 days',...opts(years()),custom:'Custom dates'}
+ const r={all:'All time',r7:'Last 7 days',r30:'Last 30 days',r90:'Last 90 days',r365:'Last 365 days',...opts(years()),custom:'Custom dates'}
  periodName=range==='custom'?[from||'Start',to||'End'].join(' – '):r[range]
  return `<div class="title between"><h1>${esc(title)}</h1><div class="wrap">${extra}${filters?`<div class="line">${select('range',r,range,'Listening period')}</div>`:''}</div></div>${filters&&range==='custom'?`<div class="wrap"><label>From <input type="date" id="from" value="${from}"></label><label>To <input type="date" id="to" value="${to}"></label>${from&&to&&from>to?'<span class="warn">Check date order</span>':''}</div>`:''}`
 }
@@ -985,13 +1027,14 @@ function go(k){
  render();window.scrollTo(0,0)
 }
 function render(){
+ disposeStory?.();disposeStory=null
  document.body.classList.toggle("landing",landing)
  if(landing)return welcome()
  clearInterval(timer);timer=null;theme();S=getStats();nav()
  document.title='Audexify · '+names[page]
  const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,story:listeningStory,friends:compare,game,ask,data:centre,settings}
  $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')}</footer></div>`
- if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn();mountCredits();syncCovers()
+ if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn();mountCredits();mountRelease()
 }
 
 ;
@@ -1021,7 +1064,6 @@ function image(name){
  if(covers.size>=170)covers.delete(covers.keys().next().value)
  covers.set(name,url);return url
 }
-function cover(v,cls=''){return `<img alt="" class="cover ${cls} ${v.k==='artist'?'circle':''}" src="${image(v.album&&v.k!=='artist'?v.album:v.name)}">`}
 function wave(canvas){
  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return
  let scale=Math.min(devicePixelRatio*1.35,2.5);canvas.width=w*scale;canvas.height=h*scale
@@ -1268,13 +1310,13 @@ function calendar(s){
  }).join('')}</div></div><small>${date(start)} – ${date(s.last)} · faint cells have no recorded time</small>`
 }
 function compareRanges(){
- return panel('Compare periods',`<div class="stack">${['A','B'].map((s,i)=>`<div class="wrap"><b>${s}</b><label>From <input type="date" id="a${i}" value="${i?shift(S.last,-59):shift(S.last,-29)}"></label><label>To <input type="date" id="b${i}" value="${i?shift(S.last,-30):S.last}"></label></div>`).join('')}<div id="rangeResult"></div></div>`,btn('periods','Compare','analytics'))
+ return panel('Compare periods',`<div class="stack">${years().length>1?btn('compareYears','Last two recorded years','date','plain'):''}${['A','B'].map((s,i)=>`<div class="wrap"><b>${s}</b><label>From <input type="date" id="a${i}" value="${i?shift(S.last,-59):shift(S.last,-29)}"></label><label>To <input type="date" id="b${i}" value="${i?shift(S.last,-30):S.last}"></label></div>`).join('')}<div id="rangeResult"></div></div>`,btn('periods','Compare','analytics'))
 }
 function periodResult(){
  const ranges=[0,1].map(i=>[$('#a'+i).value,$('#b'+i).value])
- if(ranges.some(([a,b])=>!a||!b||a>b))return toast('Check both date ranges')
+ if(ranges.some(([a,b])=>!a||!b||a>b))return $('#rangeResult').textContent='Check both date ranges'
  const [a,b]=ranges.map(([l,h])=>totals(data.events.filter(e=>e.day>=l&&e.day<=h)))
- $('#rangeResult').innerHTML=table(['Across full import','A','B'],[['Time',dur(a.ms),dur(b.ms)],['Qualified plays',a.plays,b.plays],['Artists',a.artist.length,b.artist.length],['Top track',esc(a.track[0]?.name||'—'),esc(b.track[0]?.name||'—')]])+`<small>${a.ms&&b.ms?Math.round(100*(a.ms-b.ms)/b.ms)+'% change in recorded time from B to A':'Insufficient history for time change'}</small>`
+ $('#rangeResult').innerHTML=table(['Across full import','A','B'],[['Time',dur(a.ms),dur(b.ms)],['Qualified plays',a.plays,b.plays],['Artists',a.artist.length,b.artist.length],['Active days',a.days.size,b.days.size],['Top artist',esc(a.artist[0]?.name||'—'),esc(b.artist[0]?.name||'—')],['Top track',esc(a.track[0]?.name||'—'),esc(b.track[0]?.name||'—')]])+`<small>${a.ms&&b.ms?Math.round(100*(a.ms-b.ms)/b.ms)+'% change in recorded time from B to A':'Insufficient history for time change'}</small>`+periodDifferences(a,b)
 }
 function analytics(){
  let s=S,a=s.a;if(!a.length)return header('Analytics')+emptyPage()
@@ -1495,7 +1537,7 @@ function compare(){
  const sets=[S,...friends.map(d=>totals(scope(d)))],b=sets[1]
  let html=header('Compare listeners')+
  panel('Local listening circle',`<div class="between wrap"><div class="faces">${sets.map((s,i)=>`<span class="face" title="${fmt(s.a.length)} events">${i||'You'}</span>`).join('')}</div><div class="wrap">${btn('demoFriend','Add demo')+btn('friend','Add listener','plus','btn primary add')}</div></div><br><p class="small">Only import histories with consent. All listeners use the same date selection. Comparison histories stay in memory.</p>`)
- if(!b)return html
+ if(!b)return html+(S.a.length?compareRanges():emptyPage())
  let shared=groupSongs(),map=new Map()
  for(let [i,s] of sets.entries())for(const e of s.m){
   const key=titleKey(e)
@@ -1508,10 +1550,10 @@ function compare(){
  })
  return html+statsGrid(similarity)+note('Overlap = shared by everyone ÷ distinct across everyone. Tracks match by credited artist and title. This describes music overlap only.')+
  grid(sets.map((s,i)=>panel(i?'Listener '+i+(friends[i-1].demo?' · Demo':''):'You'+(data.demo?' · Demo':''),`<strong>${dur(s.ms)}</strong> · ${fmt(s.plays)} qualified plays<br><small>${s.track.length} tracks · ${percent(sum(s.a.filter(e=>e.hour<6)),s.ms)} after midnight</small>${s.artist.slice(0,5).map(v=>bar(v.name,v.ms,s.artist[0].ms,dur(v.ms))).join('')}`,i?sq('removeFriend','close','Remove listener',i-1):'')).join(''))+
- panel('Shared favourites',`<div class="wrap">${btn('commonList','Combined playlist','library')+btn('groupCard','Group recap','studio')}</div>`+table(['Track','Plays together¹','First recorded by','Shared days'],shared.map(t=>{
+ panel('Shared favourites',`<div class="wrap">${(shared.length?btn('commonQueue','Queue shared tracks','plus','btn primary')+btn('commonList','Combined playlist','library'):'')+btn('groupCard','Group recap','studio')}</div>`+table(['Track','Plays together¹','First recorded by','Shared days'],shared.map(t=>{
   const stats=map.get(titleKey(t)),day=stats.map(v=>v.first).sort()[0]
   return [esc(t.track+' · '+t.artist),stats.reduce((s,v)=>s+v.n,0),stats.map((v,i)=>v.first===day?i?'Listener '+i:'You':'').filter(Boolean).join(', '),commonSets(stats.map(v=>v.days)).length]
- }).sort((a,b)=>b[1]-a[1]).slice(0,100))+'<small>¹ Sum of qualified plays. Shared days indicate the same calendar date, regardless of time.</small>')
+ }).sort((a,b)=>b[1]-a[1]).slice(0,100))+'<small>¹ Sum of qualified plays. Shared days indicate the same calendar date, regardless of time.</small>')+(S.a.length?compareRanges():'')
 }
 function ask(){
  const examples=['Queue my songs at 2am','Make a night drive queue','How many times did I listen to Track 10?','What was my top song in 2024?','What did I listen to on 30 May 2025?','How many hours after midnight?','Which artists did I stop listening to?','What is my skip rate?','What was my first song?','What is my longest streak?', "Songs played more than 100 times I haven't heard this year"]
@@ -1632,6 +1674,7 @@ function chartHistory(m){
 ;
 const templates={recap:'Personal Wrapped',receipt:'Listening receipt',festival:'Dream festival',passport:'Music passport',ticket:'Concert ticket',orbit:'Solar system',dna:'Music identity',bingo:'Song bingo',records:'Record book',timeline:'Music timeline',vinyl:'Vinyl sleeve',news:'Music newspaper',clock:'Listening clock',yearbook:'Yearbook',group:'Friendship recap',kyoto:'Kyoto listening room'}
 function poster(canvas,type,s,tiny=false,book=false){
+ if(type==='kyoto')return chapterPoster(canvas,s,studioChapter,tiny,book)
  if(Object.hasOwn(editions,type))return drawEdition(canvas,type,s,tiny)
  const colors=editionColours(s)
  const [w,h]=(tiny?'1:1':ratio).split(':').map(Number)
@@ -1703,22 +1746,6 @@ function poster(canvas,type,s,tiny=false,book=false){
   if(!hideDates)text(date(s.first)+' – '+date(s.last),60,.63,39);if(!hideStats)text(time+' MIN  /  '+s.track.length+' TRACKS',60,.71,38)
   let r=randomSeed(253)
   for(let x=62;x<932;x+=5+r()*9)line(x,.77,x,.86,fg,2+r()*6)
- }else if(type==='kyoto'){
-  c.fillStyle='#e6dfd1';c.fillRect(0,0,1000,H)
-  c.fillStyle='#d8ceb9';c.fillRect(44,H*.14,912,H*.66)
-  c.strokeStyle='#725d43';c.lineWidth=14;c.strokeRect(68,H*.18,364,H*.43)
-  c.strokeStyle='#816d50';c.lineWidth=7
-  for(let x=118;x<430;x+=62){c.beginPath();c.moveTo(x,H*.18);c.lineTo(x,H*.61);c.stroke()}
-  for(let y=.23;y<.62;y+=.095){c.beginPath();c.moveTo(68,H*y);c.lineTo(432,H*y);c.stroke()}
-  const beam=c.createLinearGradient(320,H*.22,760,H*.76);beam.addColorStop(0,'#efd69a88');beam.addColorStop(1,'#efd69a00');c.fillStyle=beam;c.beginPath();c.moveTo(310,H*.22);c.lineTo(650,H*.33);c.lineTo(815,H*.76);c.lineTo(418,H*.72);c.fill()
-  c.fillStyle='#604b32';c.fillRect(400,H*.66,460,H*.038);c.fillRect(462,H*.70,20,H*.08);c.fillRect(790,H*.70,20,H*.08)
-  c.fillStyle='#171715';c.beginPath();c.arc(633,H*.59,H*.11,0,Math.PI*2);c.fill()
-  for(let r=.028;r<.105;r+=.012){c.beginPath();c.arc(633,H*.59,H*r,0,Math.PI*2);c.strokeStyle='#74716a';c.lineWidth=2;c.stroke()}
-  c.fillStyle=ac;c.beginPath();c.arc(633,H*.59,H*.018,0,Math.PI*2);c.fill()
-  text('A SOUNDTRACK OF YOUR DAYS',70,.845,24,600,ink,400,'left')
-  text(track(0),70,.895,53,660,fg,700)
-  if(!hideArtists)text(artist(0),930,.895,26,330,ink,400,'right')
-  if(!hideStats)text(fmt(s.ms/60000)+' MIN · '+fmt(s.track.length)+' TRACKS',70,.93,20,720,ink,400,'left','monospace')
  }else if(['receipt','timeline','news','dna','records','group'].includes(type)){
   let lines
   if(type==='receipt'||type==='news')lines=s.track.slice(0,7).map((r,i)=>[track(i),fmt(r.plays)+' plays'])
@@ -1858,7 +1885,7 @@ function storage(mode){
   }
  })
 }
-function reset(d){savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
+function reset(d){clearCovers(true);homeSearch.last=null;resetDesign();savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
  data=d;cache={};range='all';from=to=term=libSearch=focusArt=subtitle='';friends=[];memories=[];favorites=new Set();draft=[];quiz=askResult=snapshotReport=null
  score=rounds=playlistA=0;playlistB=1;race=[];covers.clear();heardTestCached=null;config.mask=true
 }
@@ -2103,14 +2130,14 @@ function minimalNav(){
 function journal(){
  const r=S.track[slide%S.track.length],a=S.artist[0],head=header(data.demo?'Demo archive':'Your archive',btn('import','Import','up'))
  if(!S.a.length)return head+homeSearchBar()+emptyPage()
- return head+homeSearchBar()+(r?`<section class="spotlight">
+ return head+homeSearchBar()+`<div class="liveSlot">${liveStatus()}</div>`+(r?`<section class="spotlight">
  <div class="storyCopy"><div class="kicker">${pad(slide%S.track.length+1)} / ${pad(S.track.length)} &nbsp; · &nbsp; ${orderNames[order]}</div>
  <h2>${esc(r.name)}</h2><p>${esc(r.artist)}${r.album?' · '+esc(r.album):''}</p><div class="wrap">${btn('detail','Track insights','wave','btn primary',itemKey(r))+addButton(r,true)+heart(itemKey(r))}</div><div class="wrap artActions">${artLinks(r)+btn('go','Listening story','arrow','plain','story')}</div></div>
  <button class="sleeve tilt" data-act="detail" data-arg="${esc(itemKey(r))}" aria-label="View track details">${cover(r)}</button>
  <div class="slideButtons line">${sq('slideTrack','prev','Previous track','-1')+sq('slideTrack','next','Next track','1')}</div>
  </section>`:'')+`<div class="quick">${[['Minutes listened',fmt(S.ms/60000),'analytics'],['Active days',fmt(S.days.size),'timeline'],['Tracks',fmt(S.track.length),'track'],['Leading artist',a?.name||'—','artist']].map(([k,v,p])=>`<button data-act="go" data-arg="${p}"><small>${k}</small><b class="cut">${esc(v)}</b></button>`).join('')}</div>`+
  `<div class="between wrap"><h2>In rotation</h2>${tabs('listView',{track:'Tracks',artist:'Artists',album:'Albums'},listView)}</div><div class="rotation">${rows(S[listView],5)}</div>${goBtn(listView,'View all '+names[listView].toLowerCase())}`+
- `<details class="card" id="moreStats"><summary>More listening insights</summary>${date(S.first)} – ${date(S.last)} · ${fmt(S.plays)} qualified plays${chart(S.a)}<div class="wrap">${goBtn('dna','Music DNA')+goBtn('analytics','Analytics')+goBtn('ask','Ask Audexify')}</div></details>`
+ journalExtras()+`<details class="card" id="moreStats"><summary>More listening insights</summary>${date(S.first)} – ${date(S.last)} · ${fmt(S.plays)} qualified plays${chart(S.a)}<div class="wrap">${goBtn('dna','Music DNA')+goBtn('analytics','Analytics')+goBtn('ask','Ask Audexify')}</div></details>`
 }
 let listView='track'
 function monthJourney(){
@@ -2123,10 +2150,10 @@ function monthJourney(){
 }
 const scrollToSection=id=>$(id).scrollIntoView({behavior:noMotion()?'instant':'smooth'})
 const experienceActions={
- welcome:()=>{closeModal();landing=true;render();window.scrollTo(0,0)},
+ welcome:()=>{disposeStory?.();disposeStory=null;closeModal();landing=true;render();window.scrollTo(0,0)},
  toTop:()=>scrollToSection('#welcome'),scrollGuide:()=>scrollToSection('#guide'),features:()=>scrollToSection('#features'),
  sound:soundscape,resume:()=>go('home'),spin:()=>{if(!noMotion())$('#disc').animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:1400,easing:'cubic-bezier(.22,.7,.1,1)'})},
- policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives only requests for enabled features, including catalogue searches and tracks you explicitly send. Disconnect there to clear the session.</p>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
+ policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives active feature requests, chosen track IDs and catalogue queries. Artwork loads from Spotify when you request it or view the player. Your own cover images stay in memory. Disconnect there to clear the session.</p>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
  nerd:()=>{config.nerd=!config.nerd;go('home')},
  moreMenu:()=>modal('Your tools',`<div class="toolGrid">${Object.entries(names).filter(([k])=>!simplePages.includes(k)).map(([k,v])=>btn('go',v,k,'btn',k)).join('')}</div>${btn('connect','Connect Spotify','headphones')+btn('import','Import data','up','btn primary')+btn('welcome','Welcome page','prev','plain')}`),
  slideTrack:n=>{slide=(slide+Number(n)+S.track.length)%S.track.length;const v=S.track[slide];selectedTint=artColour(v.album||v.name);render()},
@@ -2160,23 +2187,32 @@ function planQueue(raw,s){
  if(literal.length)return {hits:literal.map(z=>z.v),label:'Exact title'}
  const directArtist=searchIndex.filter(z=>z.artist===target)
  if(directArtist.length)return {hits:directArtist.slice(0,25).map(z=>z.v),label:'Artist match'}
+ if(/^(?:surprise me|random|shuffle|random songs|surprise)$/.test(q)){
+  const pool=s.track.slice()
+  for(let i=0;i<Math.min(15,pool.length);i++){
+   const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]]
+  }
+  return {hits:pool.slice(0,15),label:'Random mix'}
+ }
+ if(/^(?:rediscover|forgotten songs|old favourites)$/.test(q))return {hits:s.track.filter(v=>v.plays>=3&&s.a.at(-1).t-v.last>=90*DAY).sort((a,b)=>b.plays-a.plays).slice(0,25),label:'3+ plays · absent for 90 days before the selection ends'}
  const year=q.match(/\b(?:19|20)\d\d\b/)?.[0]
  const time=q.match(/\b(1[0-2]|0?[1-9])\s*(am|pm)\b/)
  const hour=time?Number(time[1])%12+(time[2]==='pm'?12:0):null
  const moods=/\b(sad|heartbreak|night drive|chill)\b/.test(q)
  const night=moods||/\b(late night|after midnight|nighttime|night)\b/.test(q)
+ const evening=/\bevenings?\b/.test(q),afternoon=/\bafternoons?\b/.test(q),weekday=/\bweekdays?\b/.test(q)
  const morning=/\bmorning\b/.test(q),weekend=/\bweekends?\b/.test(q)
  const repeat=/\b(repeat|repeats)\b/.test(q),similar=/\b(similar|like)\b/.test(q)
  const amount=q.match(/\b(?:top|queue|make|give me) (\d{1,2})\b/)
  const n=Math.min(50,Math.max(1,Number(amount?.[1]||25)))
  let rest=q.replace(year||'\0',' ').replace(time?.[0]||'\0',' ').replace(amount?.[0]||'\0',' ')
  const exact=searchIndex.some(z=>z.title===rest.trim()||z.artist===rest.trim())
- if(!exact)rest=rest.replace(/\b(i|my|me|create|build|make|give|a|in|at|for|on|from|the|to|by|music|of|played|listen|listened|play|queue|playlist|tracks?|songs?|top|most|late|night|nighttime|drive|sad|chill|heartbreak|after|midnight|morning|weekends?|repeat|repeats|similar|like|please|mix)\b/g,' ')
+ if(!exact)rest=rest.replace(/\b(i|my|me|create|build|make|give|a|in|at|for|on|from|the|to|by|music|of|played|listen|listened|play|queue|playlist|tracks?|songs?|top|most|late|night|nighttime|drive|sad|chill|heartbreak|after|midnight|evenings?|afternoons?|weekdays?|morning|weekends?|repeat|repeats|similar|like|please|mix)\b/g,' ')
  const tokens=rest.trim().split(/\s+/).filter(Boolean)
- let label=[year,hour!==null?pad(hour)+':00–'+pad(hour)+':59':morning?'06–12h':night?'00–06h':'',weekend?'Weekends':'',repeat?'2+ plays':''].filter(Boolean)
+ let label=[year,hour!==null?pad(hour)+':00–'+pad(hour)+':59':morning?'06–12h':evening?'18–24h':afternoon?'12–18h':night?'00–06h':'',weekend?'Weekends':weekday?'Weekdays':'',repeat?'2+ plays':''].filter(Boolean)
  if(!tokens.length&&!label.length&&!similar&&!/\b(top|queue|playlist|songs?|tracks?|music|mix)\b/.test(q))return {hits:[],label:'Try a song or artist'}
- const filtered=year||time||night||morning||weekend
- const scores=filtered?new Map(rank(s.m.filter(e=>(!year||e.day.startsWith(year))&&(!weekend||e.weekday>=5)&&(hour!==null?e.hour===hour:morning?e.hour>=6&&e.hour<12:!night||e.hour<6))).map(v=>[v.id,v])):null
+ const filtered=year||time||night||morning||weekend||weekday||afternoon||evening
+ const scores=filtered?new Map(rank(s.m.filter(e=>(!year||e.day.startsWith(year))&&(!weekend||e.weekday>=5)&&(!weekday||e.weekday<5)&&(hour!==null?e.hour===hour:morning?e.hour>=6&&e.hour<12:evening?e.hour>=18:afternoon?e.hour>=12&&e.hour<18:!night||e.hour<6))).map(v=>[v.id,v])):null
  let hits=[]
  for(const z of searchIndex){
   const v=filtered?scores.get(z.v.id):z.v
@@ -2225,16 +2261,16 @@ function enqueueMany(items){
 }
 function queuePage(){
  const list=localQueue.slice(part*50,part*50+50)
- return header('Queue',btn('find','Find music','search','btn primary'),false)+
- panel(fmt(localQueue.length)+' tracks',localQueue.length?`<p class="small">Drag a row, swipe up or down from its number, or use the arrows. This queue stays local until you send it.</p><div id="matches">${queueRows(list)}</div>
- <div class="wrap queueActions">${btn('nameQueue','Save queue','check','btn primary')+btn('queueArt','Cover','studio')+btn('sendQueue','Send to Spotify','external')+btn('queueExport','CSV','down','btn','CSV')+btn('queueExport','JSON','down','btn','JSON')+btn('emptyQueue','Clear','close')}</div>`:
+ return header('Playlist builder',btn('find','Find music','search','btn primary'),false)+
+ panel(fmt(localQueue.length)+(localQueue.length===1?' track':' tracks'),localQueue.length?`<p class="small">Drag a row, swipe up or down from its number, or use the arrows. This queue stays local until you send it.</p><div id="matches">${queueRows(list)}</div>
+ <div class="wrap queueActions">${btn('nameQueue','Save queue','check','btn primary')+btn('queueArt','Cover','studio')+btn('sendQueue','Send to Spotify','external')+btn('queueExport','CSV','down','btn','CSV')+btn('queueExport','JSON','down','btn','JSON')+btn('queueExport','M3U','down','btn','M3U')+btn('shuffleQueue','Shuffle','wave')+btn('emptyQueue','Clear','close')}</div>`:
  `<div class="empty">Start with a song or a listening habit.</div><div class="wrap">${['On repeat','My late-night music','Top 10 tracks'].map(x=>btn('suggest',x,'search','btn',x)).join('')}</div>`)+
  panel('Saved queues',savedQueues.map((a,i)=>`<div class="between bar"><span class="cut">${esc(a.name)} · ${a.items.length}</span>${btn('loadQueue','Add tracks','plus','btn',i)}${sq('forgetQueue','close','Forget queue',i)}</div>`).join('')+'<small>Named queues stay in this session. Save a snapshot in Settings to keep them after reload.</small>',goBtn('settings','Settings'))
 }
 function queueRows(list){
  return list.map((v,j)=>{
  const i=part*50+j
- return `<div class="line queueRow" draggable="true" data-qindex="${i}"><span class="dim handle">${i+1}</span>${cover({name:v.track,album:v.album})}<span class="grow"><b class="cut">${esc(v.track)}</b><small class="cut">${esc(v.artist)}</small></span>
+ return `<div class="line queueRow" draggable="true" data-qindex="${i}"><span class="dim handle">${i+1}</span>${cover(v)}<span class="grow"><b class="cut">${esc(v.track)}</b><small class="cut">${esc(v.artist)}</small></span>
  ${i?sq('reorder','up','Move up',[i,i-1]):''}${i+1<localQueue.length?sq('reorder','down','Move down',[i,i+1]):''}${sq('unqueue','close','Remove track',i)}</div>`
  }).join('')+pagination(localQueue.length)
 }
@@ -2243,6 +2279,7 @@ function reorder(a,b){
  localQueue.splice(b,0,...localQueue.splice(a,1));part=Math.floor(b/50);render()
 }
 const queueActions={
+ shuffleQueue:()=>{for(let i=localQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[localQueue[i],localQueue[j]]=[localQueue[j],localQueue[i]]}part=0;render()},
  find:()=>{modal('Search or build a queue',searchBox('find','Try “queue Charli songs” or “songs at 2am”')+'<div id="results"></div>');find();$('#find').focus()},
  suggest:q=>{if(!$('#find'))actions.find();$('#find').value=q;find(q)},
  enqueue:(id,el)=>{
@@ -2275,7 +2312,7 @@ document.addEventListener('drop',e=>{const dest=e.target.closest('[data-qindex]'
 document.addEventListener('dragend',()=>{draggedTrack=null})
 document.addEventListener('keydown',e=>{
  if(e.target.id!=='find'||e.key!=='Enter'||e.isComposing)return
- clearTimeout(find.timer);find(e.target.value)
+ clearTimeout(find.timer);if(!/^(surprise me|random|shuffle|random songs|surprise)$/i.test(e.target.value.trim())||!$('#results [data-act=queueHits]'))find(e.target.value)
  if(!searchHits.length){
   const key=Object.keys(names).find(k=>fold(names[k])===fold(e.target.value))
   if(key)go(key)
@@ -2319,7 +2356,7 @@ function studio(){
  const subject=focusArt?JSON.parse(focusArt):null
  editionStats=subject?totals(S.m.filter(e=>keyOf(e,subject[0])===subject[1])):S
  if(!editionStats.a.length)return filters+btn('clearFocus','Clear selection')
- const list=Object.fromEntries(Object.entries({...editions,...templates}).filter(([k])=>(k!=='group'||friends.length)&&(k!=='mix'||localQueue.length)))
+ const list=Object.fromEntries(Object.entries({...editions,kyoto:templates.kyoto,...templates}).filter(([k])=>(k!=='group'||friends.length)&&(k!=='mix'||localQueue.length)))
  const toggle=(k,v,l)=>`<label><input type="checkbox" id="${k}" ${v?'checked':''}>${l}</label>`
  return filters+`<div class="studioLayout">
  <div class="stage"><div class="pile"><canvas class="poster tilt" id="art" aria-label="Live story preview"></canvas></div><small id="dimensions"></small></div>
@@ -2328,14 +2365,16 @@ function studio(){
  <div class="between"><h2>Design your story</h2>${btn('surprise','Shuffle','studio','plain')}</div>
  <div class="thumbs">${Object.entries(list).map(([k,n])=>`<button data-act="template" data-arg="${k}" aria-pressed="${k===artType}"><canvas data-style="${k}" class="poster"></canvas><span>${n}</span></button>`).join('')}</div>
  <label>Template ${select('artType',list,artType,'Template')}</label>
+ ${artType==='kyoto'?`<label>Chapter ${select('chapterSelect',Object.fromEntries(chapters(editionStats).map(([tag],i)=>[i,pad(i+1)+' · '+tag])),studioChapter,'Chapter')}</label>`:''}
  <label>Format ${select('ratio',formats,ratio,'Format')}</label>
  <div class="wrap"><label>Colour ${select('design',opts(['Auto',...Object.keys(palette)]),design,'Palette')}</label>
  <label>Type ${select('artFont',opts(['Inter','Georgia','monospace']),artFont,'Typography')}</label></div>
  <input id="subtitle" placeholder="Write your own headline" aria-label="Custom headline" maxlength="48" value="${esc(subtitle)}">
+ ${layerUI()}
  <details id="shareOptions"><summary>Share settings${hideTitles||hideDates||hideStats||hideArtists?' · masked':''}</summary>
  <div class="wrap">${toggle('hideTitles',hideTitles,'Hide song & album names')+toggle('hideArtists',hideArtists,'Hide artist names')+toggle('hideDates',hideDates,'Hide dates')+toggle('hideStats',hideStats,'Hide precise stats')}</div>
- <p class="small">Masking applies to downloads and PDF pages. Review custom text yourself. Graphics use locally generated colours and shapes.</p></details>
- <div class="wrap">${btn('png','Download PNG','down','btn primary')+btn('shareCard','Share','external')+btn('video','Motion clip','play')}</div>
+ <p class="small">Masking applies to downloads and PDF pages. Review custom text yourself. Personal layers stay visible. Check your image and caption too.</p></details>
+ <div class="wrap exportActions">${artType==='kyoto'?btn('packStory','All 6 slides · ZIP','album','btn primary')+btn('storyFilm','Story video · 18s','play'):''}${btn('png','Download PNG','down','btn primary')+btn('shareCard','Share','external')+btn('video','Motion clip','play')}</div>
  <div class="wrap">${btn('carousel','Top 10 slides · ZIP','album')+btn('pdf','PDF','down')+btn('book','Recap book','album')}</div>
  <small>Auto uses the lead track’s local illustration. Rankings in new designs use listening time. Monthly rewind uses the last recorded month in the selection. Queue covers use the full queue.</small>
  </section></div>`
@@ -2343,7 +2382,7 @@ function studio(){
 function drawPosters(onlyMain=false){
  const s=editionStats||S,c=$('#art')
  if(!c)return
- poster(c,artType,s)
+ poster(c,artType,s);paintLayers(c)
  $('#dimensions').textContent=c.width+' × '+c.height+' px'
  if(!onlyMain)all('[data-style]').forEach(canvas=>poster(canvas,canvas.dataset.style,s,true))
  const active=$('.thumbs [aria-pressed=true]');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-20
@@ -2423,7 +2462,7 @@ function drawEdition(canvas,type,stats,tiny,slideNo){
  }
  line(.906)
  text(data.demo?'SYNTHETIC DEMO':'MY LISTENING ARCHIVE',70,.944,21,540,ink,400,'left','monospace')
- text('AUD / 02',930,.944,21,255,ink,400,'right','monospace')
+ text('AUD / 03',930,.944,21,255,ink,400,'right','monospace')
 }
 function pngBlob(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG unavailable'))))}
 async function shareCard(){
@@ -2470,16 +2509,23 @@ async function carousel(){
  if(!target.isConnected)return
  readyToSave('slides.zip',slideZip(frames))
 }
-async function clip(){
- const src=$('#art'),c=document.createElement('canvas')
+async function clip(allScenes=false){
+ const src=allScenes?document.createElement('canvas'):$('#art'),c=document.createElement('canvas')
  if(!c.captureStream||!window.MediaRecorder)return toast('Video unavailable here. Use PNG.')
  const mimeType=['video/mp4;codecs=avc1.42E028','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
  if(!mimeType)return toast('No supported video encoder. Use PNG.')
+ const length=allScenes?18:5
+ let scene=-1
+ function drawScene(i){
+  if(i===scene)return
+  scene=i;chapterPoster(src,editionStats,i);paintLayers(src)
+ }
+ if(allScenes)drawScene(0)
  c.width=src.width;c.height=src.height
  const ctx=c.getContext('2d'),stream=c.captureStream(24),chunks=[]
  try{
   const encoder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5500000})
-  modal('Rendering a silent motion clip','<progress max="5" id="recording"></progress>'+btn('close','Cancel'))
+  modal('Rendering a silent motion clip','<progress max="'+length+'" id="recording"></progress>'+btn('close','Cancel'))
   const target=$('#recording'),start=performance.now()
   encoder.ondataavailable=e=>chunks.push(e.data)
   encoder.onstop=()=>{
@@ -2487,14 +2533,16 @@ async function clip(){
    if(!target.isConnected)return
    closeModal()
    if(!chunks.some(b=>b.size))return toast('Video unavailable. Use PNG.')
-   readyToSave('motion.'+(mimeType.includes('mp4')?'mp4':'webm'),new Blob(chunks,{type:mimeType}))
+   readyToSave((allScenes?'listening-story.':'motion.')+(mimeType.includes('mp4')?'mp4':'webm'),new Blob(chunks,{type:mimeType}))
   }
   encoder.onerror=()=>{closeModal();toast('Video encoder failed. Try a smaller format.')}
   function draw(){
    if(encoder.state!=='recording')return
-   const t=Math.min((performance.now()-start)/5000,1)
-   if(!target.isConnected||t>=1){encoder.stop();return}
-   target.value=t*5
+   const elapsed=(performance.now()-start)/1000
+   if(!target.isConnected||elapsed>=length){encoder.stop();return}
+   if(allScenes)drawScene(Math.floor(elapsed/3))
+   const t=allScenes?elapsed%3/3:elapsed/length
+   target.value=elapsed
    ctx.fillStyle='#090909';ctx.fillRect(0,0,c.width,c.height)
    ctx.save();ctx.translate(c.width/2,c.height/2)
    const z=1+.16*Math.exp(-t*11)+.015*Math.sin(t*6)
@@ -2510,10 +2558,11 @@ function readyToSave(name,blob){
  preparedFile={name,blob}
  modal('Ready to save',`<p>${esc(name)} · ${(blob.size/1e6).toFixed(1)} MB</p>`+btn('savePrepared','Download file','down','btn primary'))
 }
-const editionActions={savePrepared:()=>{if(preparedFile){download(preparedFile.name,preparedFile.blob);closeModal();confetti()}},video:clip,carousel,shareCard,surprise:()=>{artType=Object.keys(editions).filter(k=>k!=='mix'&&k!==artType&&k!=='nocturne')[Math.floor(Math.random()*5)];design=Object.keys(palette)[Math.floor(Math.random()*6)];render()}}
+const editionActions={savePrepared:()=>{if(preparedFile){download(preparedFile.name,preparedFile.blob);closeModal();confetti()}},video:()=>clip(),storyFilm:()=>clip(true),carousel,shareCard,surprise:()=>{artType=Object.keys(editions).filter(k=>k!=='mix'&&k!==artType&&k!=='nocturne')[Math.floor(Math.random()*5)];design=Object.keys(palette)[Math.floor(Math.random()*6)];render()}}
 
 ;
-// The archive never receives tokens, catalogue metadata or playback identifiers.
+// Only requested cover results and current playback cross into the interface. Tokens stay in the player.
+let pendingQuery=''
 let playerTint='',playerReady=false,pendingUris=[]
 function openPlayer(uris=[]){
  closeModal();stopSound()
@@ -2528,7 +2577,8 @@ function openPlayer(uris=[]){
 }
 function deliverUris(){
  if(pendingUris.length)$('#playerHost iframe').contentWindow.postMessage({uris:pendingUris},location.origin)
- pendingUris=[]
+ if(pendingQuery)$('#playerHost iframe').contentWindow.postMessage({action:'prefill',query:pendingQuery},location.origin)
+ pendingUris=[];pendingQuery=''
 }
 function playerButton(){
  const existing=$('#playerShortcut')
@@ -2539,6 +2589,7 @@ function playerButton(){
  document.body.append(el)
 }
 function disconnectPlayer(){
+ connectedSpotify=false;liveTrack=null;pendingQuery='';clearCovers();refreshAccount()
  $('#playerHost').hidden=true;$('#playerHost').replaceChildren();playerReady=false;pendingUris=[];playerTint='';playerButton();theme()
 }
 window.addEventListener('message',e=>{
@@ -2547,15 +2598,19 @@ window.addEventListener('message',e=>{
  switch(e.data?.action){
   case 'ready':playerReady=true;deliverUris();break
   case 'hide':$('#playerHost').hidden=true;playerButton();break
-  case 'disconnect':disconnectPlayer();toast('Spotify disconnected');break
+  case 'connected':connectedSpotify=true;refreshAccount();toast('Connected to Spotify');break
+  case 'playing':liveTrack=/^[a-zA-Z0-9]{22}$/.test(e.data.value?.id)?e.data.value:null;refreshAccount();break
+  case 'artResults':artworkResponse(e.data.value);break
+  case 'expired':connectedSpotify=false;liveTrack=null;clearCovers();refreshAccount();if(!landing)render();break
+  case 'disconnect':disconnectPlayer();if(!landing)render();toast('Spotify disconnected');break
   case 'tint':playerTint=/^#[0-9a-f]{6}$/i.test(e.data.value)?e.data.value:'';theme();break
  }
 })
 const bridgeActions={
  connect:()=>openPlayer(),
  sendQueue:()=>{
-  const ids=localQueue.map(t=>t.id).filter(v=>/^spotify:track:[a-zA-Z0-9]{22}$/.test(v))
-  if(!ids.length)return modal('No linked tracks',note('Demo tracks and basic histories can lack Spotify IDs. Search the Spotify catalogue in the player or import extended history.')+btn('connect','Open Spotify controls','headphones'))
+  const ids=[...new Set(localQueue.map(t=>spotifyTrackId(t)||artworkCache.get(artworkKey(t))?.id).filter(Boolean).map(id=>'spotify:track:'+id))]
+  if(!ids.length)return modal('No linked tracks',note('Match a recording from its Album art menu first. Basic histories and demo tracks can lack Spotify IDs. Search the Spotify catalogue in the player or import extended history.')+btn('connect','Open Spotify controls','headphones'))
   modal('Send tracks to Spotify?',note(ids.length+' of '+localQueue.length+' tracks have Spotify IDs. Only those IDs go to the player. Review and confirm playback or playlist creation there. Your archive stays private.')+btn('reviewSend','Review tracks','external','btn primary',JSON.stringify(ids)))
  },
  reviewSend:arg=>openPlayer(JSON.parse(arg))
@@ -2563,63 +2618,442 @@ const bridgeActions={
 
 ;
 // Audexify 3.0 additions. Spotify art remains live-linked and never enters exports.
-let connectedSpotify=false,artEnabled=false,artTarget='',artRecord=null,artMatches=[],artTimer
-const artworkCache=new Map(),customCovers=new Map(),artOverrides=new Map()
+let connectedSpotify=false,artTimer
 const creditMarkup=()=>`<div class="v3-credit"><span>Made with 💖 from Sambalpur<br><b>By A Sumit Ranjan</b></span><nav><a href="https://www.instagram.com/asumit_30/" target="_blank" rel="noopener noreferrer" aria-label="Sumit on Instagram">Instagram ↗</a><a href="https://www.linkedin.com/in/a-sumit-ranjan-338206442" target="_blank" rel="noopener noreferrer" aria-label="Sumit on LinkedIn">LinkedIn ↗</a></nav></div>`
 const connectButton=()=>`<button class="btn spotifyBtn accountButton" data-act="connect" aria-label="${connectedSpotify?'Open Spotify player':'Connect Spotify'}">${spotifyMark}${connectedSpotify?'<i class="statusDot"></i>Connected':'Connect Spotify'}</button>`
-function mountCredits(){const foot=$('#foot');if(foot&&!foot.querySelector('.v3-credit'))foot.insertAdjacentHTML('beforeend',creditMarkup())}
+function mountCredits(){const foot=$(landing?'#welcome footer':'#foot');if(foot&&!foot.querySelector('.v3-credit'))foot.insertAdjacentHTML('beforeend',creditMarkup())}
 function homeSearchBar(){
- return `<section class="homeFind"><div><span class="kicker">A shortcut into your archive</span><label class="homeFindBox">${icon('search')}<input id="homeSearch" type="search" autocomplete="off" placeholder="Try ‘Radiohead’, ‘my late night songs’…" aria-label="Search your music"><button data-act="runHomeSearch" class="square" aria-label="Search and queue">${icon('arrow')}</button></label><div id="homeSearchResults" aria-live="polite"></div></div><div class="homeFindActions">${btn('find','Ask or queue','spark','btn')+btn('go','Compare','friends','btn','friends')}</div></section>`
+ return `<section class="homeFind"><div><span class="kicker">Search your archive</span><label class="homeFindBox">${icon('search')}<input id="homeSearch" type="search" autocomplete="off" placeholder="Try ‘Radiohead’, ‘my late night songs’…" aria-label="Search your music"><button data-act="runHomeSearch" class="square" aria-label="Search and queue">${icon('arrow')}</button></label><div id="homeSearchResults" aria-live="polite"></div></div><div class="homeFindActions">${btn('find','Ask or queue','ask','btn')+btn('go','Compare','friends','btn','friends')}</div></section>`
 }
-document.addEventListener('keydown',e=>{if(e.target.id==='homeSearch'&&e.key==='Enter'){e.preventDefault();actions.runHomeSearch()}})
-document.addEventListener('input',e=>{if(e.target.id==='homeSearch'){clearTimeout(artTimer);artTimer=setTimeout(()=>actions.runHomeSearch(false),160)}})
-const homeActions={
- runHomeSearch:(submit=true)=>{const q=$('#homeSearch')?.value.trim(),out=$('#homeSearchResults');if(!out)return;if(!q){out.replaceChildren();return}const result=planQueue(q,S);searchHits=result.hits;out.innerHTML=`<div class="homeSearchPanel"><small>${esc(result.label)} · ${searchHits.length} matches</small>${searchHits.slice(0,4).map(v=>`<div class="homeSearchRow">${cover(v)}<span><b>${esc(v.name)}</b><small>${esc(v.artist)}</small></span>${addButton(v)}</div>`).join('')}${searchHits.length?btn('queueHomeResults','Queue these tracks','plus','btn primary'):empty('No archive match. Search Spotify’s catalogue instead.')+btn('connect','Search Spotify','headphones','btn')}${searchHits.length>4?`<small>Showing 4 of ${searchHits.length} matches</small>`:''}</div>`;if(submit){if(searchHits.length){const n=enqueueMany(searchHits.map(toTrack));go('queue');toast(n+' tracks added to your queue')}else out.scrollIntoView({block:'nearest'})}},
- queueHomeResults:()=>actions.queueHits(),
- openStory:()=>go('story'),
- lookupArt:arg=>lookupArtwork(arg),
- pickArtwork:arg=>pickArtwork(arg),
- enableArtwork:()=>{if(!connectedSpotify){toast('Connect Spotify, then search for this cover');actions.connect();return}artEnabled=true;if(artRecord){lookupRecord(artRecord);return}toast('Spotify artwork lookup enabled for tracks with IDs');syncCovers()},
- uploadCover:arg=>uploadCover(arg),
- clearArtwork:arg=>{const key=decodeURIComponent(arg);artOverrides.delete(key);customCovers.delete(key);artworkCache.delete(key);render()},
+document.addEventListener('keydown',e=>{if(e.target.id==='homeSearch'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();actions.runHomeSearch()}})
+document.addEventListener('input',e=>{if(e.target.id==='homeSearch'){clearTimeout(artTimer);artTimer=setTimeout(()=>homeSearch(false),160)}})
+
+let coverRequest=0, artMatches=[], artRecord, liveTrack
+const customCovers=new Map(),artworkCache=new Map()
+const artworkKey=v=>JSON.stringify([clean(v.artist||''),clean(v.name||v.track||''),clean(v.album||'')])
+function spotifyTrackId(v){
+ const value=v.id||''
+ return /^(?:spotify:track:)?[A-Za-z0-9]{22}$/.test(value)?value.slice(-22):''
 }
-function artworkKey(v){return JSON.stringify([clean(v.artist||''),clean(v.album||v.name||v.track||'')])}
-function spotifyTrackId(v){const raw=artOverrides.get(artworkKey(v))||v.id||'';return /^spotify:track:[A-Za-z0-9]{22}$/.test(raw)?raw.slice(14):/^[A-Za-z0-9]{22}$/.test(raw)?raw:''}
+const validArt=x=>x&&/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(x.url)&&/^[A-Za-z0-9]{22}$/.test(x.id)
 function cover(v,cls=''){
- const key=artworkKey(v),custom=customCovers.get(key),hit=artworkCache.get(key)
- const source=custom||hit?.url
- const isArtist=v.k==='artist'
- return `<img alt="${source?'Album artwork for '+esc(v.album||v.name||v.track||'track'):''}" class="cover ${cls} ${isArtist?'circle':''} ${source?'actual-cover':''}" data-art-key="${esc(key)}" src="${source||image(v.album&& !isArtist?v.album:v.name||v.track||'Music')}" ${isArtist?'':'data-art-id="'+esc(spotifyTrackId(v))+'" data-art-query="'+esc([v.name||v.track,v.artist].filter(Boolean).join(' '))+'"'}>`
+ const key=artworkKey(v),src=v.k!=='artist'&&(customCovers.get(key)||artworkCache.get(key)?.url)
+ return `<img alt="" class="cover ${cls} ${v.k==='artist'?'circle':''} ${src?'actual-cover':''}" src="${src||image(v.album&&v.k!=='artist'?v.album:v.name||v.track||'Music')}" referrerpolicy="no-referrer">`
 }
-function artworkLinks(v){const key=artworkKey(v),remote=artworkCache.get(key),uri=remote?`https://open.spotify.com/track/${remote.id}`:''
- return `<span class="artworkControls">${remote&&!customCovers.has(key)?`<a class="spotifyArtworkCredit" href="${uri}" target="_blank" rel="noopener noreferrer">${spotifyMark} Spotify ↗</a>`:''}${btn('lookupArt','Album art','album','plain',encodeURIComponent(JSON.stringify([v.k||'track',v.id||v.name])))}${btn('uploadCover','Upload cover','up','plain',encodeURIComponent(JSON.stringify([v.k||'track',v.id||v.name])))}</span>`
+const spotifyLink=(v,label='Open Spotify')=>`<a class="spotifyArtworkCredit" href="https://open.spotify.com/track/${v.id}" target="_blank" rel="noopener noreferrer">${spotifyMark}${esc(label)} ↗</a>`
+function artLinks(v){
+ const key=artworkKey(v),remote=artworkCache.get(key)
+ return `<span class="artworkControls">${remote?spotifyLink(remote):''}${btn('lookupArt',customCovers.has(key)||remote?'Change cover':'Album art','album','plain',v.id)}</span>`
 }
-const artLinks=artworkLinks
-function resolveArtworkRecord(arg){let [kind,id]=JSON.parse(decodeURIComponent(arg));if(kind==='album')return S.track.find(r=>r.id===id)||S.track.find(r=>r.album===id);return S[kind]?.find(r=>r.id===id)||S.track.find(r=>r.id===id||r.name===id)||S.artist.find(r=>r.name===id)}
-function lookupArtwork(arg){const v=resolveArtworkRecord(arg);if(!v)return toast('Choose a track from this archive first');artRecord=v;artTarget=artworkKey(v)
- modal('Find this cover',`<div class="line">${cover(v,'bigcover')}<div><b>${esc(v.album||v.name)}</b><p>${esc(v.artist||'')}</p></div></div><p>Search Spotify for the matching recording. Spotify receives the song and artist text when you press Search.</p><div class="wrap">${btn('enableArtwork','Load Spotify artwork','album','btn primary')}${btn('connect','Connect Spotify','headphones')}</div><label>Choose your own image <input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Your own cover stays in this browser session. Spotify artwork links back to its track.</small><div id="artResults"></div>`)
- $('#uploadArtwork').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8e6||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Choose a JPEG, PNG or WebP under 8 MB');const reader=new FileReader();reader.onload=()=>{customCovers.set(artTarget,reader.result);closeModal();render()};reader.readAsDataURL(f)}
+function clearCovers(all=false){
+ coverRequest++;artMatches=[];artRecord=null;artworkCache.clear()
+ if(all)customCovers.clear()
 }
-function lookupRecord(v){if(!connectedSpotify){toast('Connect Spotify before searching for artwork');return}const id=spotifyTrackId(v);sendPlayer({action:'lookupArtwork',query:[v.name||v.track,v.artist].filter(Boolean).join(' '),key:artworkKey(v),uri:id})}
-function syncCovers(){if(!connectedSpotify||!artEnabled||landing)return;const entries=new Map(all('img[data-art-query]').map(img=>[img.dataset.artKey,img]));for(const key of entries.keys()){if(artworkCache.has(key))continue;const r=S.track.find(t=>artworkKey(t)===key);if(r&&spotifyTrackId(r))lookupRecord(r)}}
-function pickArtwork(arg){const n=Number(arg),v=artMatches[n];if(!v||!artTarget)return;artworkCache.set(artTarget,v);artOverrides.set(artTarget,v.id);closeModal();render();toast('Spotify cover matched. It will not be embedded in exports.')}
-function uploadCover(arg){const v=resolveArtworkRecord(arg);if(!v)return;artTarget=artworkKey(v);modal('Choose your cover',`<p>${esc(v.album||v.name||v.track||'Selected music')}</p><input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload a cover image">`);$('#uploadArtwork').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8e6||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Choose a JPEG, PNG or WebP under 8 MB');const reader=new FileReader();reader.onload=()=>{customCovers.set(artTarget,reader.result);closeModal();render()};reader.readAsDataURL(f)}}
-window.addEventListener('message',e=>{
- const frame=$('#playerHost iframe');if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return
- const m=e.data||{}
- if(m.action==='connected'){connectedSpotify=true;toast('Spotify connected');return}
- if(m.action==='disconnect'){connectedSpotify=false;artEnabled=false;artworkCache.clear();render();return}
- if(m.action==='artResults'){const r=m.value||m;if(!r.key)return;artMatches=(r.items||[]).filter(x=>/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(x.url)&&/^[A-Za-z0-9]{22}$/.test(x.id));if(r.exact&&artMatches[0]){artworkCache.set(r.key,artMatches[0]);const img=all('img[data-art-key]').find(el=>el.dataset.artKey===r.key);if(img){img.src=artMatches[0].url;img.classList.add('actual-cover')}return}const out=$('#artResults');if(!out)return;out.innerHTML=artMatches.length?'<h3>Choose the right recording</h3>'+artMatches.map((x,i)=>`<button class="line artMatch" data-act="pickArtwork" data-arg="${i}"><img class="cover" alt="" src="${x.url}"><span>${esc(x.name)}<small>${esc(x.artist)} · ${esc(x.album)}</small></span></button>`).join(''):'<p>No matches. Try your own cover image.';return}
- if(m.action==='tint'&&artEnabled&&m.value){/* Existing theme handler owns the active tint. */}
-})
+function refreshAccount(){
+ for(const b of all('.accountButton'))b.outerHTML=connectButton()
+ for(const b of all('.liveSlot'))b.innerHTML=liveStatus()
+}
+function liveStatus(){
+ if(!liveTrack)return ''
+ const v=liveTrack
+ return `<section class="nowStrip">${validArt(v)?`<img alt="" width="52" height="52" referrerpolicy="no-referrer" src="${v.url}">`:''}<div class="grow"><small>${v.playing?'Now playing':'Paused'} · Spotify</small><b class="cut">${esc(v.name)} · ${esc(v.artist)}</b></div>${spotifyLink(v,'Listen')}${sq('connect','headphones','Player controls')}</section>`
+}
+function lookupArtwork(id){
+ const v=S.track.find(r=>r.id===id)
+ if(!v)return toast('Select a track first')
+ const key=artworkKey(v),direct=spotifyTrackId(v)
+ coverRequest++;artRecord=v;artMatches=[]
+ modal('Album art',`<div class="line">${cover(v,'bigcover')}<div class="grow"><b>${esc(v.album||v.name)}</b><p>${esc(v.artist)}</p></div></div>
+ <p>Only this ${direct?'track ID':'title and artist'} will be sent to Spotify when you request artwork. The cover stays in this session and is excluded from exports.</p>
+ ${connectedSpotify?btn('enableArtwork',direct?'Get Spotify cover':'Search Spotify','search','btn primary'):btn('connect','Connect Spotify','headphones','btn primary')}
+ <div id="artResults" aria-live="polite"></div>
+ <label>Use your own image<input id="uploadArtwork" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <small>Your own image can also be used in Studio. Up to 8 MB.</small>
+ ${customCovers.has(key)||artworkCache.has(key)?btn('clearArtwork','Reset artwork','close'):''}`)
+ $('#uploadArtwork').onchange=e=>loadPhoto(e.target.files[0],url=>applyArt(v,url))
+}
+async function loadPhoto(file,done){
+ if(!file)return
+ const token=coverRequest,dialog=$('#modal .stack')
+ try{
+  if(file.size>8e6||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error()
+  const bmp=await createImageBitmap(file),c=document.createElement('canvas')
+  const scale=Math.min(1,1920/Math.max(bmp.width,bmp.height))
+  c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale))
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close()
+  if(token===coverRequest&&(!dialog||dialog.isConnected))done(c.toDataURL('image/jpeg',.93))
+ }catch{if(dialog?.isConnected)$('#artResults').textContent='Choose a valid JPEG, PNG or WebP under 8 MB.';else toast('Choose a valid JPEG, PNG or WebP under 8 MB.')}
+}
+function applyArt(v,entry){
+ const key=artworkKey(v)
+ customCovers.delete(key);artworkCache.delete(key)
+ if(typeof entry==='string')customCovers.set(key,entry)
+ else if(validArt(entry))artworkCache.set(key,entry)
+ coverRequest++;artMatches=[];artRecord=null;closeModal();render();toast(entry?'Artwork updated':'Artwork reset')
+}
+function fetchCover(){
+ const frame=$('#playerHost iframe'),v=artRecord
+ if(!frame||!connectedSpotify||!v)return
+ const id=spotifyTrackId(v)
+ $('#artResults').innerHTML='<div class="loading"></div>Looking up this recording…'
+ frame.contentWindow.postMessage({action:'lookupArtwork',key:String(++coverRequest),...(id?{uri:'spotify:track:'+id}:{query:[v.name,v.artist].join(' ')})},location.origin)
+}
+function artworkResponse(r){
+ const out=$('#artResults')
+ if(!out||!artRecord||!connectedSpotify||r?.key!==String(coverRequest))return
+ artMatches=(r.items||[]).filter(validArt)
+ if(r.exact&&artMatches[0]&&artMatches[0].id===spotifyTrackId(artRecord))return applyArt(artRecord,artMatches[0])
+ out.innerHTML=artMatches.length?'<h3>Choose the right recording</h3>'+artMatches.map((x,i)=>`<div class="wrap"><button class="line artMatch grow" data-act="pickArtwork" data-arg="${i}"><img class="cover actual-cover" alt="" src="${x.url}"><span>${esc(x.name)}<small>${esc(x.artist)} · ${esc(x.album)}</small></span></button>${spotifyLink(x)}</div>`).join(''):esc(r.error||'No matching cover found. Try your own image.')
+}
+function homeSearch(submit=true){
+ clearTimeout(artTimer)
+ const q=$('#homeSearch')?.value.trim(),out=$('#homeSearchResults')
+ if(!out)return
+ if(!q){homeSearch.last=null;out.replaceChildren();return}
+ const {hits,label}=planQueue(q,S)
+ if(submit&&hits.length)return addMix(homeSearch.last?.q===q&&homeSearch.last.stats===S?homeSearch.last.hits:hits)
+ homeSearch.last={q,stats:S,hits}
+ out.innerHTML=`<div class="homeSearchPanel"><small>${esc(label)} · ${hits.length} match${hits.length===1?'':'es'}</small>
+ ${hits.slice(0,5).map(v=>`<div class="line">${row(v,-1,'ms')}${addButton(v)}</div>`).join('')}
+ <div class="wrap">${hits.length?btn('runHomeSearch','Queue '+hits.length+(hits.length===1?' track':' tracks'),'plus','btn primary'):''}${btn('askSearch','Ask about plays','ask','btn',q)}${btn('catalogue','Search on Spotify','external','plain',q)}</div></div>`
+}
+function addMix(hits){
+ const n=enqueueMany(hits.map(toTrack));go('queue');toast(n?n+(n===1?' track added':' tracks added'):'Already in your queue')
+}
+const creatorActions={
+ runHomeSearch:()=>homeSearch(),lookupArt:lookupArtwork,enableArtwork:fetchCover,
+ pickArtwork:i=>{if(artMatches[i])applyArt(artRecord,artMatches[i])},
+ clearArtwork:()=>applyArt(artRecord,null),
+ catalogue:q=>{pendingQuery=q.slice(0,160);openPlayer()},
+}
+
+;
+// Procedural illustration, shared by the interactive story and the export renderer.
+const skies=[
+ ['#795d74','#ffcd97','#fff1bd','#ac7064','#321e28'],
+ ['#416e87','#c3e6da','#fff2c9','#679895','#122b35'],
+ ['#b34e35','#ffb876','#ffe1a0','#bf593c','#351821'],
+ ['#0d1737','#726b99','#f9e9ce','#444575','#101024'],
+ ['#5b5468','#dd9f87','#ffeacc','#8f6871','#211e32'],
+ ['#10122a','#3e5972','#fff1c9','#284358','#090f1f']
+]
+function room(c,scene,offset=0,accent='',tiny=false){
+ const [sky,horizon,sun,ridge,ink]=skies[scene],rand=randomSeed(342)
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+ const disc=(x,y,r,col,h=r)=>{c.beginPath();c.ellipse(x,y,r,h,0,0,Math.PI*2);c.fillStyle=col;c.fill()}
+ const path=(col,...pts)=>{c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.closePath();c.fillStyle=col;c.fill()}
+ const grad=(a,b,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ c.save();c.beginPath();c.rect(0,0,1000,900);c.clip()
+ rect(0,0,1000,665,grad(sky,horizon,590))
+ const x=[610,384,715,524,370,685][scene]+offset*22,y=[367,205,404,224,320,194][scene]
+ if(scene===3||scene===5)for(let i=0;i<135;i++)disc(rand()*1000,rand()*402,rand()*1.7,'#fffc')
+ c.shadowColor=sun;c.shadowBlur=tiny?0:43
+ disc(x,y,scene===3||scene===5?61:108,sun);c.shadowBlur=0
+ for(let i=0;i<24;i++)disc(rand()*1000,245+rand()*235,rand()*285, '#fff2df28',rand()*6)
+ for(let i=0;i<4;i++){
+  c.beginPath();c.moveTo(0,680)
+  for(let j=0;j<=1000;j+=4){
+   const k=j+offset*(i+1)*15
+   c.lineTo(j,414+50*i+50*Math.sin(k*.008+i*2)+26*Math.sin(k*.023+i)+7*Math.cos(k*.044)+rand()*6)
+  }
+  c.lineTo(1000,680);c.fillStyle=i<2?ridge:ink;c.globalAlpha=[.45,.83,.56,.92][i];c.fill()
+ }
+ c.globalAlpha=1
+ c.save();c.translate(262+offset*41,564)
+ rect(-2,-232,4,212,ink)
+ for(let i=0;i<5;i++){
+  const w=89-i*8,t=-37*i
+  rect(-w*.42,t-36,w*.84,42,ink)
+  path(ink,[-w,t-20],[-w*.7,t-17],[0,t-43],[w*.7,t-17],[w,t-20],[w*.79,t-9],[-w*.79,t-9])
+  for(let j=-2;j<=2;j++)rect(j*10-3,t-6,5,7,horizon)
+ }
+ c.restore()
+ for(let i=0;i<4;i++){
+  const a=442+i*37+offset*33,b=286-12*i+Math.sin(i*3)*16
+  path(ink,[a-12,b-6],[a,b],[a+12,b-7],[a,b+4])
+ }
+ // Cedar tracery, sliding screens, and the recessed window ledge.
+ rect(0,636,1000,264,ink);rect(0,644,1000,256,grad(ink,sky,920))
+ for(const side of [0,1]){
+  c.save();if(side){c.translate(1000,0);c.scale(-1,1)}
+  const edge=side?136+offset*34:86-offset*34
+  rect(0,0,edge,644,ink);rect(0,34,edge-14,572,grad(ridge,horizon,720))
+  for(let i=edge-18;i>=0;i-=40)rect(i,32,6,600,ink)
+  for(let j=52;j<614;j+=68)rect(0,j,edge,7,ink)
+  rect(edge-4,0,3,640,horizon)
+  c.restore()
+ }
+ rect(0,0,1000,35,ink);rect(0,48,1000,11,ink);rect(0,615,1000,20,ink);rect(0,638,1000,4,horizon)
+ for(let j=0;j<20;j++)rect(0,650+rand()*245,1000,rand()*4,'#0002')
+ for(let j=0;j<9;j++)path('#120d1699',[j*123,642],[j*123+2,642],[j*170-190,900],[j*170-196,900])
+ // A cut branch in a ceramic vase.
+ c.save();c.translate(825-offset*26,655)
+ disc(0,0,69,'#0005',10);disc(0,-47,42,ink,54);rect(-16,-117,32,47,ink)
+ for(let i=0;i<4;i++){
+  let a=0,b=-101
+  for(let j=0;j<7;j++){
+   const d=a+rand()*37-29,f=b-rand()*35-13
+   path(ink,[a-2,b],[d-1,f],[d+1,f],[a+2,b])
+   const l=rand()>.5?1:-1
+   path(ink,[d,f],[d+l*24,f-24],[d+l*42,f-27],[d+l*23,f-11])
+   if(scene===0||scene===4)disc(d,f,5+rand()*6,'#ffbea8')
+   a=d;b=f
+  }
+ }
+ c.restore()
+ c.save();c.translate(500+offset*42,716)
+ disc(0,63,330,'#0006',63)
+ path('#171317',[-315,63],[315,63],[315,96],[-315,96])
+ path('#a56b46',[-315,63],[315,63],[315,83],[-315,83])
+ path('#30242a',[-315,63],[-235,-98],[235,-98],[315,63])
+ c.scale(1,.35)
+ disc(-36,-60,205,'#cfbb98');disc(-36,-65,201,'#090a10')
+ for(let i=77;i<196;i+=5){c.strokeStyle='#fff2';c.lineWidth=1.5;c.beginPath();c.arc(-36,-65,i,0,7);c.stroke()}
+ disc(-36,-65,67,accent||horizon);disc(-36,-65,8,ink)
+ disc(191,-185,28,'#99938a');disc(191,-185,19,ink)
+ path('#c6bdac',[185,-186],[196,-184],[168,8],[98,60],[91,50],[156,0])
+ rect(73,43,37,26,'#f0e8dd');disc(-260,98,10,'#ff7956')
+ c.restore()
+ if(!tiny)for(let i=0;i<8500;i++)rect(rand()*1000,rand()*900,1.8,1.8,rand()>.5?'#fff1':'#1111')
+ c.restore()
+}
+function drawRoom(canvas,i,x=0){
+ const c=canvas.getContext('2d')
+ c.setTransform(canvas.width/1000,0,0,canvas.height/900,0,0)
+ room(c,i,x,'',true)
+}
+
+;
+let disposeStory,storyIndex=0,studioChapter=1
+const chapterCache=new WeakMap()
+function chapters(s,mask=false){
+ const key=mask?[hideStats,hideArtists,hideTitles,hideDates].join('/'):'story'
+ const saved=chapterCache.get(s)
+ if(saved?.key===key)return saved.chapters
+ const hide=mask&&hideStats,titles=mask&&hideTitles,artists=mask&&hideArtists,dates=mask&&hideDates
+ const top=k=>s[k].reduce((a,b)=>!a||a.ms<b.ms?b:a,null)
+ const track=top('track'),artist=top('artist'),album=top('album')
+ const hours=Array(24).fill(0)
+ for(const e of s.m)hours[e.hour]+=e.ms
+ const peak=hours.indexOf(Math.max(...hours))
+ const safe=(value,alt)=>hide?alt:value
+ const span=dates?'My collection':date(s.first)+' – '+date(s.last)
+ const chapters=[
+  ['Listening diary',safe(fmt(s.ms/60000)+' minutes','My soundtrack'),span,safe(fmt(s.days.size)+' active days','All recorded media')],
+  ['Most time with a song',!track||titles?'On repeat':track.name,track&&!artists?track.artist:'Music from my archive',track?safe(dur(track.ms)+' · '+fmt(track.plays)+' plays ≥30s','By listening time'):'No tracks recorded'],
+  ['Leading artist',!artist||artists?'Familiar voices':artist.name,artist?safe(dur(artist.ms)+' of music','By listening time'):'Artist data unavailable',safe(fmt(s.artist.length)+' distinct artists','')],
+  ['Peak music hour',hours[peak]?safe(pad(peak)+':00','My daily rhythm'):'Quiet hours',hours[peak]?safe(dur(hours[peak])+' ending in this hour','Based on playback end times'):'No music time recorded',hours[peak]?safe(percent(sum(s.m.filter(e=>e.hour<6)),sum(s.m))+' between midnight and 6 am',''):''],
+  ['Leading album',!album||titles?'On the shelf':album.name,album?(!artists?album.artist:'By listening time'):'Album data unavailable',album?safe(dur(album.ms)+' played',''):''],
+  ['Personal record',safe(fmt(s.streak)+(s.streak===1?' day':' days'),'My streak'),'Longest listening streak',s.maxDay[0]&&!dates&&!hide?'Busiest day · '+date(s.maxDay[0]):'Across all recorded media']
+ ]
+ chapterCache.set(s,{key,chapters});return chapters
+}
 function listeningStory(){
- const lead=S.track[0],artist=S.artist[0],album=S.album[0],night=rank(S.m.filter(e=>e.hour<5)),peak=S.maxDay?.[0],topHour=Array.from({length:24},(_,h)=>[h,sum(S.m.filter(e=>e.hour===h))]).sort((a,b)=>b[1]-a[1])[0]?.[0]??0
- const chapter=(n,name,eyebrow,body,stat,extra='')=>`<section class="kyotoChapter ch${n}" id="chapter${n}"><div class="chapterScene" aria-hidden="true"><div class="room3d"><i class="shoji"></i><i class="beam"></i><i class="table"></i><i class="vinyl"></i><i class="vase"></i><i class="plant"></i></div></div><div class="chapterCopy"><small>${String(n).padStart(2,'0')} / 06 · ${esc(eyebrow)}</small><h2>${esc(name)}</h2><p>${body}</p><strong>${esc(stat)}</strong>${extra}</div></section>`
- const sections=[chapter(1,'The shape of your year','A listening portrait',`This archive holds ${fmt(S.track.length)} tracks and ${fmt(S.artist.length)} artists, collected across ${fmt(S.days.size)} days.`,dur(S.ms)),chapter(2,lead?.name||'The first note','The track in rotation',`<span class="storyData">${esc(lead?.artist||'Import more history to see your leading track.')}</span> · ranked by listening time.`,lead?`${fmt(lead.plays)} qualified plays`:'Your archive is ready',lead?`<div class="storyAlbum">${cover(lead)}${artworkLinks(lead)}</div>`:''),chapter(3,artist?.name||'Many voices','The artist that stayed',`<span class="storyData">${esc(artist?.name||'Add listening history')}</span> leads this chapter. Your listening shifts as the year unfolds.`,artist?dur(artist.ms):'A new story starts with your export'),chapter(4,night[0]?.name||'After dark','Listening after midnight',`${fmt(night.length)} of your ranked recordings appeared in the hours after midnight. Your busiest listening hour was ${String(topHour).padStart(2,'0')}:00.`,night[0]?`${esc(night[0].name)} · ${esc(night[0].artist)}`:`${String(topHour).padStart(2,'0')}:00 was your peak`),chapter(5,album?.name||'A changing soundtrack','The album in focus',`Your first recorded day was ${date(S.first)}. Your latest available day was ${date(S.last)}.`,peak?`Peak day · ${date(peak)}`:'Listening dates will appear here'),chapter(6,'Keep the feeling','Your archive, in six scenes',`A story shaped only from the history you chose to import. Make a shareable cover in Creative Studio.`,`${fmt(S.plays)} qualified plays`,btn('go','Customise a share card','studio','btn primary'))]
- return header('Your listening story',btn('go','Customise story','studio','btn primary')+btn('find','Find music','search'))+`<div class="storyRail">${sections.join('')}</div><nav class="chapterRail" aria-label="Story chapters">${sections.map((_,i)=>`<a href="#chapter${i+1}">${String(i+1).padStart(2,'0')}</a>`).join('')}</nav><p class="storyFootnote">Built from recorded listening time. Quiet periods may reflect gaps in the export. Album artwork can be previewed from Spotify with attribution, but is omitted from downloaded story images.</p>`
+ const head=header('Listening story',btn('editStory','Customise & export','studio','btn primary'))
+ if(!S.a.length)return head+emptyPage()
+ const cards=chapters(S)
+ return head+`<div class="roomStory"><div class="roomView"><canvas width="1000" height="900" aria-label="A turntable overlooking the mountains, from sunrise to night"></canvas>
+ <nav aria-label="Story chapters">${cards.map(([title],i)=>`<button data-act="chapter" data-arg="${i}" aria-label="Chapter ${i+1} · ${title}">${pad(i+1)}</button>`).join('')}</nav></div>
+ <div class="narrative">${cards.map(([tag,name,sub,metric],i)=>`<section id="chapter${i}" class="verse"><small>${pad(i+1)} / 06 &nbsp; · &nbsp; ${tag}</small><h2>${esc(name)}</h2><p>${esc(sub)}</p><strong>${esc(metric)}</strong>
+ ${i===5?btn('editStory','Create my six slides','down','btn primary'):btn('chapter','Next chapter','down','plain',i+1)}</section>`).join('')}</div></div>`
 }
-document.addEventListener('pointermove',e=>{const scene=e.target.closest('.room3d');if(!scene||innerWidth<760)return;const r=scene.getBoundingClientRect();scene.style.setProperty('--ry',`${((e.clientX-r.left)/r.width-.5)*7}deg`);scene.style.setProperty('--rx',`${(.5-(e.clientY-r.top)/r.height)*5}deg`)})
-const creatorActions={...homeActions,storySlide:i=>document.querySelector('#chapter'+i)?.scrollIntoView({behavior:noMotion()?'instant':'smooth'}),}
+function mountRoom(){
+ const canvas=$('.roomView canvas')
+ if(!canvas)return
+ const list=all('.verse'),buttons=all('.roomView button')
+ let frame,prev=-1,offset,lean=0
+ function update(){
+  frame=0
+  const y=innerHeight*(innerWidth<=760?.71:.52)
+  const centers=list.map(v=>{const r=v.getBoundingClientRect();return r.top+r.height/2-y})
+  const index=centers.reduce((a,x,i)=>Math.abs(x)<Math.abs(centers[a])?i:a,0)
+  const dx=noMotion()?0:Math.round(Math.max(-1,Math.min(1,centers[index]/innerHeight+lean))*60)/60
+  if(index===prev&&dx===offset)return
+  if(index!==prev){
+   buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)))
+   list.forEach((el,i)=>el.classList.toggle('present',i===index))
+   if(prev!==-1&&!noMotion())canvas.animate([{opacity:.6},{opacity:1}],450)
+  }
+  prev=storyIndex=index;offset=dx;drawRoom(canvas,index,dx)
+ }
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(update)}
+ canvas.onpointermove=e=>{if(e.pointerType==='mouse'){lean=e.offsetX/canvas.clientWidth-.5;queue()}}
+ canvas.onpointerleave=()=>{lean=0;queue()}
+ window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue)
+ disposeStory=()=>{window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);cancelAnimationFrame(frame)}
+ update();queue()
+}
+function chapterPoster(canvas,s,index,tiny=false,book=false){
+ const [a,b]=(tiny?'1:1':ratio).split(':').map(Number)
+ canvas.width=tiny?300:a>b?1920:1080;canvas.height=canvas.width*b/a
+ const c=canvas.getContext('2d'),H=1000*b/a,wide=H<800
+ c.scale(canvas.width/1000,canvas.width/1000)
+ const tone=design==='Auto'?[skies[0][1],skies[1][1],skies[2][1],'#c6c6ff',skies[4][1],'#a6d6ed'][index]:palette[design][0]
+ const [tag,title,subtitleText,extra]=chapters(s,true)[index]
+ const dark=skies[index][4]
+ c.fillStyle=dark;c.fillRect(0,0,1000,H)
+ const text=(str,x,y,size,w,color='#fff8eb',font='Inter',weight=400)=>{
+  c.font=weight+' '+size+'px '+font;c.fillStyle=color;c.fillText(str,x,y,w)
+ }
+ const width=wide?467:Math.min(900,H*.50),height=width*.9
+ const left=wide?487:(1000-width)/2,up=wide?65:H*.145
+ c.save();c.translate(left,up);c.scale(width/1000,width/1000)
+ room(c,index,0,tone,tiny);c.restore()
+ const x=wide?45:65,w=wide?407:870,y=wide?164:up+height+H*.07
+ text('Audexify',x,H*.093,wide?25:38,240,'#fff8eb','Inter',700)
+ text(pad(index+1)+'   /   06',wide?340:794,H*.093,wide?15:21,142,tone,'monospace')
+ text((!tiny&&!book&&subtitle||tag).toUpperCase(),x,y,wide?18:26,w,tone,'monospace')
+ text(title,x,y+H*.103,wide?53:H*.078,w,'#fff8eb',artFont,700)
+ text(subtitleText,x,y+H*.165,wide?23:35,w)
+ text(extra,x,y+H*.21,wide?18:28,w,tone)
+ text(data.demo?'SYNTHETIC DEMO':'LISTENING DIARY',x,H*.93,wide?15:21,w,tone,'monospace')
+}
+async function packStory(){
+ const s=editionStats,c=document.createElement('canvas'),frames=[]
+ modal('Preparing your story','<div id="packing" role="status"></div>'+btn('close','Cancel'))
+ const out=$('#packing')
+ for(let i=0;i<6&&out.isConnected;i++){
+  out.textContent='Rendering '+(i+1)+' of 6'
+  chapterPoster(c,s,i);paintLayers(c)
+  frames.push([pad(i+1)+'.png',new Uint8Array(await (await pngBlob(c)).arrayBuffer())])
+ }
+ if(out.isConnected)readyToSave('Audexify-story.zip',slideZip(frames))
+}
+const storyActions={
+ chapter:i=>$('#chapter'+i).scrollIntoView({behavior:noMotion()?'instant':'smooth',block:'center'}),
+ editStory:()=>{focusArt='';artType='kyoto';studioChapter=storyIndex;ratio='9:16';go('studio')},
+ packStory
+}
+
+;
+let layerPhoto,activeLayer='caption',layers
+function resetDesign(){
+ layers={photo:{x:50,y:38,size:34,opacity:100},caption:{text:'',x:50,y:50,size:6,color:'#ffffff',opacity:100}}
+ layerPhoto=null;activeLayer='caption';studioChapter=1
+}
+resetDesign()
+function layerUI(){
+ const caption=layers.caption
+ const slider=(k,p,label,min,max)=>`<label>${label}<input type="range" aria-label="${k} ${label}" min="${min}" max="${max}" value="${layers[k][p]}" data-layer="${k}" data-field="${p}"></label>`
+ const position=k=>slider(k,'x','Horizontal',0,100)+slider(k,'y','Vertical',0,100)+slider(k,'opacity','Opacity',5,100)
+ const key=editionStats.track[0]&&artworkKey(editionStats.track[0])
+ return `<details class="layerEdit" ${caption.text||layerPhoto?'open':''}><summary>Photo & caption</summary>
+ <div class="stack"><small>Drag your selected layer on the preview or use the sliders. Personal layers appear on this design and all six Kyoto slides. Check them before sharing.</small>
+ <div class="wrap">${btn('layer','Caption','ask','btn','caption')}${btn('layer','Photo','album','btn','photo')}${btn('resetLayers','Reset layers','close','plain')}</div>
+ <section data-editor="caption"><label>Caption <input type="text" maxlength="90" id="captionText" placeholder="Write a memory…" value="${esc(caption.text)}"></label>
+ <label>Ink <input type="color" id="captionColor" value="${caption.color}"></label>
+ ${slider('caption','size','Size',2,18)}${position('caption')}</section>
+ <section data-editor="photo"><label>Your image<input type="file" id="layerFile" accept="image/jpeg,image/png,image/webp"></label>
+ ${customCovers.has(key)?btn('useCover','Use my uploaded cover','album','plain'):''}
+ ${slider('photo','size','Size',10,100)}${position('photo')}${btn('removePhoto','Remove photo','close','plain')}</section>
+ </div></details>`
+}
+function paintLayers(canvas){
+ const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height
+ c.save()
+ const p=layers.photo,t=layers.caption
+ if(layerPhoto){
+  const scale=Math.min(W/layerPhoto.width,H/layerPhoto.height)*p.size/100
+  const w=layerPhoto.width*scale,h=layerPhoto.height*scale
+  c.globalAlpha=p.opacity/100
+  c.drawImage(layerPhoto,(W-w)*p.x/100,(H-h)*p.y/100,w,h)
+ }
+ if(t.text){
+  const px=t.size*Math.min(W,H)/100
+  c.globalAlpha=t.opacity/100;c.font='700 '+px+'px '+artFont;c.fillStyle=t.color
+  c.shadowBlur=px*.24;c.shadowColor='#0009';c.textBaseline='middle'
+  const width=Math.min(c.measureText(t.text).width,W*.95)
+  c.fillText(t.text,(W-width)*t.x/100,px*.65+(H-1.3*px)*t.y/100,width)
+ }
+ c.restore()
+}
+function selectLayer(key){
+ activeLayer=key
+ for(const el of all('[data-editor]'))el.hidden=el.dataset.editor!==key
+ for(const el of all('[data-act=layer]'))el.setAttribute('aria-pressed',String(el.dataset.arg===key))
+ $('#art').classList.toggle('dragLayer',!!(key==='photo'?layerPhoto:layers.caption.text))
+}
+function setPhoto(url){
+ const img=new Image(),target=$('#art')
+ img.onload=()=>{if(target.isConnected){layerPhoto=img;selectLayer('photo');drawPosters(true)}}
+ img.src=url
+}
+function mountLayers(){
+ const canvas=$('#art')
+ if(!canvas)return
+ selectLayer(activeLayer)
+ $('#layerFile').onchange=e=>loadPhoto(e.target.files[0],url=>{if(canvas.isConnected)setPhoto(url)})
+ $('.layerEdit').oninput=e=>{
+  const el=e.target,{layer,field}=el.dataset
+  if(layer)layers[layer][field]=Number(el.value)
+  else if(el.id==='captionText')layers.caption.text=el.value
+  else if(el.id==='captionColor')layers.caption.color=el.value
+  else return
+  selectLayer(activeLayer);drawPosters(true)
+ }
+ canvas.onpointerdown=e=>{
+  if(!canvas.classList.contains('dragLayer'))return
+  const rect=canvas.getBoundingClientRect(),p=layers[activeLayer],x=p.x,y=p.y
+  canvas.setPointerCapture(e.pointerId)
+  canvas.onpointermove=event=>{
+   p.x=Math.min(100,Math.max(0,x+(event.clientX-e.clientX)*100/rect.width))
+   p.y=Math.min(100,Math.max(0,y+(event.clientY-e.clientY)*100/rect.height))
+   for(const key of ['x','y'])$('.layerEdit [data-layer="'+activeLayer+'"][data-field="'+key+'"]').value=p[key]
+   drawPosters(true)
+  }
+  canvas.onlostpointercapture=()=>canvas.onpointermove=null
+ }
+}
+const layerActions={layer:selectLayer,removePhoto:()=>{layerPhoto=null;selectLayer('photo');drawPosters(true)},
+ resetLayers:()=>{const n=studioChapter;resetDesign();studioChapter=n;render()},
+ useCover:()=>setPhoto(customCovers.get(artworkKey(editionStats.track[0])))
+}
+
+;
+function mountRelease(){
+ if(page==='story')mountRoom()
+ if($('#art'))mountLayers()
+ if($('#rangeResult')&&page==='friends')periodResult()
+ for(const canvas of all('.roomPreview'))drawRoom(canvas,0)
+}
+function journalExtras(){
+ const h=Array(24).fill(0)
+ for(const event of S.a)h[event.hour]+=event.ms
+ const max=Math.max(...h),peak=h.indexOf(max)
+ const recent=S.m.at(-1)
+ return `<section class="roomPromo"><canvas width="640" height="576" aria-hidden="true" class="roomPreview"></canvas><div><small>LISTENING DIARY &nbsp; / &nbsp; 06 CHAPTERS</small><h2>Your story, from dawn to dusk.</h2>
+ <div class="wrap">${btn('go','Explore story','arrow','btn primary','story')}${btn('makeStory','Create slides','studio','plain')}</div></div></section>
+ <div class="grid">${panel('Your rhythm',max?`<p class="small">Most time recorded from ${pad(peak)}:00 to ${pad(peak)}:59</p>
+ <div class="rhythm">${h.map((ms,i)=>`<button data-act="hourHistory" data-arg="${i}" title="${pad(i)}:00 · ${dur(ms)}" aria-label="See history for ${pad(i)}:00 · ${dur(ms)}" style="height:${Math.max(5,100*ms/max)}%" ${ms?'':'disabled'}></button>`).join('')}</div><div class="between"><small>12 am</small><small>6 am</small><small>Noon</small><small>6 pm</small><small>12 am</small></div>`:empty('No recorded listening time'),goBtn('analytics','Explore'))}
+ ${panel('Personal records',`<div class="records">${[['Longest streak',S.streak+' days'],['Average per active day',S.days.size?dur(S.ms/S.days.size):'—'],['Busiest day',date(S.maxDay[0])],['Latest track',recent?.track||'—']].map(([label,value])=>`<div class="between"><small>${label}</small><b class="cut">${esc(value)}</b></div>`).join('')}</div>`,goBtn('timeline','History'))}</div>
+ <section><div class="between"><h2>Make a mix</h2>${goBtn('queue','Playlist builder')}</div><div class="wrap mixes">
+ ${['On repeat','My late night songs','Top 10 tracks','Rediscover','Surprise me'].map(q=>btn('suggest',q,'plus','btn',q)).join('')}</div></section>`
+}
+function periodDifferences(a,b){
+ if(!a.m.length||!b.m.length)return '<p class="small">Choose two periods containing music to compare tracks.</p>'
+ const earlier=new Set(b.track.map(r=>r.id)),current=new Set(a.track.map(r=>r.id))
+ const shared=a.track.filter(r=>earlier.has(r.id)),added=a.track.filter(r=>!earlier.has(r.id)),gone=b.track.filter(r=>!current.has(r.id))
+ const columns=[['Both periods',shared],['Only in A',added],['Only in B',gone]]
+ return `<div class="changes">${columns.map(([title,items],i)=>`<section><small>${title} · ${fmt(items.length)}</small>${items.slice(0,4).map(v=>`<b class="cut">${esc(v.name)} <small>· ${esc(v.artist)}</small></b>`).join('')}${items.length?btn('periodQueue','Queue top '+Math.min(25,items.length),'plus','plain',i):''}</section>`).join('')}</div>`
+}
+function comparisonPeriods(){
+ return [0,1].map(i=>[$('#a'+i).value,$('#b'+i).value])
+}
+const releaseActions={
+ makeStory:()=>{storyIndex=0;actions.editStory()},
+ hourHistory:i=>{go('timeline');historyFilter.hour=String(i);render()},
+ periodQueue:i=>{
+  const [a,b]=comparisonPeriods().map(([l,h])=>totals(data.events.filter(e=>e.day>=l&&e.day<=h)))
+  const ids=new Set((i==='2'?a:b).track.map(r=>r.id))
+  addMix((i==='2'?b:a).track.filter(r=>ids.has(r.id)===(i==='0')).slice(0,25))
+ },
+ commonQueue:()=>{const n=enqueueMany(groupSongs());go('queue');toast(n+' shared tracks added')},
+ compareYears:()=>{
+  const ys=years().sort().reverse()
+  for(let i=0;i<2;i++){$('#a'+i).value=ys[i]+'-01-01';$('#b'+i).value=ys[i]+'-12-31'}
+  periodResult()
+ }
+}
 
 ;
 function confetti(){
@@ -2648,7 +3082,7 @@ function downloadPNG(){
   download(artType+'.png',blob);toast('PNG prepared');confetti()
  })
 }
-const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
+const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,...layerActions,...storyActions,...releaseActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
  runLab,clearLab:()=>{labFilters={};render()},labCsv:()=>recordsCsv(labRows),saveLab:()=>saveJSON('research',{filters:labFilters,range,from,to,timezone:config.zone,groups:labAgg}),
  plannedQueue:q=>{enqueueMany(planQueue(q,S).hits.map(toTrack));go('queue')},
  go:go,menu:()=>{if(innerWidth<=960){document.body.classList.toggle('menu');$('#side').inert=!document.body.classList.contains('menu')}else{config.compact=!config.compact;theme();visualise()}},
@@ -2760,6 +3194,7 @@ document.addEventListener('change',e=>{
   case 'playlistA':playlistA=+v;return
   case 'playlistB':playlistB=+v;return
   case 'quizType':quizType=v;quiz=null;break
+  case 'chapterSelect':studioChapter=+v;drawPosters();return
   case 'artType':artType=v;break
   case 'ratio':ratio=v;break
   case 'intensity':config.intensity=v;config.motion=v!=='Reduced';break
@@ -2778,7 +3213,7 @@ for(const event of ['dragover','dragleave','drop'])document.addEventListener(eve
 })
 document.addEventListener('pointermove',e=>{
  let c=e.target.closest('.tilt')
- if(!c||noMotion()||e.pointerType!=='mouse')return
+ if(!c||c.classList.contains('dragLayer')||noMotion()||e.pointerType!=='mouse')return
  const r=c.getBoundingClientRect()
  c.style.transform=`perspective(900px) rotateX(${(0.5-(e.clientY-r.top)/r.height)*9}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*9}deg)`
  c.onpointerleave=()=>c.style.transform=''
