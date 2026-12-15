@@ -306,6 +306,8 @@ body.tinted{background:radial-gradient(ellipse at 72% 0,rgba(var(--rgb),.23),tra
 .f2:hover .miniPrint{transform:rotate(-4deg) scale(1.065)}
 footer.section{border-top:1px solid var(--line);padding-block:42px;gap:22px}
 footer.section .mark{width:25px}
+footer.section>small.grow{flex:1 1 201px;min-width:min(172px,100%)}
+footer.section>a.plain{display:inline-flex;align-items:center;min-height:44px}
 /* home:end */
 .nerdToggle{font-size:13px;font-weight:500;gap:0;white-space:nowrap}
 .nerdToggle .wide{margin-left:4px}

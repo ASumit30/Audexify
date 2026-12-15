@@ -60,6 +60,7 @@ async function run(){
    await page.goto(origin)
    await page.waitForSelector('#disc')
    await shot('intro')
+   assert.ok(await page.locator('#welcome footer small.grow').evaluate(el=>el.clientWidth>=170&&el.scrollWidth<=el.clientWidth),'Footer description must have room to wrap')
    await act('scrollGuide')
    await page.waitForSelector('#guide a')
    await act('demo')
