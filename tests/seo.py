@@ -6,7 +6,7 @@ from urllib.request import urlopen
 from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
-root = 'https://audexify-five.vercel.app/'
+root = 'https://www.audexify.in/'
 live = '--live' in sys.argv
 def get(path, private=False):
     if live:

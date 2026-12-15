@@ -10,7 +10,7 @@ A privacy-first listening archive and music intelligence workspace.
 
 `v3.1` · `Local-first` · `Spotify history` · `No build dependencies`
 
-[**Open Audexify**](https://audexify-five.vercel.app/) · [Quick start](#run) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
+[**Open Audexify**](https://www.audexify.in/) · [Quick start](#run) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
 
 </div>
 
@@ -42,8 +42,8 @@ Audexify turns downloaded Spotify JSON and ZIP packages into a personal listenin
 
 | Resource | Location |
 | :--- | :--- |
-| Production website | [audexify-five.vercel.app](https://audexify-five.vercel.app/) |
-| Registered custom domain | [audexify.in](https://audexify.in/) — migration in progress |
+| Production website | [www.audexify.in](https://www.audexify.in/) |
+| Short domain | [audexify.in](https://audexify.in/) — redirects to www |
 | Development milestones | [DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md) |
 | Testing and known limits | [TESTING.md](TESTING.md) |
 
@@ -88,7 +88,7 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 
 ## Public site and creative tools
 
-- The production homepage is https://audexify-five.vercel.app/. The build renders the public introduction, guide and feature copy from the same template that runs in a browser. Only this URL is in the sitemap. Google can crawl the player and callback to read their noindex directives. Workspace data lives in the browser and never becomes a public page.
+- The production homepage is https://www.audexify.in/. The build renders the public introduction, guide and feature copy from the same template that runs in a browser. Only this URL is in the sitemap. The previous Vercel address remains available during migration; saved local workspaces are origin-specific and do not transfer automatically. Export any needed data before switching hosts. Google can crawl the player and callback to read their noindex directives. Workspace data lives in the browser and never becomes a public page.
 - The token in src/app.html is a public Google verification tag. Keep it after verification. If the domain changes, update the canonical URL, schema, social tags, robots file, sitemap, deployment checks and the Spotify redirect.
 - Run python tests/seo.py on the build and add --live to verify the deployed HTML, assets and headers. The brand icons and link artwork ship in assets/brand. Run node brand.mjs with @napi-rs/canvas installed to rebuild them from the site mark.
 - Choose a year on Home to play Your year in sound. Rankings use recorded listening time. Repeat play counts use the 30-second threshold. New tracks are compared with earlier imported years only. Comparisons use each year's available dates. This independent recap does not reproduce Spotify's rankings.
@@ -113,7 +113,7 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 
 ## Optional Spotify setup
 
-1. Vercel runs node build.mjs and serves dist with clean URLs. For the current production host, register https://audexify-five.vercel.app/callback exactly in Spotify for Developers. For another host use its exact HTTPS origin plus /callback and set VITE_SPOTIFY_CLIENT_ID at build time to your public client ID. Never set a client secret or Soloist key. The default public client ID belongs to this project.
+1. Vercel runs node build.mjs and serves dist with clean URLs. Register https://www.audexify.in/callback exactly in Spotify for Developers. Keep https://audexify-five.vercel.app/callback while the legacy deployment remains available. The player derives the redirect URI from the current origin. For another host use its exact HTTPS origin plus /callback and set VITE_SPOTIFY_CLIENT_ID at build time to your public client ID. Never set a client secret or Soloist key. The default public client ID belongs to this project.
 2. Use an invited account on the Personal tier. Open Connect Spotify, select permissions and complete authorization in the pop-up. This uses PKCE, a fresh state and a same-origin BroadcastChannel. The original tab must stay open. Sign in again after expiry or reload. No refresh token is saved. Disconnect removes the player. Revoke access separately at https://www.spotify.com/account/apps/.
 3. The separate player displays playback and artwork, supports search, library browsing, active-device controls, queueing and private playlist creation for permitted accounts. Playback controls require an eligible Premium account and active device. Local demo IDs are never sent. A batch sends up to 25 tracks per queue action. A partial write can leave a playlist or tracks in Spotify. Verify there before retrying.
 4. For public rollout, review Spotify's current developer terms and access tier. Keep API content separate from metrics, games, generated images, exports and model training. No public API approval is implied.
@@ -153,6 +153,6 @@ Open tests and known limits are recorded in TESTING.md. Original application cod
 
 **Audexify** · Explore the music that shaped you.
 
-[Open Audexify](https://audexify-five.vercel.app/) · [Development history](DEVELOPMENT_HISTORY.md) · [Back to top](#audexify)
+[Open Audexify](https://www.audexify.in/) · [Development history](DEVELOPMENT_HISTORY.md) · [Back to top](#audexify)
 
 </div>

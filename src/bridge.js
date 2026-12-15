@@ -4,7 +4,7 @@ let playerTint='',playerReady=false,pendingUris=[]
 function openPlayer(uris=[]){
  closeModal();stopSound()
  if($('#sound'))$('#sound').innerHTML=soundLabel()
- if(location.protocol==='file:')return modal('Connect Spotify',note('Open the hosted version for optional Spotify features. Your local files and queues will stay in this window.')+'<a href="https://audexify-five.vercel.app/" target="_blank" rel="noopener noreferrer">Open hosted Audexify ↗</a>')
+ if(location.protocol==='file:')return modal('Connect Spotify',note('Open the hosted version for optional Spotify features. Your local files and queues will stay in this window.')+'<a href="https://www.audexify.in/" target="_blank" rel="noopener noreferrer">Open hosted Audexify ↗</a>')
  const host=$('#playerHost')
  host.hidden=false
  playerButton();pendingUris=uris

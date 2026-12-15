@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://audexify-five.vercel.app/sitemap.xml
+Sitemap: https://www.audexify.in/sitemap.xml
