@@ -12,10 +12,12 @@
 <script>
 const params=new URLSearchParams(location.search),state=params.get('state')
 history.replaceState(null,'','/callback')
-if(/^[a-f0-9]{48}$/.test(state)&&window.BroadcastChannel){
+const single=k=>params.getAll(k).length===1
+if(single('state')&&/^[a-f0-9]{48}$/.test(state)&&window.BroadcastChannel){
+ const valid=single('code')&&!params.has('error')&&params.get('code').length<=4096
  const channel=new BroadcastChannel('audexify-'+state)
  const timer=setTimeout(()=>channel.close(),15000)
  channel.onmessage=e=>{if(e.data==='received'){document.getElementById('status').textContent='Return to Audexify to finish.';clearTimeout(timer);channel.close();window.close()}}
- channel.postMessage({code:params.get('code'),error:params.get('error'),state})
+ channel.postMessage({code:valid?params.get('code'):null,error:!valid,state})
 }
 </script></body></html>

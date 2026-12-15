@@ -84,7 +84,7 @@ robots=RobotFileParser()
 robots.parse(get('robots.txt').decode().splitlines())
 assert robots.site_maps()==[root+'sitemap.xml'] and robots.can_fetch('Googlebot',root)
 xml=ET.fromstring(get('sitemap.xml'))
-assert [item.text for item in xml.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]==[root]
+assert [item.text for item in xml.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]==[root,root+'privacy',root+'terms']
 headers={row['source']:{h['key']:h['value'] for h in row['headers']} for row in json.loads(Path('vercel.json').read_text())['headers']}
 for path in ('player','callback'):
     assert robots.can_fetch('Googlebot',root+path) # Crawlers need to see noindex.

@@ -20,3 +20,11 @@ Playlist*.json
 node_modules/
 .DS_Store
 Thumbs.db
+.vercel/
+.npmrc
+*.p12
+*.pfx
+*.log
+Audexify-*.json
+Audexify-*.csv
+!tests/synthetic.zip

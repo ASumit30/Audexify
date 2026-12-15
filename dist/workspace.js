@@ -547,7 +547,7 @@ function render(){
  clearInterval(timer);timer=null;theme();S=getStats();nav()
  document.title='Audexify · '+names[page]
  const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,story:listeningStory,friends:compare,game,ask,data:centre,settings}
- $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')}</footer></div>`
+ $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')} · ${policyLinks()}</footer></div>`
  if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn();mountCredits();mountRelease()
  // Restore focus after replacing a control, without interpolating an imported ID into CSS.
  if(focused&&!focused.isConnected&&!$('#modal').open){
@@ -1386,7 +1386,8 @@ function methods(){
 const check=(k,label)=>`<label><input id="opt-${k}" type="checkbox" ${config[k]?'checked':''}>${esc(label)}</label>`
 function settings(){
  return header('Settings','',false)+grid(panel('Appearance',`<div class="stack">${check('light','Light theme')}${check('adaptive','Adaptive colours on music profiles')}${select('intensity',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}${check('compact','Compact sidebar')}<label>Accent ${select('accent',opts(Object.keys(palette)),config.accent,'Accent colour')}</label></div>`)+panel('Listening preferences',`<div class="stack"><label>Timezone ${select('zone',{local:'Device time',UTC:'UTC',...opts(Intl.supportedValuesOf?.('timeZone')||['Asia/Kolkata','Europe/London','America/New_York'])},config.zone,'Timezone')}</label><label>Rank by ${rankSort()}</label>${check('mask','Mask connection countries')}${btn('methods','How stats work','info')}</div>`))+
- panel('Music connection',btn('connect','Connect Spotify','headphones')+'<br>'+btn('welcome','Back to welcome','prev','plain'))+panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, named queues, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('clear','Clear all data','close')}</div></div>`)+
+ panel('Music connection',btn('connect','Connect Spotify','headphones')+'<br>'+btn('welcome','Back to welcome','prev','plain'))+panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, named queues, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('backup','Back up history','down')+btn('clear','Clear all data','close')}</div></div>`)+
+ panel('Session diagnostics',`<p class="small">Timings and error counts for this tab. Nothing is sent. A dash means a timing is unavailable.</p>${btn('diagnostics','View diagnostics','info')}`)+
  panel('Audexify',`<p class="small">Independent music explorer · Built for local analysis. Use Ctrl or Cmd + K to search. The standalone HTML works offline. Inter is bundled under the SIL Open Font License.</p>`)
 }
 function storage(mode){
@@ -1399,11 +1400,30 @@ function storage(mode){
    const db=request.result
    const tx=db.transaction('snapshots',mode==='get'?'readonly':'readwrite')
    const s=tx.objectStore('snapshots')
-   const result=mode==='get'?s.get('current'):mode==='save'?s.put({data,config,memories,favorites,draft,savedQueues,rounds,score},'current'):s.clear()
+   const result=mode==='get'?s.get('current'):mode==='save'?s.put({schema:1,data,config,memories,favorites,draft,savedQueues,rounds,score},'current'):s.clear()
    tx.oncomplete=()=>{db.close();resolve(result.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
+}
+function restoreSnapshot(d){
+ if(!d)return modal('No saved snapshot',note('Snapshots belong to this browser and site address. Import your Spotify files or an Audexify history backup to get started.')+btn('import','Import data','up','btn primary'))
+ if((d.schema??1)!==1||!d.config||!(d.favorites instanceof Set)||
+    ![d.data?.events,d.data?.library,d.data?.files,d.data?.playlists,d.memories,d.draft,d.savedQueues??[]].every(Array.isArray)){
+  return modal('Snapshot unavailable',note('This copy is incomplete or from another version. Your current workspace is unchanged. Import your original files or a history backup.')+btn('import','Import data','up'))
+ }
+ reset(d.data)
+ config={...config,...d.config,mask:true}
+ savedQueues=d.savedQueues||[];favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score
+ go(data.events.length?'home':'data')
+ toast('Snapshot restored')
+}
+function showDiagnostics(){
+ const d=diagnostics.read(),time=v=>v==null?'—':v+' ms'
+ modal('Session diagnostics',note('Only this tab sees these numbers. Reloading or clearing data resets them.')+
+  table(['Timing','Duration'],[['Largest contentful paint',time(d.paint)],['Open workspace',time(d.opening)]])+
+  table(['Error type','Count'],[['Script',d.script],['Async task',d.promise],['Load',d.load],['Action',d.action],['Importer',d.worker]])+
+  btn('close','Done'))
 }
 function reset(d){clearCovers(true);homeSearch.last=null;resetDesign();resetDesk();savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
  data=d;cache={};range='all';from=to=term=libSearch=focusArt=subtitle='';friends=[];memories=[];favorites=new Set();draft=[];quiz=askResult=snapshotReport=null
@@ -1422,7 +1442,7 @@ function ingest(files,mode){
   const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
   try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
   const active=worker
-  worker.onerror=()=>worker===active&&fail('Background processing unavailable. Try a current browser.')
+  worker.onerror=()=>{if(worker===active){diagnostics.record('worker');fail('Background processing unavailable. Try a current browser.')}}
   worker.onmessage=({data:msg})=>{
    if(worker!==active)return
    if(msg.error)return fail(msg.error)
@@ -1450,6 +1470,7 @@ function ingest(files,mode){
 }
 
 ;
+const policyLinks=()=>['privacy','terms'].map((path,i)=>'<a class="plain" href="'+(hosted?'':'https://www.audexify.in')+'/'+path+'" target="_blank" rel="noopener noreferrer">'+(i?'Terms of use':'Privacy policy')+' ↗</a>').join(' ')
 const coverSchemes=[['#171735','#887ac9','#ffb1da'],['#12070e','#b72027','#ffa261'],['#111523','#145992','#a8e9ee'],['#130f1c','#bd703d','#ffebae'],['#162622','#54887f','#e6edff'],['#050409','#464655','#eeedfa'],['#140c30','#9051fe','#ff87a1']]
 const artColour=name=>coverSchemes[hash(name)%coverSchemes.length][1]
 const hexRGB=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16))
@@ -1486,7 +1507,7 @@ function welcomeMarkup(resume=false){
  <section id="features" class="section"><div class="kicker">02 &nbsp; / &nbsp; Explore Audexify</div><h2>A closer <em>listen.</em></h2>
  <div class="tour">${[['timeline','Time machine','Revisit the tracks you played on a birthday or the month you found a new favourite.'],['queue','Smart queues','Type “my songs at 2am” and build a queue from recorded listening times.'],['studio','Creative studio','Design a recap of your top songs and artists. Export a story, a video or a listening receipt.']].map(([k,title,copy],i)=>`<article class="card"><div class="featureVisual f${i}">${figure(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
  <div class="wrap">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo','play')}</div></section>
- <footer class="section wrap">${brand}<small class="grow">Free to use · Independent of Spotify</small>${btn('policy','Privacy','','plain')+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
+ <footer class="section wrap">${brand}<small class="grow">Free to use · Independent of Spotify</small>${policyLinks()+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
  }
 const landingTitle=document.title
 function welcome(){
@@ -1534,7 +1555,7 @@ function monthJourney(){
 const experienceActions={
  welcome:()=>{disposeStory?.();disposeStory=null;closeModal();landing=true;render();window.scrollTo(0,0);$('#welcome').focus({preventScroll:true})},
  ...landingActions,resume:()=>go('home'),
- policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted. Snapshots belong to the site address where you saved them. Other users of this browser profile can restore them.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. External links open other sites. File inventories can include field names. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives active feature requests, chosen track IDs and catalogue queries. Artwork loads from Spotify when you request it or view the player. Your own cover images stay in memory. Hiding the controls keeps the connection active. Disconnect there to clear the local Spotify session.</p>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
+ policy:()=>modal('Your data, your choice',`<p>Audexify reads ZIP and JSON files locally. Reloading clears this session. An optional snapshot saves your history and memories unencrypted in this browser until cleared or evicted. Snapshots belong to the site address where you saved them. Other users of this browser profile can restore them.</p><p>Hosting providers receive normal page requests. No tracking or cloud analysis is built in. External links open other sites. File inventories can include field names. Downloaded graphics and even redacted files can reveal your listening habits.</p><p>Spotify sign-in opens separate controls. Spotify receives active feature requests, chosen track IDs and catalogue queries. Artwork loads from Spotify when you request it or view the player. Your own cover images stay in memory. Hiding the controls keeps the connection active. Disconnect there to clear the local Spotify session.</p><div class="wrap">${policyLinks()}</div>${btn('restore','Restore snapshot','timeline')}${btn('clear','Clear workspace','close')}`),
  nerd:()=>{config.nerd=!config.nerd;go('home')},
  moreMenu:()=>modal('Your tools',`<div class="toolGrid">${Object.entries(names).filter(([k])=>!simplePages.includes(k)).map(([k,v])=>btn('go',v,k,'btn',k)).join('')}</div>${btn('connect','Connect Spotify','headphones')+btn('import','Import data','up','btn primary')+btn('welcome','Welcome page','prev','plain')}`),
  slideTrack:n=>{slide=(slide+Number(n)+S.track.length)%S.track.length;const v=S.track[slide];selectedTint=artColour(v.album||v.name);render()},
@@ -3111,15 +3132,22 @@ const actions={...annualActions,...deskActions,...experienceActions,...queueActi
  demo:()=>{reset(indexDates(demo(),config.zone));go('home')},
  save:()=>modal('Save this workspace?',note('This writes a local copy including your listening history and memories. It replaces any previous snapshot on this browser.')+btn('confirmSave','Save locally','data','btn primary')),
  confirmSave:async()=>{await storage('save');closeModal();toast('Snapshot saved on this device')},
- restore:async()=>{const d=await storage('get');if(!d)return toast('No saved snapshot here');reset(d.data);config={...config,...d.config,mask:true};savedQueues=d.savedQueues||[];favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score;go('home');toast('Snapshot restored')},
- clear:()=>modal('Clear your workspace?',note('Removes this session, comparison data, memories and the saved browser snapshot. Original downloads stay on your device.')+btn('confirmClear','Clear all','close','btn primary')),
- confirmClear:async()=>{disconnectPlayer();reset(blank());go('data');try{await storage('clear');toast('Workspace cleared')}catch{toast('Session cleared. Unable to confirm browser storage removal.')}}
+ restore:async()=>restoreSnapshot(await storage('get')),
+ diagnostics:showDiagnostics,
+ backup:()=>data.events.length?modal('Back up all listening history?',note('Downloads an unencrypted JSON file with all dates, listening times, titles, artists, albums and recording IDs. Anyone with the file can read it. Re-import it with Upload Spotify data. Keep your original archive for device details, flags and library data. This backup excludes notes, queues, preferences and other listeners.')+btn('confirmBackup','Download history','down','btn primary')):toast('Import a listening history first.'),
+ confirmBackup:()=>{saveJSON('history-backup',reduced(data.events));closeModal()},
+ clear:()=>modal('Clear your workspace?',note('Removes this tab’s session, Spotify connection, comparisons, memories and saved browser snapshot. Close other open tabs separately. Downloads and Spotify playlists are unchanged.')+btn('confirmClear','Clear all','close','btn primary')),
+ confirmClear:async()=>{
+  disconnectPlayer();reset(blank());diagnostics.reset();go('data')
+  try{await storage('clear');toast('Workspace cleared')}
+  catch{modal('Browser storage could not be cleared',note('This session is clear. A saved snapshot may remain. Close other Audexify tabs and try again, or remove this site’s data in browser settings.')+btn('confirmClear','Try again','close'))}
+ }
 }
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]')
  if(!el)return
  try{if(stopPreview&&el.dataset.act!=='motionPreview')stopPreview();await actions[el.dataset.act](el.dataset.arg,el)}
- catch(err){closeModal();toast('This action failed. Check browser permissions and available storage.')}
+ catch(err){diagnostics.record('action');closeModal();toast('This action failed. Check browser permissions and available storage.')}
 })
 let menuOpener
 function openMenu(){

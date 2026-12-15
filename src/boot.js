@@ -21,6 +21,7 @@
   }
   if(loading)return
   loading=true
+  const start=performance.now()
   welcomeRoot.setAttribute('aria-busy','true')
   const status=$('#toast')
   let preload
@@ -35,8 +36,10 @@
    await resource('script',{src:'workspace.js'})
    welcomeRoot.removeEventListener('click',activate)
    status.textContent='';status.className=''
+   diagnostics.opened(performance.now()-start)
    button.click()
   }catch{
+   diagnostics.record('load')
    status.textContent='Could not load Audexify. Check your connection and try again.'
    status.className='show'
   }finally{

@@ -49,7 +49,8 @@ function methods(){
 const check=(k,label)=>`<label><input id="opt-${k}" type="checkbox" ${config[k]?'checked':''}>${esc(label)}</label>`
 function settings(){
  return header('Settings','',false)+grid(panel('Appearance',`<div class="stack">${check('light','Light theme')}${check('adaptive','Adaptive colours on music profiles')}${select('intensity',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}${check('compact','Compact sidebar')}<label>Accent ${select('accent',opts(Object.keys(palette)),config.accent,'Accent colour')}</label></div>`)+panel('Listening preferences',`<div class="stack"><label>Timezone ${select('zone',{local:'Device time',UTC:'UTC',...opts(Intl.supportedValuesOf?.('timeZone')||['Asia/Kolkata','Europe/London','America/New_York'])},config.zone,'Timezone')}</label><label>Rank by ${rankSort()}</label>${check('mask','Mask connection countries')}${btn('methods','How stats work','info')}</div>`))+
- panel('Music connection',btn('connect','Connect Spotify','headphones')+'<br>'+btn('welcome','Back to welcome','prev','plain'))+panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, named queues, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('clear','Clear all data','close')}</div></div>`)+
+ panel('Music connection',btn('connect','Connect Spotify','headphones')+'<br>'+btn('welcome','Back to welcome','prev','plain'))+panel('Local workspace',`<div class="stack"><p>By default, reloading clears your session. You can save a snapshot on this browser using IndexedDB. Anyone using this browser profile could access it.</p><p class="small">Saving replaces the previous snapshot. Includes normalized history, platform and country codes, library, memories, favourites, playlist draft, named queues, game scores and preferences. Other listeners are excluded. Later changes need a fresh save.</p><div class="wrap">${btn('save','Save snapshot','data','btn primary')+btn('restore','Restore snapshot','timeline')+btn('backup','Back up history','down')+btn('clear','Clear all data','close')}</div></div>`)+
+ panel('Session diagnostics',`<p class="small">Timings and error counts for this tab. Nothing is sent. A dash means a timing is unavailable.</p>${btn('diagnostics','View diagnostics','info')}`)+
  panel('Audexify',`<p class="small">Independent music explorer · Built for local analysis. Use Ctrl or Cmd + K to search. The standalone HTML works offline. Inter is bundled under the SIL Open Font License.</p>`)
 }
 function storage(mode){
@@ -62,11 +63,30 @@ function storage(mode){
    const db=request.result
    const tx=db.transaction('snapshots',mode==='get'?'readonly':'readwrite')
    const s=tx.objectStore('snapshots')
-   const result=mode==='get'?s.get('current'):mode==='save'?s.put({data,config,memories,favorites,draft,savedQueues,rounds,score},'current'):s.clear()
+   const result=mode==='get'?s.get('current'):mode==='save'?s.put({schema:1,data,config,memories,favorites,draft,savedQueues,rounds,score},'current'):s.clear()
    tx.oncomplete=()=>{db.close();resolve(result.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
+}
+function restoreSnapshot(d){
+ if(!d)return modal('No saved snapshot',note('Snapshots belong to this browser and site address. Import your Spotify files or an Audexify history backup to get started.')+btn('import','Import data','up','btn primary'))
+ if((d.schema??1)!==1||!d.config||!(d.favorites instanceof Set)||
+    ![d.data?.events,d.data?.library,d.data?.files,d.data?.playlists,d.memories,d.draft,d.savedQueues??[]].every(Array.isArray)){
+  return modal('Snapshot unavailable',note('This copy is incomplete or from another version. Your current workspace is unchanged. Import your original files or a history backup.')+btn('import','Import data','up'))
+ }
+ reset(d.data)
+ config={...config,...d.config,mask:true}
+ savedQueues=d.savedQueues||[];favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score
+ go(data.events.length?'home':'data')
+ toast('Snapshot restored')
+}
+function showDiagnostics(){
+ const d=diagnostics.read(),time=v=>v==null?'—':v+' ms'
+ modal('Session diagnostics',note('Only this tab sees these numbers. Reloading or clearing data resets them.')+
+  table(['Timing','Duration'],[['Largest contentful paint',time(d.paint)],['Open workspace',time(d.opening)]])+
+  table(['Error type','Count'],[['Script',d.script],['Async task',d.promise],['Load',d.load],['Action',d.action],['Importer',d.worker]])+
+  btn('close','Done'))
 }
 function reset(d){clearCovers(true);homeSearch.last=null;resetDesign();resetDesk();savedQueues=[];slide=0;selectedTint='';resetStudio();clearSearch();labRows=[];labAgg=[];labFilters={};
  data=d;cache={};range='all';from=to=term=libSearch=focusArt=subtitle='';friends=[];memories=[];favorites=new Set();draft=[];quiz=askResult=snapshotReport=null
@@ -85,7 +105,7 @@ function ingest(files,mode){
   const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
   try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
   const active=worker
-  worker.onerror=()=>worker===active&&fail('Background processing unavailable. Try a current browser.')
+  worker.onerror=()=>{if(worker===active){diagnostics.record('worker');fail('Background processing unavailable. Try a current browser.')}}
   worker.onmessage=({data:msg})=>{
    if(worker!==active)return
    if(msg.error)return fail(msg.error)

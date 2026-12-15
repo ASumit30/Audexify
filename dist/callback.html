@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-Un48CZ79Zu4KeE87+88PR3YmGZtC8V9RXM1dtgDuP6k='; style-src 'unsafe-inline'; base-uri 'none'">
 <link rel="icon" href="brand/wave-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="brand/wave.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="brand/wave-180.png">
@@ -12,10 +12,12 @@
 <script>
 const params=new URLSearchParams(location.search),state=params.get('state')
 history.replaceState(null,'','/callback')
-if(/^[a-f0-9]{48}$/.test(state)&&window.BroadcastChannel){
+const single=k=>params.getAll(k).length===1
+if(single('state')&&/^[a-f0-9]{48}$/.test(state)&&window.BroadcastChannel){
+ const valid=single('code')&&!params.has('error')&&params.get('code').length<=4096
  const channel=new BroadcastChannel('audexify-'+state)
  const timer=setTimeout(()=>channel.close(),15000)
  channel.onmessage=e=>{if(e.data==='received'){document.getElementById('status').textContent='Return to Audexify to finish.';clearTimeout(timer);channel.close();window.close()}}
- channel.postMessage({code:params.get('code'),error:params.get('error'),state})
+ channel.postMessage({code:valid?params.get('code'):null,error:!valid,state})
 }
 </script></body></html>

@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node build.mjs",
+  "buildCommand": "node build.mjs && node tests/test.mjs && node tests/player.mjs && node tests/guards.mjs",
   "outputDirectory": "dist",
   "installCommand": "",
   "cleanUrls": true,

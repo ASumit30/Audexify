@@ -6,6 +6,54 @@ const note=t=>el('status').textContent=t
 let access='',expires=0,queue=[],login=null,ticker,blocked=0,writing=false,shown='',lastRequest=0
 const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')
 const scopes={now:'user-read-playback-state',control:'user-modify-playback-state',lists:'playlist-modify-private',library:'user-library-read playlist-read-private'}
+// Only these operations may use the in-memory token. Spotify remains the authority.
+const endpoints=[
+ ['GET',/^me\/player$/,'now'],
+ ['PUT',/^me\/player\/(?:play|pause)$/,'control'],
+ ['POST',/^me\/player\/(?:previous|next)$/,'control'],
+ ['POST',/^me\/player\/queue\?uri=spotify%3Atrack%3A[A-Za-z0-9]{22}$/,'control'],
+ ['GET',/^me\/(?:tracks|playlists)\?limit=10&offset=\d+$/,'library'],
+ ['POST',/^me\/playlists$/,'lists'],
+ ['POST',/^playlists\/[A-Za-z0-9]{22}\/items$/,'lists'],
+ ['GET',/^tracks\/[A-Za-z0-9]{22}$/],
+ ['GET',/^search\?type=track&(?:limit=5&q=[^&#]+|q=[^&#]+&limit=10&offset=\d+)$/]
+]
+const requests=[],signIns=[]
+function limit(bucket,max,period){
+ const now=Date.now()
+ while(bucket.length&&bucket[0]<=now-period)bucket.shift()
+ if(bucket.length>=max)throw Error('Slow down. Retry in '+Math.ceil((bucket[0]+period-now)/1000)+' seconds.')
+ bucket.push(now)
+}
+// Cover both headers and the body. Never automatically repeat an uncertain write.
+async function exchange(url,options,consume){
+ const controller=new AbortController(),signal=options.signal
+ const cancel=()=>controller.abort()
+ signal.throwIfAborted()
+ signal.addEventListener('abort',cancel,{once:true})
+ const timer=setTimeout(cancel,15000)
+ try{
+  const res=await fetch(url,{...options,signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'})
+  signal.throwIfAborted()
+  if(res.status===429){
+   const wait=Number(res.headers.get('Retry-After'))
+   blocked=Math.max(blocked,Date.now()+(Number.isFinite(wait)&&wait>0?Math.ceil(wait):30)*1000)
+   throw Error('Spotify rate limit reached. Please wait before retrying.')
+  }
+  if(res.status>=500)throw Error('Spotify is temporarily unavailable. Your local archive still works. Check Spotify before repeating any changes.')
+  const result=await consume(res)
+  signal.throwIfAborted()
+  return result
+ }catch(e){
+  signal.throwIfAborted()
+  if(controller.signal.aborted||e instanceof TypeError)throw Error('Spotify did not respond. Your local archive still works. Check Spotify before repeating any changes.')
+  if(e instanceof SyntaxError)throw Error('Unexpected response from Spotify. Try again later.')
+  throw e
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
+}
+function checkCooldown(){
+ if(Date.now()<blocked)throw Error('Rate limited. Retry in '+Math.ceil((blocked-Date.now())/1000)+' seconds.')
+}
 let allowed={},expiryTimer,session=new AbortController(),transportTimer
 function endSession(){
  session.abort()
@@ -34,6 +82,7 @@ function button(parent,label,fn){
 }
 async function authorize(){
  if(!window.isSecureContext||!window.BroadcastChannel)throw Error('Use a current browser on HTTPS or a loopback address.')
+ checkCooldown();limit(signIns,5,60000)
  closeLogin()
  const popup=window.open('about:blank','_blank','popup,width=540,height=760')
  if(!popup)throw Error('Allow the Spotify sign-in window and retry.')
@@ -51,16 +100,18 @@ async function authorize(){
   if(data.error||typeof data.code!=='string'||!data.code||data.code.length>4096)return note('Sign-in cancelled. Local features stay available.')
   el('authorize').disabled=true
   run(async()=>{
-   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',body:new URLSearchParams({grant_type:'authorization_code',client_id:client,code_verifier:verifier,redirect_uri:redirect,code:data.code})})
-   if(!res.ok)throw Error('Could not finish sign-in. Check the registered /callback URL and invite list.')
-   const token=await res.json()
+   const token=await exchange('https://accounts.spotify.com/api/token',{method:'POST',signal,body:new URLSearchParams({grant_type:'authorization_code',client_id:client,code_verifier:verifier,redirect_uri:redirect,code:data.code})},res=>{
+    if(!res.ok)throw Error('Could not finish sign-in. Check the registered /callback URL and invite list.')
+    return res.json()
+   })
    if(signal.aborted)return
    const ttl=Number(token.expires_in)
-   if(typeof token.access_token!=='string'||!token.access_token||!Number.isFinite(ttl)||ttl<=0||ttl>86400||
+   if(typeof token?.access_token!=='string'||!token.access_token||/\s/.test(token.access_token)||
+      (token.token_type!=null&&String(token.token_type).toLowerCase()!=='bearer')||!Number.isFinite(ttl)||ttl<=0||ttl>86400||
       (token.scope!=null&&typeof token.scope!=='string'))throw Error('Invalid session. Try again.')
    access=token.access_token;expires=Date.now()+ttl*1000
    expiryTimer=setTimeout(expired,ttl*1000)
-   allowed=Object.fromEntries(Object.entries(scopes).map(([k,v])=>[k,v.split(' ').every(t=>(token.scope??scope).split(' ').includes(t))]))
+   allowed=Object.fromEntries(Object.entries(scopes).map(([k,v])=>[k,v.split(' ').every(t=>scope.split(' ').includes(t)&&(token.scope??scope).split(' ').includes(t))]))
    connected()
   })().finally(()=>el('authorize').disabled=false)
  }
@@ -71,17 +122,20 @@ async function authorize(){
 }
 async function api(path,method='GET',body){
  if(!access||Date.now()>=expires){expired();throw Error('Session expired. Reconnect to continue.')}
- if(Date.now()<blocked)throw Error('Rate limited. Retry in '+Math.ceil((blocked-Date.now())/1000)+' seconds.')
+ const route=endpoints.find(([verb,re])=>verb===method&&typeof path==='string'&&re.test(path))
+ if(!route||route[2]&&!allowed[route[2]])throw Error('Operation unavailable. Check the permissions you chose.')
+ if(path==='me/playlists'&&body?.public!==false)throw Error('Only private playlists are supported.')
+ checkCooldown()
+ limit(requests,45,30000)
  const {signal}=session
- const res=await fetch('https://api.spotify.com/v1/'+path,{method,signal,cache:'no-store',redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},body:body?JSON.stringify(body):undefined})
- signal.throwIfAborted()
- if(res.status===401)expired()
- if(res.status===429)blocked=Date.now()+Math.max(1,Number(res.headers.get('Retry-After'))||30)*1000
- if(!res.ok)throw Error(({401:'Session expired. Reconnect.',403:'Access denied. Check permissions, Premium and the app’s invite list.',404:'Item or active device unavailable. Open Spotify and play a track.',429:'Spotify rate limit reached. Please wait before retrying.'})[res.status]||'Spotify could not complete that request.')
- const text=await res.text()
+ const text=await exchange('https://api.spotify.com/v1/'+path,{method,signal,headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},body:body?JSON.stringify(body):undefined},res=>{
+  if(res.status===401){expired();return ''}
+  if(!res.ok)throw Error(({403:'Access denied. Check permissions, Premium and the app’s invite list.',404:'Item or active device unavailable. Open Spotify and play a track.'})[res.status]||'Spotify could not complete that request.')
+  return res.text()
+ })
  signal.throwIfAborted()
  if(Date.now()>=expires){expired();throw Error('Session expired. Reconnect.')}
- return text?JSON.parse(text):null
+ try{return text?JSON.parse(text):null}catch{throw Error('Unexpected response from Spotify. Check Spotify before retrying.')}
 }
 function expired(){
  endSession();send('expired');note('Session expired. Reconnect to continue.')
@@ -233,6 +287,6 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')send('hide')})
 el('authorize').onclick=run(authorize)
 el('disconnect').onclick=disconnect
 el('close').onclick=()=>send('hide')
-el('submit').onclick=run(()=>{const q=el('search').value.trim();if(q)return browse('search?type=track&q='+encodeURIComponent(q),'Spotify results')})
+el('submit').onclick=run(()=>{const q=el('search').value.trim().slice(0,160);if(q)return browse('search?type=track&q='+encodeURIComponent(q),'Spotify results')})
 el('search').onkeydown=e=>{if(e.key==='Enter')el('submit').click()}
 send('ready')

@@ -105,3 +105,58 @@ el('disconnect').onclick()
 assert.equal(signals.at(-1).action,'disconnect')
 assert.equal(vm.runInContext('access',context),'')
 console.log('PASS mocked PKCE, state replay protection, player/search/queue/playlist controls, Spotify artwork lookup, API errors and disconnect')
+
+// Every path available to a connected player must have a method and consent check.
+const run=expr=>vm.runInContext(expr,context)
+const denied=[
+ ['me/player','GET'],['me/player/previous','POST'],['me/player/next','POST'],
+ ['me/player/play','PUT'],['me/player/pause','PUT'],
+ ['me/player/queue?uri='+encodeURIComponent(track.uri),'POST'],
+ ['me/tracks?limit=10&offset=0','GET'],['me/playlists?limit=10&offset=10','GET'],
+ ['me/playlists','POST'],['playlists/'+id+'/items','POST'],
+ ['me/player','POST'],['unlisted','GET']
+]
+const before=calls.length
+run("access='test';expires=Date.now()+3600000;allowed={}")
+for(const [path,method] of denied){
+ await assert.rejects(run('api('+JSON.stringify(path)+','+JSON.stringify(method)+')'),/permissions/)
+}
+run('allowed={lists:true,now:true}')
+await assert.rejects(run("api('me/playlists','POST',{public:true})"),/private playlists/)
+assert.equal(calls.length,before)
+mode=503
+await assert.rejects(run("api('me/player')"),/local archive/)
+assert.equal(calls.length,before+1)
+mode=429
+await assert.rejects(run("api('me/player')"),/rate limit/i)
+await assert.rejects(run("api('me/player')"),/Retry in/)
+assert.equal(calls.length,before+2)
+run('blocked=0;requests.length=0')
+mode=0
+for(let i=0;i<45;i++)await run("api('me/player')")
+await assert.rejects(run("api('me/player')"),/Slow down/)
+assert.equal(calls.length,before+47)
+run('requests.fill(Date.now()-30001)')
+mode=401
+await assert.rejects(run("api('me/player')"),{name:'AbortError'})
+assert.equal(run('access'),'')
+assert.equal(signals.at(-1).action,'expired')
+assert.equal(el('active').hidden,true)
+console.log('PASS method and scope checks, private-only writes, outage, cooldown, rolling limit and session revocation')
+
+const callback=fs.readFileSync('dist/callback.html','utf8').split('<script>')[1].split('</script>')[0]
+function redirect(search){
+ let cleaned=false,received=null
+ class Reply{postMessage(msg){assert.ok(cleaned);received=msg}}
+ vm.runInNewContext(callback,{location:{search},history:{replaceState(a,b,url){cleaned=url==='/callback'}},
+  URLSearchParams,window:{BroadcastChannel:Reply},BroadcastChannel:Reply,setTimeout:()=>0})
+ assert.ok(cleaned)
+ return received
+}
+const nonce='a'.repeat(48)
+assert.equal(redirect('?code=ok&state='+nonce).code,'ok')
+assert.equal(redirect('?state='+nonce+'&code=one&code=two').code,null)
+assert.equal(redirect('?state='+nonce+'&code=one&error=cancelled').code,null)
+assert.equal(redirect('?state='+nonce+'&state='+nonce+'&code=one'),null)
+assert.equal(redirect('?state=invalid&code=one'),null)
+console.log('PASS OAuth callback cleanup, malformed state, ambiguous responses and provider denial')

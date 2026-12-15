@@ -1,3 +1,12 @@
+import {createHash} from 'node:crypto'
+import {documents} from './info.mjs'
+// Permit only the exact embedded program, including the standalone offline edition.
+function seal(html){
+ const source=html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+ if(!source||!html.includes("script-src 'unsafe-inline'"))throw Error('Expected inline app and CSP')
+ const hash=createHash('sha256').update(source.replace(/\r\n?/g,'\n')).digest('base64')
+ return html.replace("script-src 'unsafe-inline'", "script-src 'sha256-"+hash+"'")
+}
 import fs from 'node:fs'
 import vm from 'node:vm'
 const read=file=>fs.readFileSync('src/'+file,'utf8')
@@ -13,7 +22,7 @@ onmessage=async({data:{files,base,zone,overview=false,order='ms'}})=>{
  postMessage({d,stats,order})
  }catch(err){postMessage({error:String(err.message)})}
 }`
-const shared=code(['landing','disc'])
+const shared=code(['landing','diagnostics','disc'])
 const archive=code(['texture','ui','charts','explore','insights','tools','research','studio','pdf','workspace','experience','queue','editions','bridge','v3','room','story','layers','release','press','annual','desk','events'])
 const core="const workerSource="+JSON.stringify(worker)+';\n'+engine+'\n;\n'+code(['demo'])+'\n;\n'
 const offline="'use strict';\nconst hosted=false;\n"+core+shared+'\n;\n'+archive+'\n;\nrender()'
@@ -45,14 +54,15 @@ for(const f of ['robots.txt','sitemap.xml'])fs.copyFileSync('src/'+f,'dist/'+f)
 fs.cpSync('assets/brand','dist/brand',{recursive:true})
 for(const w of weights)fs.copyFileSync('assets/'+w+'.woff','dist/brand/'+w+'.woff')
 fs.writeFileSync('dist/index.html',html)
-fs.writeFileSync('dist/offline.html',standalone)
+fs.writeFileSync('dist/offline.html',seal(standalone))
+for(const [path,doc] of documents())fs.writeFileSync('dist/'+path+'.html',doc)
 fs.writeFileSync('dist/landing.js',landing)
 fs.writeFileSync('dist/workspace.js',workspace)
 fs.writeFileSync('dist/workspace.css',css)
 const client=process.env.VITE_SPOTIFY_CLIENT_ID||'20f11580f0424b31959ad89372a9184d'
 if(!/^[a-f0-9]{32}$/.test(client))throw Error('Expected the public Spotify Client ID')
 new vm.Script(read('player.js'))
-fs.writeFileSync('dist/player.html',read('player.html').replace('/*APP*/',()=>read('player.js').replace('PUBLIC_CLIENT_ID',client)))
-fs.writeFileSync('dist/callback.html',read('callback.html'))
+fs.writeFileSync('dist/player.html',seal(read('player.html').replace('/*APP*/',()=>read('player.js').replace('PUBLIC_CLIENT_ID',client))))
+fs.writeFileSync('dist/callback.html',seal(read('callback.html')))
 console.log('Audexify built',Buffer.byteLength(html),'bytes')
 

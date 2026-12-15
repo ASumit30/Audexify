@@ -86,15 +86,22 @@ const actions={...annualActions,...deskActions,...experienceActions,...queueActi
  demo:()=>{reset(indexDates(demo(),config.zone));go('home')},
  save:()=>modal('Save this workspace?',note('This writes a local copy including your listening history and memories. It replaces any previous snapshot on this browser.')+btn('confirmSave','Save locally','data','btn primary')),
  confirmSave:async()=>{await storage('save');closeModal();toast('Snapshot saved on this device')},
- restore:async()=>{const d=await storage('get');if(!d)return toast('No saved snapshot here');reset(d.data);config={...config,...d.config,mask:true};savedQueues=d.savedQueues||[];favorites=d.favorites;memories=d.memories;draft=d.draft;rounds=d.rounds;score=d.score;go('home');toast('Snapshot restored')},
- clear:()=>modal('Clear your workspace?',note('Removes this session, comparison data, memories and the saved browser snapshot. Original downloads stay on your device.')+btn('confirmClear','Clear all','close','btn primary')),
- confirmClear:async()=>{disconnectPlayer();reset(blank());go('data');try{await storage('clear');toast('Workspace cleared')}catch{toast('Session cleared. Unable to confirm browser storage removal.')}}
+ restore:async()=>restoreSnapshot(await storage('get')),
+ diagnostics:showDiagnostics,
+ backup:()=>data.events.length?modal('Back up all listening history?',note('Downloads an unencrypted JSON file with all dates, listening times, titles, artists, albums and recording IDs. Anyone with the file can read it. Re-import it with Upload Spotify data. Keep your original archive for device details, flags and library data. This backup excludes notes, queues, preferences and other listeners.')+btn('confirmBackup','Download history','down','btn primary')):toast('Import a listening history first.'),
+ confirmBackup:()=>{saveJSON('history-backup',reduced(data.events));closeModal()},
+ clear:()=>modal('Clear your workspace?',note('Removes this tab’s session, Spotify connection, comparisons, memories and saved browser snapshot. Close other open tabs separately. Downloads and Spotify playlists are unchanged.')+btn('confirmClear','Clear all','close','btn primary')),
+ confirmClear:async()=>{
+  disconnectPlayer();reset(blank());diagnostics.reset();go('data')
+  try{await storage('clear');toast('Workspace cleared')}
+  catch{modal('Browser storage could not be cleared',note('This session is clear. A saved snapshot may remain. Close other Audexify tabs and try again, or remove this site’s data in browser settings.')+btn('confirmClear','Try again','close'))}
+ }
 }
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]')
  if(!el)return
  try{if(stopPreview&&el.dataset.act!=='motionPreview')stopPreview();await actions[el.dataset.act](el.dataset.arg,el)}
- catch(err){closeModal();toast('This action failed. Check browser permissions and available storage.')}
+ catch(err){diagnostics.record('action');closeModal();toast('This action failed. Check browser permissions and available storage.')}
 })
 let menuOpener
 function openMenu(){
