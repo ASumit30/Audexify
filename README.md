@@ -33,12 +33,21 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 | assets/ | Locally bundled Inter fonts and SIL Open Font License |
 | tests/ | Synthetic overlap fixtures and an executable suite against the compiled code |
 
+## Public site and creative tools
+
+- The production homepage is https://audexify-five.vercel.app/. The build renders the public introduction, guide and feature copy from the same template that runs in a browser. Only this URL is in the sitemap. Google can crawl the player and callback to read their noindex directives. Workspace data lives in the browser and never becomes a public page.
+- The token in src/app.html is a public Google verification tag. Keep it after verification. If the domain changes, update the canonical URL, schema, social tags, robots file, sitemap, deployment checks and the Spotify redirect.
+- Run python tests/seo.py on the build and add --live to verify the deployed HTML, assets and headers. The brand icons and link artwork ship in assets/brand. Run node brand.mjs with @napi-rs/canvas installed to rebuild them from the site mark.
+- Choose a year on Home to play Your year in sound. Rankings use recorded listening time. Repeat play counts use the 30-second threshold. New tracks are compared with earlier imported years only. Comparisons use each year's available dates. This independent recap does not reproduce Spotify's rankings.
+- Studio has Design, Layers, Motion and Export tabs. Edit headings, colours, order and visibility for recap slides. The recap uses portrait output. Design edits are temporary. Changing recap year or resetting the workspace clears chapter edits. The layer stack is shared across templates until cleared.
+- Record movement is rendered separately from stationary type. The default duration is four seconds per slide. Choose a transition and speed in Motion. The player respects reduced motion by starting paused.
+
 ## 3.1 changes
 
 - On Home, try “weekday evenings”, “Surprise me” or “Rediscover”. The random mix draws up to 15 tracks. Rediscover requires three qualified plays and 90 days of absence relative to the selected period’s last event. Press Enter to add the set to the local playlist. Choosing Search on Spotify copies the text into the separate player where you can review and submit it.
 - The default workspace includes an hourly chart, records, story and mix shortcuts. Compare periods in Compare or Analytics. The two dates on each side are inclusive and refer to the full import. Queue up to 25 songs per column ranked by time. Listener comparisons also offer a shared queue.
-- Open Story for six illustrated chapters. The scenes use local Canvas drawing, parallax and a reduced-motion mode. Use Customise & export to select a chapter, change type, palette and format, or download the six PNGs in a ZIP. Story video records 18 silent seconds in supported browsers. Keep the tab visible. The scene artwork and code are original.
-- In Studio, Photo & caption adds a local image and text with drag positioning, size, opacity and text colour. The current preview, single-card downloads, motion clip and all six Kyoto slides use these layers. Top 10 slides use their own layout. Masks apply to generated content only. Review custom text and photos separately. Uploaded covers and layers are session-only. Reset layers to remove them before making another design.
+- Open Story for six illustrated chapters. The scenes use local Canvas drawing, parallax and a reduced-motion mode. Use Customise & export to select a chapter, change type, palette and format, or download the six PNGs in a ZIP. Story video records six silent chapters in supported browsers. Keep the tab visible. The scene artwork and code are original.
+- In Studio, Layers adds local images, stickers and text with drag positioning, size, opacity and text colour. The current preview, single-card downloads, motion clip and all six Kyoto slides use these layers. Top 10 slides use their own layout. Masks apply to generated content only. Review custom text and photos separately. Uploaded covers and layers are session-only. Clear layers to remove them before making another design.
 - On a track, use Album art after connecting. Only the selected track ID goes to Spotify when available. Otherwise a title and artist query supplies choices for manual matching. A selected match can link a track without an ID to the Spotify playlist review. Live playback appears on Home when enabled. Spotify images are excluded from Studio outputs.
 
 ## Existing features
@@ -46,7 +55,7 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 - Guided entry, optical disc with an optional WebGL highlight, original ambient sound off by default, and Calm / Immersive / Reduced motion.
 - Minimal home with swipe navigation, a separate Nerd Mode, a scrollable month journey (most recent 120 active months) and a zoomable artist network.
 - Press Ctrl/Cmd + K. Try “queue Charli songs”, “my late night music”, “on repeat” or “top 5 songs in 2025”. Review matches before using them. Matching uses local words, typos, time filters and same-artist suggestions. Mood phrases are only time-of-day shortcuts. Named queues can be included in a manually saved snapshot. The unsaved active queue is session-only.
-- Studio defaults to 1080 × 1920. Choose from up to 24 designs including a queue cover and a group design. Full-size PNG, JPEG slide ZIP, PDF, native sharing when supported and five-second silent MP4 or WebM clips. Browser codecs vary. Review hidden fields and free text before sharing.
+- Studio defaults to 1080 × 1920. Choose from up to 28 designs including a queue cover and a group design. Full-size PNG, JPEG slide ZIP, PDF, native sharing when supported and silent MP4 or WebM clips. Browser codecs vary. Review hidden fields and free text before sharing.
 - Code in src/disc.js, experience.js, v2.css, queue.js and editions.js adds the v2 interface. src/bridge.js, player.html, player.js and callback.html implement the optional connection.
 
 ## Optional Spotify setup

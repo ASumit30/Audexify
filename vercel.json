@@ -30,11 +30,54 @@
       ]
     },
     {
+      "source": "/player",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/player.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
       "source": "/callback",
       "headers": [
         {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
+        },
+        {
           "key": "Cache-Control",
-          "value": "no-store"
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/callback.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, nosnippet"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
         }
       ]
     }

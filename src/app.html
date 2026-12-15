@@ -1,15 +1,82 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="YylrCKIPyS7R426qDt9W24Bc_OSTd35hJK5YEPvlpNg" />
+<link rel="canonical" href="https://audexify-five.vercel.app/">
+<meta name="application-name" content="Audexify">
 <meta name="theme-color" content="#080808">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; img-src data: blob: https://i.scdn.co; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self'">
-<meta name="description" content="Explore your Spotify exports privately in your browser. Search your listening history, build queues and design shareable recaps.">
-<title>Audexify · Listening overview</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'unsafe-inline'; worker-src blob:; img-src 'self' data: blob: https://i.scdn.co; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self'">
+<meta name="description" content="Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.">
+<link rel="icon" href="brand/wave-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="brand/wave.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="brand/wave-180.png">
+<link rel="manifest" href="brand/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Audexify">
+<meta property="og:url" content="https://audexify-five.vercel.app/">
+<meta property="og:title" content="Audexify – Spotify Listening History, Stats &amp; Yearly Recaps">
+<meta property="og:description" content="Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.">
+<meta property="og:image" content="https://audexify-five.vercel.app/brand/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Audexify waveform and listening archive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Audexify – Spotify Listening History, Stats &amp; Yearly Recaps">
+<meta name="twitter:description" content="Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.">
+<meta name="twitter:image" content="https://audexify-five.vercel.app/brand/preview.png">
+<meta name="twitter:image:alt" content="Audexify waveform and listening archive">
+<title>Audexify – Spotify Listening History, Stats &amp; Yearly Recaps</title>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://audexify-five.vercel.app/#website",
+      "url": "https://audexify-five.vercel.app/",
+      "name": "Audexify",
+      "description": "Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.",
+      "inLanguage": "en",
+      "about": {
+        "@id": "https://audexify-five.vercel.app/#app"
+      },
+      "image": "https://audexify-five.vercel.app/brand/preview.png",
+      "mentions": {
+        "@type": "Brand",
+        "name": "Audexify",
+        "logo": "https://audexify-five.vercel.app/brand/wave-512.png"
+      }
+    },
+    {
+      "@type": [
+        "SoftwareApplication",
+        "WebApplication"
+      ],
+      "@id": "https://audexify-five.vercel.app/#app",
+      "name": "Audexify",
+      "url": "https://audexify-five.vercel.app/",
+      "description": "Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      },
+      "image": "https://audexify-five.vercel.app/brand/wave-512.png",
+      "author": {
+        "@type": "Person",
+        "name": "A Sumit Ranjan"
+      }
+    }
+  ]
+}</script>
 <style>/*CSS*/</style></head>
-<body>
-<div id="welcome"></div><div id="backdrop"></div><aside id="side"></aside>
+<body class="landing minimal">
+<div id="welcome"><!--WELCOME--></div><div id="backdrop"></div><aside id="side"></aside>
 <header id="top"></header>
-<main id="main"></main><nav id="dock"></nav>
+<main id="main" data-nosnippet></main><nav id="dock"></nav>
 <div id="playerHost" hidden></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <input id="files" type="file" accept=".zip,.json" multiple hidden>
 <noscript>Enable JavaScript to analyse files on this device.</noscript>

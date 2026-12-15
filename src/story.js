@@ -74,7 +74,7 @@ function chapterPoster(canvas,s,index,tiny=false,book=false){
  c.save();c.translate(left,up);c.scale(width/1000,width/1000)
  room(c,index,0,tone,tiny);c.restore()
  const x=wide?45:65,w=wide?407:870,y=wide?164:up+height+H*.07
- text('Audexify',x,H*.093,wide?25:38,240,'#fff8eb','Inter',700)
+ stamp(c,x,H*.093,wide?25:38,'#fff8eb')
  text(pad(index+1)+'   /   06',wide?340:794,H*.093,wide?15:21,142,tone,'monospace')
  text((!tiny&&!book&&subtitle||tag).toUpperCase(),x,y,wide?18:26,w,tone,'monospace')
  text(title,x,y+H*.103,wide?53:H*.078,w,'#fff8eb',artFont,700)
@@ -82,19 +82,7 @@ function chapterPoster(canvas,s,index,tiny=false,book=false){
  text(extra,x,y+H*.21,wide?18:28,w,tone)
  text(data.demo?'SYNTHETIC DEMO':'LISTENING DIARY',x,H*.93,wide?15:21,w,tone,'monospace')
 }
-async function packStory(){
- const s=editionStats,c=document.createElement('canvas'),frames=[]
- modal('Preparing your story','<div id="packing" role="status"></div>'+btn('close','Cancel'))
- const out=$('#packing')
- for(let i=0;i<6&&out.isConnected;i++){
-  out.textContent='Rendering '+(i+1)+' of 6'
-  chapterPoster(c,s,i);paintLayers(c)
-  frames.push([pad(i+1)+'.png',new Uint8Array(await (await pngBlob(c)).arrayBuffer())])
- }
- if(out.isConnected)readyToSave('Audexify-story.zip',slideZip(frames))
-}
 const storyActions={
  chapter:i=>$('#chapter'+i).scrollIntoView({behavior:noMotion()?'instant':'smooth',block:'center'}),
- editStory:()=>{focusArt='';artType='kyoto';studioChapter=storyIndex;ratio='9:16';go('studio')},
- packStory
+ editStory:()=>{focusArt='';artType='kyoto';studioChapter=storyIndex;ratio='9:16';go('studio')}
 }

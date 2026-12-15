@@ -1,6 +1,13 @@
 function mountRelease(){
  if(page==='story')mountRoom()
- if($('#art'))mountLayers()
+ if($('#art')){
+  mountLayers()
+  const bench=$('.workbench'),stage=$('.workbench .stage')
+  if(window.ResizeObserver){
+   stageObserver=new ResizeObserver(()=>bench.style.setProperty('--stageHeight',stage.offsetHeight+'px'))
+   stageObserver.observe(stage)
+  }
+ }
  if($('#rangeResult')&&page==='friends')periodResult()
  for(const canvas of all('.roomPreview'))drawRoom(canvas,0)
 }

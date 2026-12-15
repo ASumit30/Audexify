@@ -17,7 +17,7 @@ function heat(a){
 }
 function home(){
  let s=S
- return header('Overview',sq('arrange','settings','Customise overview')+btn('go','Create recap','studio','btn','studio'))+(!s.a.length?emptyPage():`<section class="banner">
+ return header('Overview',sq('arrange','settings','Customise overview')+btn('go','Create recap','studio','btn','studio'))+(!s.a.length?emptyPage():yearInvite()+`<section class="banner">
  <canvas id="wave" aria-hidden="true"></canvas><div class="sub line">${icon('headphones')} Total listening time</div>
  <div class="big">${fmt(s.ms/60000)}<span>minutes</span></div>
  <div class="details">${[[s.plays,'Qualified plays'],[s.track.length,'Tracks'],[s.artist.length,'Artists'],[s.album.length,'Albums']].map(([n,label])=>`<div><b>${label==='Albums'&&!n?'—':fmt(n)}</b><div class="sub">${label}</div></div>`).join('')}</div>

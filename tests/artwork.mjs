@@ -21,6 +21,7 @@ for(const mask of [false,true]){
  for(const [ratio,w,h] of [['9:16',1080,1920],['1:1',1080,1080],['4:5',1080,1350],['16:9',1920,1080]]){
   ctx.size=ratio
   for(const type of keys){
+   if(type==='annual'&&ratio!=='9:16')continue // The story player only exports portrait.
    ctx.template=type
    strings.length=0
    evaluate('ratio=size;poster(canvas,template,S)')
@@ -32,4 +33,4 @@ for(const mask of [false,true]){
   }
  }
 }
-console.log('PASS '+keys.length+' poster designs across four target sizes, unmasked and masked')
+console.log('PASS '+(keys.length-1)+' multi-format designs and the portrait recap, unmasked and masked')

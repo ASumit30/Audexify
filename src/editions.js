@@ -2,50 +2,12 @@ const editions={chrome:'Heavy rotation',stack:'Top five',nocturne:'2 AM club',wa
 const formats={'9:16':'Instagram / Snapchat story · 9:16','4:5':'Feed post · 4:5','1:1':'Square · 1:1','16:9':'Wallpaper · 16:9'}
 let hideDates=false,hideStats=false,hideArtists=false,editionStats,preparedFile
 function resetStudio(){
- hideDates=hideStats=hideArtists=hideTitles=false;editionStats=null;design='Auto';artType='chrome';ratio='9:16'
+ hideDates=hideStats=hideArtists=hideTitles=false;editionStats=null;design='Auto';artType='press';ratio='9:16'
 }
 function editionColours(s){
  if(design!=='Auto')return palette[design]
  const v=s.track[0],scheme=coverSchemes[hash(v?.album||v?.name||'Audio')%coverSchemes.length]
  return [scheme[2],scheme[1]]
-}
-function studio(){
- const filters=header('Creative studio')
- if(!S.a.length)return filters+emptyPage()
- if(artType==='group'&&!friends.length||artType==='mix'&&!localQueue.length)artType='chrome'
- const subject=focusArt?JSON.parse(focusArt):null
- editionStats=subject?totals(S.m.filter(e=>keyOf(e,subject[0])===subject[1])):S
- if(!editionStats.a.length)return filters+btn('clearFocus','Clear selection')
- const list=Object.fromEntries(Object.entries({...editions,kyoto:templates.kyoto,...templates}).filter(([k])=>(k!=='group'||friends.length)&&(k!=='mix'||localQueue.length)))
- const toggle=(k,v,l)=>`<label><input type="checkbox" id="${k}" ${v?'checked':''}>${l}</label>`
- return filters+`<div class="studioLayout">
- <div class="stage"><div class="pile"><canvas class="poster tilt" id="art" aria-label="Live story preview"></canvas></div><small id="dimensions"></small></div>
- <section class="stack editor">
- ${subject?note('Focused on '+esc(S[subject[0]].find(v=>v.id===subject[1])?.name||'selection')+' '+btn('clearFocus','Reset','','plain')):''}
- <div class="between"><h2>Design your story</h2>${btn('surprise','Shuffle','studio','plain')}</div>
- <div class="thumbs">${Object.entries(list).map(([k,n])=>`<button data-act="template" data-arg="${k}" aria-pressed="${k===artType}"><canvas data-style="${k}" class="poster"></canvas><span>${n}</span></button>`).join('')}</div>
- <label>Template ${select('artType',list,artType,'Template')}</label>
- ${artType==='kyoto'?`<label>Chapter ${select('chapterSelect',Object.fromEntries(chapters(editionStats).map(([tag],i)=>[i,pad(i+1)+' · '+tag])),studioChapter,'Chapter')}</label>`:''}
- <label>Format ${select('ratio',formats,ratio,'Format')}</label>
- <div class="wrap"><label>Colour ${select('design',opts(['Auto',...Object.keys(palette)]),design,'Palette')}</label>
- <label>Type ${select('artFont',opts(['Inter','Georgia','monospace']),artFont,'Typography')}</label></div>
- <input id="subtitle" placeholder="Write your own headline" aria-label="Custom headline" maxlength="48" value="${esc(subtitle)}">
- ${layerUI()}
- <details id="shareOptions"><summary>Share settings${hideTitles||hideDates||hideStats||hideArtists?' · masked':''}</summary>
- <div class="wrap">${toggle('hideTitles',hideTitles,'Hide song & album names')+toggle('hideArtists',hideArtists,'Hide artist names')+toggle('hideDates',hideDates,'Hide dates')+toggle('hideStats',hideStats,'Hide precise stats')}</div>
- <p class="small">Masking applies to downloads and PDF pages. Review custom text yourself. Personal layers stay visible. Check your image and caption too.</p></details>
- <div class="wrap exportActions">${artType==='kyoto'?btn('packStory','All 6 slides · ZIP','album','btn primary')+btn('storyFilm','Story video · 18s','play'):''}${btn('png','Download PNG','down','btn primary')+btn('shareCard','Share','external')+btn('video','Motion clip','play')}</div>
- <div class="wrap">${btn('carousel','Top 10 slides · ZIP','album')+btn('pdf','PDF','down')+btn('book','Recap book','album')}</div>
- <small>Auto uses the lead track’s local illustration. Rankings in new designs use listening time. Monthly rewind uses the last recorded month in the selection. Queue covers use the full queue.</small>
- </section></div>`
-}
-function drawPosters(onlyMain=false){
- const s=editionStats||S,c=$('#art')
- if(!c)return
- poster(c,artType,s);paintLayers(c)
- $('#dimensions').textContent=c.width+' × '+c.height+' px'
- if(!onlyMain)all('[data-style]').forEach(canvas=>poster(canvas,canvas.dataset.style,s,true))
- const active=$('.thumbs [aria-pressed=true]');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-20
 }
 function drawEdition(canvas,type,stats,tiny,slideNo){
  const [w,h]=(tiny?'1:1':ratio).split(':').map(Number)
@@ -76,7 +38,7 @@ function drawEdition(canvas,type,stats,tiny,slideNo){
  const track=(v,i)=>!v?'—':hideTitles?'Track '+pad(i+1):v.name
  const artist=v=>!v||!v.artist?'':hideArtists?'Artist':v.artist
  const artistName=!top?'—':hideArtists?'Top artist':top.name
- text('Audexify',70,.086,36,300)
+ stamp(c,70,H*.086,36*L,ink)
  text(hideDates||mix?'PERSONAL EDITION':monthly?stats.last.slice(0,7):periodName,930,.086,24,530,ink,400,'right','monospace')
  line(.112)
  if(!v&&!receipt){
@@ -87,7 +49,7 @@ function drawEdition(canvas,type,stats,tiny,slideNo){
   if(night){
    c.fillStyle=light;c.beginPath();c.arc(0,0,.44*sz,0,7);c.fill()
    c.fillStyle='#14131d';c.beginPath();c.arc(.17*sz,-.11*sz,.39*sz,0,7);c.fill()
-  }else c.drawImage(discTexture(),-sz/2,-sz/2,sz,sz)
+  }else rotor(c,(g,a)=>{g.save();g.rotate(a);g.drawImage(discTexture(),-sz/2,-sz/2,sz,sz);g.restore()})
   c.restore()
   const ox=wide?510:70,ww=wide?417:860
   text(title,ox,wide?.32:.185,46,ww,accent,400)
@@ -170,19 +132,15 @@ async function carousel(){
  readyToSave('slides.zip',slideZip(frames))
 }
 async function clip(allScenes=false){
- const src=allScenes?document.createElement('canvas'):$('#art'),c=document.createElement('canvas')
+ stopPreview?.()
+ const src=$('#art'),c=document.createElement('canvas')
  if(!c.captureStream||!window.MediaRecorder)return toast('Video unavailable here. Use PNG.')
  const mimeType=['video/mp4;codecs=avc1.42E028','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
  if(!mimeType)return toast('No supported video encoder. Use PNG.')
- const length=allScenes?18:5
- let scene=-1
- function drawScene(i){
-  if(i===scene)return
-  scene=i;chapterPoster(src,editionStats,i);paintLayers(src)
- }
- if(allScenes)drawScene(0)
+ const seconds=motion.seconds,n=allScenes?(artType==='annual'?yearSlides().length:6):1,length=n*seconds
+ let scene=-1,paint
  c.width=src.width;c.height=src.height
- const ctx=c.getContext('2d'),stream=c.captureStream(24),chunks=[]
+ const stream=c.captureStream(24),chunks=[]
  try{
   const encoder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5500000})
   modal('Rendering a silent motion clip','<progress max="'+length+'" id="recording"></progress>'+btn('close','Cancel'))
@@ -195,20 +153,15 @@ async function clip(allScenes=false){
    if(!chunks.some(b=>b.size))return toast('Video unavailable. Use PNG.')
    readyToSave((allScenes?'listening-story.':'motion.')+(mimeType.includes('mp4')?'mp4':'webm'),new Blob(chunks,{type:mimeType}))
   }
-  encoder.onerror=()=>{closeModal();toast('Video encoder failed. Try a smaller format.')}
+  encoder.onerror=()=>{stream.getTracks().forEach(t=>t.stop());if(!target.isConnected)return;closeModal();toast('Video encoder failed. Try a smaller format.')}
   function draw(){
    if(encoder.state!=='recording')return
    const elapsed=(performance.now()-start)/1000
    if(!target.isConnected||elapsed>=length){encoder.stop();return}
-   if(allScenes)drawScene(Math.floor(elapsed/3))
-   const t=allScenes?elapsed%3/3:elapsed/length
+   const i=Math.min(n-1,Math.floor(elapsed/seconds))
+   if(i!==scene){scene=i;paint=framePainter(node=>printScene(node,allScenes?i:undefined))}
    target.value=elapsed
-   ctx.fillStyle='#090909';ctx.fillRect(0,0,c.width,c.height)
-   ctx.save();ctx.translate(c.width/2,c.height/2)
-   const z=1+.16*Math.exp(-t*11)+.015*Math.sin(t*6)
-   ctx.scale(z,z);ctx.globalAlpha=Math.min(1,t*10);ctx.drawImage(src,-c.width/2,-c.height/2);ctx.restore()
-   const x=(t*1.8-.4)*c.width,g=ctx.createLinearGradient(x-c.width*.3,0,x+c.width*.3,-c.height*.08)
-   g.addColorStop(0,'#fff0');g.addColorStop(.5,'#fff2');g.addColorStop(1,'#fff0');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height)
+   paint(c,elapsed,elapsed%seconds/seconds,i>0)
    requestAnimationFrame(draw)
   }
   encoder.start();draw()

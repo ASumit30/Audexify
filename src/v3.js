@@ -40,7 +40,7 @@ function liveStatus(){
  return `<section class="nowStrip">${validArt(v)?`<img alt="" width="52" height="52" referrerpolicy="no-referrer" src="${v.url}">`:''}<div class="grow"><small>${v.playing?'Now playing':'Paused'} · Spotify</small><b class="cut">${esc(v.name)} · ${esc(v.artist)}</b></div>${spotifyLink(v,'Listen')}${sq('connect','headphones','Player controls')}</section>`
 }
 function lookupArtwork(id){
- const v=S.track.find(r=>r.id===id)
+ const v=(page==='studio'?editionStats:S).track.find(r=>r.id===id)
  if(!v)return toast('Select a track first')
  const key=artworkKey(v),direct=spotifyTrackId(v)
  coverRequest++;artRecord=v;artMatches=[]
@@ -62,8 +62,8 @@ async function loadPhoto(file,done){
   const scale=Math.min(1,1920/Math.max(bmp.width,bmp.height))
   c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale))
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close()
-  if(token===coverRequest&&(!dialog||dialog.isConnected))done(c.toDataURL('image/jpeg',.93))
- }catch{if(dialog?.isConnected)$('#artResults').textContent='Choose a valid JPEG, PNG or WebP under 8 MB.';else toast('Choose a valid JPEG, PNG or WebP under 8 MB.')}
+  if(token===coverRequest&&(!dialog||dialog.isConnected))done(c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.93))
+ }catch{if(dialog?.isConnected&&$('#artResults'))$('#artResults').textContent='Choose a valid JPEG, PNG or WebP under 8 MB.';else toast('Choose a valid JPEG, PNG or WebP under 8 MB.')}
 }
 function applyArt(v,entry){
  const key=artworkKey(v)

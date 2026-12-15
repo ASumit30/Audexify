@@ -11,9 +11,9 @@ These tests simulate Spotify calls. They do not prove account authorization, del
 ## v2 verification
 
 - Run node build.mjs, node tests/test.mjs and node tests/player.mjs. The local suite includes checks for opt-in demo state, 100,000 events, typo and time search, queue deduplication, ZIP checksums and reset. The isolated player suite simulates Spotify endpoints and OAuth events, including invalid and repeated state, queue writes, private playlist creation, 403, 404 and 429 responses. No real credentials or account changes are needed.
-- Optional node tests/artwork.mjs requires @napi-rs/canvas. All 23 templates rendered at all four sizes with masks on and off. Checks include expected dimensions and drawn strings. Manual review is still necessary for custom content.
+- Optional node tests/artwork.mjs requires @napi-rs/canvas. The suite renders 27 designs at four sizes and the annual recap in portrait with masks on and off. Checks include expected dimensions and drawn strings. Manual review is still necessary for custom content.
 - Browser preview checks covered the welcome guide, demo, Minimal and Nerd layouts, 320, 390 and 820 pixel frames, queueing, reordering, saving a named queue, studio, separate player frame, PNG and PDF downloads and explicit ZIP and MP4 downloads. Both phone widths showed three tracks, three active days and seven minutes after import of the synthetic ZIP containing one exact duplicate.
-- Optional node tests/browser.cjs requires Playwright and Chromium. It intercepts HTTP requests and simulates the Spotify flow. Set CHROMIUM_PATH if needed. The local test runner had no Chromium executable, so the automated browser matrix remains unverified. Browser preview checks were performed separately.
+- Optional node tests/browser.cjs requires Playwright and Chromium. It intercepts HTTP requests and simulates the Spotify flow. Set CHROMIUM_PATH if needed. Use WIDTHS to supply a comma-separated subset of viewport widths. The default covers 320, 390, 820 and 1440 CSS pixels. The tests use synthetic data and mock Spotify responses.
 - Live Spotify sign-in, provider permissions, API responses, physical devices, Safari/Firefox, and real customer archives remain unverified. Playback and queue controls depend on Spotify eligibility. Raw history is kept out of the player.
 
 ## Historical v1 results
@@ -41,3 +41,5 @@ Real Spotify packages with consent, browser matrix including Safari and Firefox,
 - Large ZIPs and high playlist counts can still consume substantial memory. Decompression and initial normalization run in a worker, while rendering, interactive aggregations and PDF generation still use the main thread. Some tables, charts, sample inventories and summaries show limited or sampled results. Rankings and history have pagination.
 - Micro-interactions depend on browser support and reduced motion. Native date/select behavior varies. No exact visual parity claim for every effect in the reference. The quiz and bingo cover a subset of the proposed arcade. A release licence remains the owner's choice.
 
+
+Run node tests/recap.mjs with @napi-rs/canvas to verify annual filtering, story masks, record rotation, text layout and reset. Run python tests/seo.py after building and python tests/seo.py --live after deploying. The checks confirm the public token and metadata, not account ownership or search position.

@@ -79,10 +79,16 @@ function room(c,scene,offset=0,accent='',tiny=false){
  c.scale(1,.35)
  disc(-36,-60,205,'#cfbb98');disc(-36,-65,201,'#090a10')
  for(let i=77;i<196;i+=5){c.strokeStyle='#fff2';c.lineWidth=1.5;c.beginPath();c.arc(-36,-65,i,0,7);c.stroke()}
- disc(-36,-65,67,accent||horizon);disc(-36,-65,8,ink)
+ rotor(c,(g,a)=>recordFace(g,-36,-65,199,accent||horizon,a,'A'))
+ rotor(c,(g)=>{
+ const c=g
+ const disc=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
+ const path=(col,...pts)=>{c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.fillStyle=col;c.fill()}
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
  disc(191,-185,28,'#99938a');disc(191,-185,19,ink)
  path('#c6bdac',[185,-186],[196,-184],[168,8],[98,60],[91,50],[156,0])
  rect(73,43,37,26,'#f0e8dd');disc(-260,98,10,'#ff7956')
+ })
  c.restore()
  if(!tiny)for(let i=0;i<8500;i++)rect(rand()*1000,rand()*900,1.8,1.8,rand()>.5?'#fff1':'#1111')
  c.restore()

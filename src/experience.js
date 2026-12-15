@@ -13,10 +13,8 @@ function instructions(){
 function stopLanding(){
  disposeDisc?.();$('#welcome')._observer?.disconnect();stopSound();$('#welcome').replaceChildren()
 }
-function welcome(){
- stopLanding();theme();document.title='Audexify · Your music, decoded.'
- const resume=data.files.length>0
- $('#welcome').innerHTML=`<div class="intro">
+function welcomeMarkup(resume=false){
+ return `<div class="intro">
  <header class="landNav between"><button class="brand" data-act="toTop">${brand}</button>
  <nav class="line">${btn('scrollGuide','How it works','','plain')+btn('features','Features','','plain')+btn('policy','Privacy','','plain')}</nav>
  ${connectButton()}</header>
@@ -24,7 +22,7 @@ function welcome(){
  <section class="pitch">
  <div class="kicker"><span class="equalizer">${[5,12,18,10,15,6].map(h=>`<i style="height:${h}px"></i>`).join('')}</span> Personal music intelligence</div>
  <h1>Your music,<br><em>decoded.</em></h1>
- <p>Turn your Spotify listening history into personal insights, interactive timelines, and shareable stories.</p>
+ <p>Audexify turns your Spotify listening history into personal stats, interactive timelines and shareable yearly recaps.</p>
  <div class="landActions">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo',resume?'arrow':'play','btn outline')}</div>
  <button class="privacyLink line" data-act="policy">${icon('lock')} Your files stay on your device</button>
  </section>
@@ -35,9 +33,14 @@ function welcome(){
  <section class="walk section" id="guide"><div class="sticky"><div class="kicker">01 &nbsp; / &nbsp; Getting started</div><h2>Find your<br><em>listening history.</em></h2>
  <div class="wrap">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo','play')}</div></div>${instructions()}</section>
  <section id="features" class="section"><div class="kicker">02 &nbsp; / &nbsp; Explore Audexify</div><h2>A closer <em>listen.</em></h2>
- <div class="tour">${[['timeline','Time machine','Revisit the tracks you played on a birthday or the month you found a new favourite.'],['queue','Smart queues','Type “my songs at 2am” and build a queue from recorded listening times.'],['studio','Creative studio','Make a story, a poster or a pocket-sized listening receipt. Choose what stays private.']].map(([k,title,copy],i)=>`<article class="card"><div class="featureVisual f${i}">${figure(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
+ <div class="tour">${[['timeline','Time machine','Revisit the tracks you played on a birthday or the month you found a new favourite.'],['queue','Smart queues','Type “my songs at 2am” and build a queue from recorded listening times.'],['studio','Creative studio','Design a recap of your top songs and artists. Export a story, a video or a listening receipt.']].map(([k,title,copy],i)=>`<article class="card"><div class="featureVisual f${i}">${figure(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
  <div class="wrap">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo','play')}</div></section>
- <footer class="section wrap">${brand}<small class="grow">Independent of Spotify</small>${btn('policy','Privacy','','plain')+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
+ <footer class="section wrap">${brand}<small class="grow">Free to use · Independent of Spotify</small>${btn('policy','Privacy','','plain')+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
+ }
+const landingTitle=document.title
+function welcome(){
+ stopLanding();theme();document.title=landingTitle
+ $('#welcome').innerHTML=welcomeMarkup(data.files.length>0)
  const disc=$('#disc');document.fonts.ready.then(()=>{if(disc.isConnected)setupDisc()})
  $('#landingMotion').onchange=e=>{config.intensity=e.target.value;config.motion=config.intensity!=='Reduced';theme();disposeDisc?.();$('#disc').replaceWith($('#disc').cloneNode());setupDisc()}
  if('IntersectionObserver' in window){
@@ -71,7 +74,7 @@ function journal(){
  <h2>${esc(r.name)}</h2><p>${esc(r.artist)}${r.album?' · '+esc(r.album):''}</p><div class="wrap">${btn('detail','Track insights','wave','btn primary',itemKey(r))+addButton(r,true)+heart(itemKey(r))}</div><div class="wrap artActions">${artLinks(r)+btn('go','Listening story','arrow','plain','story')}</div></div>
  <button class="sleeve tilt" data-act="detail" data-arg="${esc(itemKey(r))}" aria-label="View track details">${cover(r)}</button>
  <div class="slideButtons line">${sq('slideTrack','prev','Previous track','-1')+sq('slideTrack','next','Next track','1')}</div>
- </section>`:'')+`<div class="quick">${[['Minutes listened',fmt(S.ms/60000),'analytics'],['Active days',fmt(S.days.size),'timeline'],['Tracks',fmt(S.track.length),'track'],['Leading artist',a?.name||'—','artist']].map(([k,v,p])=>`<button data-act="go" data-arg="${p}"><small>${k}</small><b class="cut">${esc(v)}</b></button>`).join('')}</div>`+
+ </section>`:'')+`<div class="quick">${[['Minutes listened',fmt(S.ms/60000),'analytics'],['Active days',fmt(S.days.size),'timeline'],['Tracks',fmt(S.track.length),'track'],['Leading artist',a?.name||'—','artist']].map(([k,v,p])=>`<button data-act="go" data-arg="${p}"><small>${k}</small><b class="cut">${esc(v)}</b></button>`).join('')}</div>`+yearInvite()+
  `<div class="between wrap"><h2>In rotation</h2>${tabs('listView',{track:'Tracks',artist:'Artists',album:'Albums'},listView)}</div><div class="rotation">${rows(S[listView],5)}</div>${goBtn(listView,'View all '+names[listView].toLowerCase())}`+
  journalExtras()+`<details class="card" id="moreStats"><summary>More listening insights</summary>${date(S.first)} – ${date(S.last)} · ${fmt(S.plays)} qualified plays${chart(S.a)}<div class="wrap">${goBtn('dna','Music DNA')+goBtn('analytics','Analytics')+goBtn('ask','Ask Audexify')}</div></details>`
 }

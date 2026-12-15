@@ -24,7 +24,7 @@ function downloadPNG(){
   download(artType+'.png',blob);toast('PNG prepared');confetti()
  })
 }
-const actions={...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,...layerActions,...storyActions,...releaseActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
+const actions={...annualActions,...deskActions,...experienceActions,...queueActions,...editionActions,...bridgeActions,...creatorActions,...layerActions,...storyActions,...releaseActions,pdf:()=>recapPDF(false),book:()=>recapPDF(true),arrange,moveBlock:(n)=>swapLayout(...n.split(',').map(Number)),
  runLab,clearLab:()=>{labFilters={};render()},labCsv:()=>recordsCsv(labRows),saveLab:()=>saveJSON('research',{filters:labFilters,range,from,to,timezone:config.zone,groups:labAgg}),
  plannedQueue:q=>{enqueueMany(planQueue(q,S).hits.map(toTrack));go('queue')},
  go:go,menu:()=>{if(innerWidth<=960){document.body.classList.toggle('menu');$('#side').inert=!document.body.classList.contains('menu')}else{config.compact=!config.compact;theme();visualise()}},
@@ -81,7 +81,7 @@ const actions={...experienceActions,...queueActions,...editionActions,...bridgeA
  groupCard:()=>{focusArt='';artType='group';go('studio')},
  query:q=>answer(q||$('#question').value),answersCsv:()=>recordsCsv(askResult.a),queryList:()=>build(historyTracks(askResult.a)),
  start:nextQuiz,choice:i=>{if(quiz.done)return;quiz.done=true;rounds++;quiz.win=quiz.options[i]===quiz.correct;if(quiz.win){score++;confetti()}render()},
- template:k=>{artType=k;render();window.scrollTo(0,0)},png:downloadPNG,
+ template:k=>{artType=k;deskTab='Design';render()},png:downloadPNG,
  csv:()=>recordsCsv(S.a),reduced:()=>saveJSON('history',reduced(S.a)),summary:()=>saveJSON('summary',{demo:!!data.demo,zone:config.zone,coverage:[S.first,S.last],played_ms:S.ms,events:S.a.length,qualified:S.plays,tracks:S.track.length,artists:S.artist.length,albums:S.album.length,activeDays:S.days.size,streak:S.streak}),
  demo:()=>{reset(indexDates(demo(),config.zone));go('home')},
  save:()=>modal('Save this workspace?',note('This writes a local copy including your listening history and memories. It replaces any previous snapshot on this browser.')+btn('confirmSave','Save locally','data','btn primary')),
@@ -93,7 +93,7 @@ const actions={...experienceActions,...queueActions,...editionActions,...bridgeA
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-act]')
  if(!el)return
- try{await actions[el.dataset.act](el.dataset.arg,el)}
+ try{if(stopPreview&&el.dataset.act!=='motionPreview')stopPreview();await actions[el.dataset.act](el.dataset.arg,el)}
  catch(err){closeModal();toast('This action failed. Check browser permissions and available storage.')}
 })
 function hideMenu(){document.body.classList.remove('menu');$('#side').inert=innerWidth<=960}
@@ -103,7 +103,7 @@ $('#modal').onclick=e=>{if(e.target===$('#modal')&&!worker){const r=e.target.get
 $('#files').onchange=e=>{let files=[...e.target.files];e.target.value='';ingest(files,importMode)}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')hideMenu()
- if(landing||preparedFile||$("#recording")||$("#packing"))return
+ if(stopPlayer||landing||preparedFile||$("#recording")||$("#packing"))return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!worker){e.preventDefault();actions.find()}
  if(e.key==='Enter'&&e.target.id==='question')answer(e.target.value)
 })
@@ -114,7 +114,7 @@ document.addEventListener('input',e=>{
  case 'libSearch':libSearch=v;part=0;refreshMatches();break
  case 'find':clearTimeout(find.timer);find.timer=setTimeout(()=>find(v),90);break
  case 'scrub':replayIndex=+v;showRace();break
- case 'subtitle':subtitle=v;drawPosters(true);break
+ case 'subtitle':subtitle=v;basePrint=null;drawPosters(true);break
  }
 })
 document.addEventListener('change',e=>{
@@ -137,7 +137,7 @@ document.addEventListener('change',e=>{
   case 'playlistB':playlistB=+v;return
   case 'quizType':quizType=v;quiz=null;break
   case 'chapterSelect':studioChapter=+v;drawPosters();return
-  case 'artType':artType=v;break
+  case 'artType':artType=v;deskTab='Design';break
   case 'ratio':ratio=v;break
   case 'intensity':config.intensity=v;config.motion=v!=='Reduced';break
   case 'design':design=v;break

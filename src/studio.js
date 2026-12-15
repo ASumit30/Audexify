@@ -1,5 +1,7 @@
-const templates={recap:'Personal Wrapped',receipt:'Listening receipt',festival:'Dream festival',passport:'Music passport',ticket:'Concert ticket',orbit:'Solar system',dna:'Music identity',bingo:'Song bingo',records:'Record book',timeline:'Music timeline',vinyl:'Vinyl sleeve',news:'Music newspaper',clock:'Listening clock',yearbook:'Yearbook',group:'Friendship recap',kyoto:'Kyoto listening room'}
+const templates={press:'Side A',halo:'Afterglow',signal:'Daily pulse',annual:'Year in sound',recap:'Personal Wrapped',receipt:'Listening receipt',festival:'Dream festival',passport:'Music passport',ticket:'Concert ticket',orbit:'Solar system',dna:'Music identity',bingo:'Song bingo',records:'Record book',timeline:'Music timeline',vinyl:'Vinyl sleeve',news:'Music newspaper',clock:'Listening clock',yearbook:'Yearbook',group:'Friendship recap',kyoto:'Kyoto listening room'}
 function poster(canvas,type,s,tiny=false,book=false){
+ if(['press','halo','signal'].includes(type))return sleevePoster(canvas,type,s,tiny)
+ if(type==='annual')return annualPoster(canvas,annualDeck(s)[0],tiny)
  if(type==='kyoto')return chapterPoster(canvas,s,studioChapter,tiny,book)
  if(Object.hasOwn(editions,type))return drawEdition(canvas,type,s,tiny)
  const colors=editionColours(s)
@@ -30,7 +32,7 @@ function poster(canvas,type,s,tiny=false,book=false){
  const track=i=>hideTitles?'Track '+(i+1):s.track[i]?.name||'—'
  const artist=i=>hideArtists?'Artist '+(i+1):s.artist[i]?.name||'—'
  const time=fmt(s.ms/60000),title=tiny||book?'':subtitle
- text('Audexify',60,.081,39,300)
+ stamp(c,60,H*.081,39*hh,fg)
  text(hideDates?'Archive':periodName||'All time',940,.081,29,550,fg,400,'right')
  line(60,.115,940,.115)
  text(title||templates[type],60,.212,67)
@@ -40,9 +42,7 @@ function poster(canvas,type,s,tiny=false,book=false){
   for(let i=1;i<6&&i<s.artist.length;i++)text(artist(i),500,.44+.084*i,75-6*i,825,ink,700,'center')
  }else if(type==='orbit'||type==='clock'||type==='vinyl'){
   if(type==='vinyl'){
-   circle(500,.51,244,'#09090b')
-   for(let i=105;i<240;i+=5)circle(500,.51,i,'#393443',false)
-   circle(500,.51,91,ink);circle(500,.51,13,bg)
+   lacquer(c,500,H*.51,244*hh,ink,'SIDE A')
   }else if(type==='clock'){
    const hours=Array(24).fill(0)
    s.a.forEach(e=>hours[e.hour]+=e.ms)

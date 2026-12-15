@@ -8,11 +8,11 @@ const track={name:'Fixture song',artists:[{name:'Example'}],uri:'spotify:track:'
 async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']})
  try{
- for(const width of [1440,390,820,320]){
+ for(const width of (process.env.WIDTHS||'390,320,820,1440').split(',').map(Number)){
   const ctx=await browser.newContext({viewport:{width,height:width===1440?900:844},reducedMotion:width===320?'reduce':'no-preference'})
   const errors=[],requests=[],api=[]
   let state
-  ctx.setDefaultTimeout(4500)
+  ctx.setDefaultTimeout(7500)
   ctx.on('page',page=>{
    page.on('pageerror',e=>errors.push(e.message+' '+e.stack))
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
@@ -21,6 +21,7 @@ async function run(){
    const r=route.request(),url=new URL(r.url())
    if(url.origin===origin){
     const name={'/':'index','/callback':'callback','/player.html':'player'}[url.pathname]
+    if(url.pathname.startsWith('/brand/'))return route.fulfill({path:'dist'+url.pathname})
     if(!name)return route.fulfill({status:204})
     requests.push(name)
     return route.fulfill({contentType:'text/html',body:fs.readFileSync('dist/'+name+'.html')})
@@ -72,9 +73,27 @@ async function run(){
    await act('reorder')
    await act('nameQueue');await page.locator('#queueName').fill('Test');await act('storeQueue')
    await shot('queue')
-   await act('go','studio');await page.waitForSelector('#art');await shot('studio')
+   await act('go','home')
+   await act('playYear')
+   await page.waitForSelector('#yearFrame')
+   await shot('recap')
+   await act('nextYearFrame')
+   await act('designYear','current')
+   await page.waitForSelector('#annualSlide')
+   await shot('editYear')
+   await page.selectOption('#artType','press')
+   await act('desk','Layers')
+   await page.locator('#layer_text').fill('A song for the ride home')
+   await act('addLayer','sticker')
+   await act('undoLayer')
+   assert.equal(await page.locator('#layer_text').inputValue(),'A song for the ride home')
+   await act('resetLayers')
+   await act('desk','Design')
+   await shot('studio')
    assert.equal(await page.locator('#art').getAttribute('height'),'1920')
    if(width===1440){
+    await act('desk','Export')
+    await page.getByText('More from this selection',{exact:true}).click()
     for(const a of ['png','book','carousel','video']){
      const prepare=['carousel','video'].includes(a)
      if(prepare)await act(a)
@@ -84,6 +103,7 @@ async function run(){
      if(process.env.VISUAL_DIR)await d.saveAs(process.env.VISUAL_DIR+'/'+d.suggestedFilename())
      console.log('Export',a,d.suggestedFilename(),buffer.length)
     }
+    await act('desk','Design')
     for(const v of ['16:9','1:1','4:5','9:16'])await page.selectOption('#ratio',v)
     for(const v of await page.locator('#artType option').evaluateAll(opts=>opts.map(o=>o.value))){
      await page.selectOption('#artType',v)

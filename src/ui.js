@@ -53,7 +53,7 @@ const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>
 const orderNames={ms:'Listening time',plays:'Qualified plays',events:'Playback events',first:'First heard',last:'Recently heard'}
 const palette={Mono:['#f3f3f1','#171717','220,220,218'],Violet:['#b99cff','#6940be','166,128,255'],Azure:['#8abfff','#255ebe','93,165,255'],Rose:['#ffa9ce','#a82667','239,105,170'],Mint:['#6de4cf','#00735f','74,212,187'],Apricot:['#ffc693','#974100','234,147,80']}
 let config={zone:'local',light:false,adaptive:true,nerd:false,intensity:'Calm',accent:'Mono',motion:true,compact:false,mask:true}
-let landing=true,slide=0,savedQueues=[],selectedTint='',data=blank(),friends=[],snapshot=null,page='home',range='all',from='',to='',order='ms',part=0,term='',step='auto',historyFilter={},favorites=new Set(),memories=[],draft=[],cache={},S,periodName,callbacks=[],timer,quiz=null,score=0,rounds=0,quizType='mix',askResult,importMode,worker=null,artType='chrome',ratio='9:16',design='Auto',subtitle='',hideTitles=false,artFont='Inter',replayIndex=0,sortMode='ms',libSearch='',playlistA=0,playlistB=1,chartUnit='month',focusArt='',eraIndex=0,comparePeriod='year',snapshotReport=null
+let landing=true,slide=0,savedQueues=[],selectedTint='',data=blank(),friends=[],snapshot=null,page='home',range='all',from='',to='',order='ms',part=0,term='',step='auto',historyFilter={},favorites=new Set(),memories=[],draft=[],cache={},S,periodName,callbacks=[],timer,quiz=null,score=0,rounds=0,quizType='mix',askResult,importMode,worker=null,artType='press',ratio='9:16',design='Auto',subtitle='',hideTitles=false,artFont='Inter',replayIndex=0,sortMode='ms',libSearch='',playlistA=0,playlistB=1,chartUnit='month',focusArt='',eraIndex=0,comparePeriod='year',snapshotReport=null
 const today=()=>{let dt=new Date();return iso(+dt-dt.getTimezoneOffset()*60000)}
 const years=()=>[...new Set(data.events.map(e=>e.day.slice(0,4)))]
 function scope(d){
@@ -95,11 +95,12 @@ function toast(t){
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.className='',3100)
 }
 function modal(title,html){
+ stopPlayer?.()
  let m=$('#modal');m.innerHTML=`<div class="between head"><h2>${esc(title)}</h2>${sq('close','close','Close')}</div><div class="stack">${html}</div>`
  if(!m.open)m.showModal()
  m.scrollTop=0
 }
-function closeModal(){preparedFile=null;if(worker){worker.terminate();worker=null}$('#modal').close();clearTimeout(find.timer);$('#modal').innerHTML='';theme()}
+function closeModal(){stopPlayer?.();preparedFile=null;if(worker){worker.terminate();worker=null}$('#modal').close();clearTimeout(find.timer);$('#modal').innerHTML='';theme()}
 function go(k){
  if(landing){stopLanding();landing=false}
  closeModal();document.body.classList.remove('menu')
@@ -107,6 +108,7 @@ function go(k){
  render();window.scrollTo(0,0)
 }
 function render(){
+ stopPreview?.();basePrint=null;stageObserver?.disconnect()
  disposeStory?.();disposeStory=null
  document.body.classList.toggle("landing",landing)
  if(landing)return welcome()
