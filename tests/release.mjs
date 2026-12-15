@@ -6,6 +6,7 @@ const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas')
 const code=fs.readFileSync('dist/offline.html','utf8').split('<script>')[1].split('</script>')[0]
 const origin='https://example.test',messages=[],listeners=[],target={},elements={
  '#playerHost iframe':{contentWindow:{postMessage:(payload,to)=>messages.push({payload,to})}},
+ '#modalTitle':{focus(options){this.focused=options.preventScroll}},
  '#artResults':target,'#uploadArtwork':{},'#modal':{showModal(){},close(){}}
 }
 const c=createCanvas(1,1)
@@ -29,6 +30,7 @@ assert.equal(run('connectedSpotify'),false)
 run('toast=()=>{};render=()=>{};theme=()=>{}')
 fire('connected')
 run('actions.lookupArt(S.track[0].id);actions.enableArtwork()')
+assert.equal(elements['#modalTitle'].focused,true)
 assert.equal(messages[0].payload.query,'Track 10 Charli xcx')
 assert.equal(messages[0].to,origin)
 const items=[{id,url:'https://i.scdn.co/image/abc',name:'Track 10',artist:'Charli xcx'}]

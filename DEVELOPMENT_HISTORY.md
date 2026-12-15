@@ -21,6 +21,7 @@ Dates use Indian Standard Time (UTC+05:30). Entries are recorded retrospectively
 | 2026-12-15 | Domain migration baseline | Commit [e41b7ee](https://github.com/ASumit30/Audexify/commit/e41b7ee6c64f6c547fb95fc8fd1a886d97ae7a62) rebuilt byte for byte. The canonical and legacy homepages responded over HTTPS. |
 | 2026-12-15 | Audexify 3.2 performance, accessibility and stability update | Split the hosted landing page and workspace, retained a portable offline build, pre-rendered the CD surface, moved initial rankings to the importer worker and tightened ZIP and Spotify session handling. |
 | 2026-12-15 | 3.2 regression checks and lab measurements | Three paired local runs per profile. Median mobile and desktop blocking time fell from 1,728 and 451 ms to 0 ms. Browser checks covered four widths and a synthetic archive. See [test notes](TESTING.md) for the complete figures, tradeoffs and scope. |
+| 2026-12-15 | 3.2 production checks | Vercel reported success for [02d5219](https://github.com/ASumit30/Audexify/commit/02d5219b9d4d230440aa8e54097f603b26312fbd). Both origins served the tested homepage. The apex redirected to www. Both player and callback pairs responded with noindex and private, no-store. The live SEO and asset suite passed. |
 
 ## Project references
 
