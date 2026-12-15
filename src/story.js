@@ -27,7 +27,7 @@ function listeningStory(){
  if(!S.a.length)return head+emptyPage()
  const cards=chapters(S)
  return head+`<div class="roomStory"><div class="roomView"><canvas width="1000" height="900" aria-label="A turntable overlooking the mountains, from sunrise to night"></canvas>
- <nav aria-label="Story chapters">${cards.map(([title],i)=>`<button data-act="chapter" data-arg="${i}" aria-label="Chapter ${i+1} · ${title}">${pad(i+1)}</button>`).join('')}</nav></div>
+ <nav aria-label="Story chapters">${cards.map(([title],i)=>`<button data-act="chapter" data-arg="${i}" aria-label="Chapter ${pad(i+1)} · ${esc(title)}">${pad(i+1)}</button>`).join('')}</nav></div>
  <div class="narrative">${cards.map(([tag,name,sub,metric],i)=>`<section id="chapter${i}" class="verse"><small>${pad(i+1)} / 06 &nbsp; · &nbsp; ${tag}</small><h2>${esc(name)}</h2><p>${esc(sub)}</p><strong>${esc(metric)}</strong>
  ${i===5?btn('editStory','Create my six slides','down','btn primary'):btn('chapter','Next chapter','down','plain',i+1)}</section>`).join('')}</div></div>`
 }

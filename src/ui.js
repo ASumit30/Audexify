@@ -1,4 +1,3 @@
-const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const fmt=n=>Math.round(n).toLocaleString('en-US'),dur=n=>n>=3600000?(n/3600000).toFixed(1)+' h':n>=60000?fmt(n/60000)+' min':Math.round(n/1000)+' sec'
 const date=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—'
@@ -42,17 +41,16 @@ const sq=(act,ic,title,arg='',cls='')=>`<button class="square ${cls}" aria-label
 const goBtn=(k,label='View all')=>btn('go',label,'','plain',k)
 const select=(id,options,val,label=id)=>`<select id="${id}" aria-label="${esc(label)}">${Object.entries(options).map(([v,t])=>`<option value="${esc(v)}" ${String(val)===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`
 const opts=a=>Object.fromEntries(a.map(x=>[x,x]))
-const tabs=(action,obj,active)=>`<div class="tabs">${Object.entries(obj).map(([k,v])=>btn(action,v,'','tab '+(k===active?'active':''),k)).join('')}</div>`
+const tabs=(action,obj,active)=>`<div class="tabs">${Object.entries(obj).map(([k,v])=>btn(action,v,'','tab '+(k===active?'active':''),k).replace('<button','<button aria-pressed="'+(k===active)+'"')).join('')}</div>`
 const panel=(title,html,action='',cls='')=>`<section class="card ${cls}"><div class="head between"><h2>${esc(title)}</h2>${action}</div>${html}</section>`
 const metric=(label,v,ic='wave',sub='')=>`<section class="card metric"><div class="line">${icon(ic)}${esc(label)}</div><b>${esc(v)}</b>${sub?'<small>'+esc(sub)+'</small>':''}</section>`
 const grid=(html,cls='')=>`<div class="grid ${cls}">${html}</div>`
 const statsGrid=rows=>grid(rows.map(v=>metric(...v)).join(''),rows.length===3?'three':'four')
 const empty=(s='No events in this selection.')=>`<div class="empty">${esc(s)}</div>`
 const note=s=>`<div class="note">${s}</div>`
-const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>'<th>'+esc(x)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(x=>'<th scope="col">'+(x?esc(x):'<span class="srOnly">Actions</span>')+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 const orderNames={ms:'Listening time',plays:'Qualified plays',events:'Playback events',first:'First heard',last:'Recently heard'}
 const palette={Mono:['#f3f3f1','#171717','220,220,218'],Violet:['#b99cff','#6940be','166,128,255'],Azure:['#8abfff','#255ebe','93,165,255'],Rose:['#ffa9ce','#a82667','239,105,170'],Mint:['#6de4cf','#00735f','74,212,187'],Apricot:['#ffc693','#974100','234,147,80']}
-let config={zone:'local',light:false,adaptive:true,nerd:false,intensity:'Calm',accent:'Mono',motion:true,compact:false,mask:true}
 let landing=true,slide=0,savedQueues=[],selectedTint='',data=blank(),friends=[],snapshot=null,page='home',range='all',from='',to='',order='ms',part=0,term='',step='auto',historyFilter={},favorites=new Set(),memories=[],draft=[],cache={},S,periodName,callbacks=[],timer,quiz=null,score=0,rounds=0,quizType='mix',askResult,importMode,worker=null,artType='press',ratio='9:16',design='Auto',subtitle='',hideTitles=false,artFont='Inter',replayIndex=0,sortMode='ms',libSearch='',playlistA=0,playlistB=1,chartUnit='month',focusArt='',eraIndex=0,comparePeriod='year',snapshotReport=null
 const today=()=>{let dt=new Date();return iso(+dt-dt.getTimezoneOffset()*60000)}
 const years=()=>[...new Set(data.events.map(e=>e.day.slice(0,4)))]
@@ -77,7 +75,6 @@ function theme(key=''){
  b.style.setProperty('--rgb',tint?hexRGB(tint).join(','):colors[2])
  b.classList.toggle('tinted',!!tint)
 }
-const noMotion=()=>!config.motion||config.intensity==='Reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches
 function nav(){
  if(!config.nerd)return minimalNav()
  const navItem=k=>`<button class="navbtn ${page===k?'active':''}" ${page===k?'aria-current="page"':''} data-act="go" data-arg="${k}" title="${names[k]}">${icon(k)}<span>${names[k]}</span></button>`
@@ -96,25 +93,36 @@ function toast(t){
 }
 function modal(title,html){
  stopPlayer?.()
- let m=$('#modal');m.innerHTML=`<div class="between head"><h2>${esc(title)}</h2>${sq('close','close','Close')}</div><div class="stack">${html}</div>`
+ let m=$('#modal');m.innerHTML=`<div class="between head"><h2 id="modalTitle" tabindex="-1">${esc(title)}</h2>${sq('close','close','Close')}</div><div class="stack">${html}</div>`
  if(!m.open)m.showModal()
+ $('#modalTitle').focus({preventScroll:true})
  m.scrollTop=0
 }
 function closeModal(){stopPlayer?.();preparedFile=null;if(worker){worker.terminate();worker=null}$('#modal').close();clearTimeout(find.timer);$('#modal').innerHTML='';theme()}
 function go(k){
  if(landing){stopLanding();landing=false}
- closeModal();document.body.classList.remove('menu')
+ closeModal();hideMenu()
  page=k;part=0;term='';historyFilter={};quiz=null;askResult=null;replayIndex=0
  render();window.scrollTo(0,0)
+ $('#main').focus({preventScroll:true})
 }
 function render(){
- stopPreview?.();basePrint=null;stageObserver?.disconnect()
+ const focused=document.activeElement
+ stopPreview?.();basePrint=null;stageObserver?.disconnect();thumbObserver?.disconnect()
  disposeStory?.();disposeStory=null
  document.body.classList.toggle("landing",landing)
+ $('#main').hidden=landing
+ $('#welcome').hidden=!landing
  if(landing)return welcome()
  clearInterval(timer);timer=null;theme();S=getStats();nav()
  document.title='Audexify · '+names[page]
  const pages={home:config.nerd?home:journal,queue:queuePage,track:ranking,artist:ranking,album:ranking,timeline,analytics,research,dna,library,device,privacy,studio,story:listeningStory,friends:compare,game,ask,data:centre,settings}
  $('#main').innerHTML=`<div class="stack" id="page">${pages[page]()}<footer id="foot">${data.demo?'Synthetic demo':'On-device workspace'} · Independent of Spotify · ${btn('methods','How stats work','','plain').replace('class="plain"','class="plain" style="display:inline"')}</footer></div>`
  if(page==='home'&&config.nerd)applyLayout();if($('#moreStats'))$('#moreStats').ontoggle=()=>{if($('#moreStats')?.open)visualise()};visualise();if(page==='research')runLab();if(page==='analytics'&&S.a.length)periodResult();animateIn();mountCredits();mountRelease()
+ // Restore focus after replacing a control, without interpolating an imported ID into CSS.
+ if(focused&&!focused.isConnected&&!$('#modal').open){
+  const next=focused.id?document.getElementById(focused.id):
+   focused.dataset.act&&all('[data-act]').find(el=>el.dataset.act===focused.dataset.act&&el.dataset.arg===focused.dataset.arg&&el.getClientRects().length)
+  ;(next||$('#main')).focus({preventScroll:true})
+ }
 }

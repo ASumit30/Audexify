@@ -82,7 +82,7 @@ function drawChart(el){
   let px=x(i),py=y(v),c=(x(i-1)+px)/2
   path+=i?`C${c} ${y(pts[i-1][1])} ${c} ${py} ${px} ${py}`:`M${px} ${py}`
   const label=k.length===4?k:k.length===7?new Date(k+'-01T00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'}):k.slice(5)
-  if(i%gap===0)labels+=`<text x="${px}" y="${h-3}" text-anchor="middle">${label}</text>`
+  if(i%gap===0)labels+=`<text x="${px}" y="${h-3}" text-anchor="middle">${esc(label)}</text>`
  })
  const id='grad'+Math.random().toString(36).slice(2)
  el.innerHTML=`<svg role="img" aria-label="Listening time by period" height="${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ac)" stop-opacity=".42"/><stop offset="1" stop-color="var(--ac)" stop-opacity=".015"/></linearGradient></defs>${lines}${labels}<path fill="url(#${id})" d="${path}L${x(pts.length-1)} ${h-30}H${x(0)}Z"/><path class="trend" pathLength="1" d="${path}" fill="none" stroke="var(--ac)" stroke-width="2.6"/><circle r="5" fill="var(--ac)" stroke="var(--card)" stroke-width="2" cx="${x(pts.length-1)}" cy="${y(pts.at(-1)[1])}"/></svg><div class="tip" hidden></div>`
@@ -106,7 +106,7 @@ function bars(a,k,limit=8){
 function visualise(){
  if($('#wave'))wave($('#wave'))
  all('.chart').forEach(drawChart)
- if($('#art'))drawPosters()
+ if($('#art')&&!basePrint)drawPosters()
  if($('#network'))drawNetwork()
 }
 let resize;window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(visualise,120)})

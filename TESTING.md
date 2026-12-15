@@ -1,3 +1,73 @@
+# Audexify 3.2 verification
+
+## Performance on 15 December 2026
+
+The supplied 3.1 PageSpeed report recorded performance of 74 on mobile and 83 on desktop. Blocking time was 1,390 ms and 390 ms. Accessibility was 98 on both profiles. Best Practices and SEO scored 100. Those are external lab results.
+
+For a controlled comparison, the 3.1 build from `e41b7ee` and the 3.2 build ran alternately on the same machine. Each cell below is the median of three Lighthouse 13.0.1 runs using Chromium 141, fresh browser launches, simulated throttling, gzip and the local server in `tests/lab.cjs`. The desktop runs used the desktop preset. These figures do not represent Vercel field traffic.
+
+| Metric | Mobile 3.1 | Mobile 3.2 | Desktop 3.1 | Desktop 3.2 |
+| --- | ---: | ---: | ---: | ---: |
+| Performance | 72 | 100 | 81 | 100 |
+| Accessibility | 98 | 100 | 98 | 100 |
+| Best Practices | 100 | 100 | 100 | 100 |
+| SEO | 92 | 92 | 92 | 92 |
+| Total blocking time | 1,728 ms | 0 ms | 451 ms | 0 ms |
+| First contentful paint | 1.55 s | 0.68 s | 0.41 s | 0.22 s |
+| Largest contentful paint | 1.56 s | 1.80 s | 0.41 s | 0.54 s |
+| Layout shift | 0 | 0 | 0 | 0 |
+
+Mobile blocking time in the three 3.2 runs was 25, 0 and 0 ms. Desktop was 0 in each run. A zero median does not imply that every device or later interaction is free of long tasks.
+
+A separate 4× CPU profile of 3.1 recorded a 1,420 ms main-thread task. The largest JavaScript sample groups were the 1,080 × 1,080 CD texture loop and its light-band calculation. On 3.2 neither ran at hosted startup. The CD uses responsive WebP artwork rendered from the same code, with the interactive shader allocated on demand. Landing animations use transforms and opacity. Lighthouse reported no non-composited animations on the updated homepage.
+
+Initial HTML shrank from 388,907 to 36,365 bytes. It now preloads local fonts and defers the workspace until needed. The full stylesheet remains available for all workspace states. The tradeoff is an extra first-use request for the workspace and more desktop image bytes. In the first paired runs, total transfer changed from 163,500 to 158,870 bytes on mobile and 163,500 to 324,531 on desktop. The visible disc can now count toward LCP. Both measured medians remain below 2.5 seconds.
+
+The only failed local SEO audit was Lighthouse's robots.txt download. The Chromium DevTools request returned a CSP violation on both versions. Audexify keeps `connect-src 'none'` on the archive. Check the real HTTP response, canonical metadata, sitemap, structured data, Google token and private-route controls separately with `python tests/seo.py --live`. No review or rating was added. A fresh external PageSpeed run was rate-limited. No fresh external score, security grade, ranking or real-user result is inferred from these tests.
+
+## Reproduce
+
+Build with Node 24 and run the following from the project root. The build and first two JavaScript suites use only Node. Canvas suites use @napi-rs/canvas. Browser suites use Playwright and Chromium, with optional CHROMIUM_PATH. Accessibility checks use axe-core 4.14.1. Test tools are separate from the shipped site.
+
+```sh
+node build.mjs
+node tests/test.mjs
+node tests/player.mjs
+python tests/seo.py
+node tests/artwork.mjs
+node tests/recap.mjs
+node tests/release.mjs
+node tests/browser.cjs
+node tests/stability.cjs
+node tests/accessibility.cjs
+```
+
+With Lighthouse installed locally, specify CHROME_PATH if needed. Set LAB_DIST to another build directory to compare releases. Run each profile three times, in sequence. In an isolated container without a browser sandbox the measured runs used the additional Chromium flag `--no-sandbox`.
+
+```sh
+node -r ./tests/lab.cjs node_modules/lighthouse/cli/index.js http://127.0.0.1:8183/ --chrome-flags="--disable-dev-shm-usage --headless --disable-gpu" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=mobile.json
+node -r ./tests/lab.cjs node_modules/lighthouse/cli/index.js http://127.0.0.1:8183/ --preset=desktop --chrome-flags="--disable-dev-shm-usage --headless --disable-gpu" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=desktop.json
+```
+
+To refresh the CD and sample covers after artwork changes, build, run `node tests/render-disc.cjs` in Chromium and build again. The release uses checked-in renders. Review the standalone and hosted layouts together. Keep critical styles inside matching home:start and home:end comments, including complete media rules.
+
+## Test coverage and limits
+
+- Synthetic ZIP, JSON, duplicate and overlap handling, time zones, malformed files, library and account categories, masking and CSV formula escaping. A separate desktop browser check used 100,000 generated events spaced four minutes apart, 180 seconds each. Both builds returned 2,100 titles and 18,000,000,000 ms. Time to overview changed from 1,413 to 1,187 ms and the longest observed import task from 338 to 223 ms in this single comparison. Structured cloning and rendering still cost time.
+- Chromium at 320, 390, 820 and 1440 px. Checked dashboard, search, queues, listening story, annual recap, design settings, layers, history, Nerd tools and mobile menu. The portable file was exercised in an offline context. Warm and cold workspace actions, retry after a failed script request, snapshot save/restore/clear and escaped imported text were tested.
+- PNG, single PDF, book PDF, slides ZIP and silent MP4 downloads checked by signature. CSV, JSON, M3U and URI text inspected. Static canvas tests covered templates, yearly masks, chapter changes and moving parts. WebM, native share sheets, hardware-specific WebGL, physical phones and browser print dialogs need device testing.
+- Keyboard entry, Escape, focus return, search shortcut and reduced motion passed. Automated axe checks returned no violations in the tested welcome, import, overview, timeline, Studio, Story, queue, library, analytics, privacy, research, settings and data views. This is not a manual screen-reader certification.
+- Spotify tests simulated PKCE, callback and state checks, playback controls, saved tracks, playlist retrieval, search, queueing, private playlist creation, errors, expiry and disconnect. No live Spotify account, real playback or writes were used.
+
+## Security and privacy review
+
+The audit covered the 12 commits reachable from the sole branch at the migration baseline, including commit messages and 153 distinct Git blobs verified by object hash. Pattern checks for credential assignments, provider tokens, private keys, credential-bearing URLs and contact details produced no confirmed exposed secrets. Two matches were README prose. The public client ID and search verification value are intentional. This is a bounded scan of repository content. It cannot establish that no secret exists in deleted refs, third-party systems or unrecognised formats.
+
+Reviewed the frame boundary, user-triggered Spotify requests, authorization state, callback cleanup, local snapshots, DOM insertion, cover sources, file limits and exports. Both callback origins are retained. The player and archive share an origin. Access is held in memory and session teardown aborts outstanding requests. No client secret is used. Workspace snapshots remain unencrypted and origin-specific. The legacy origin is still needed to retrieve earlier snapshots. Exports and user-entered text can reveal private information.
+
+ZIP directory bounds, counts, compression methods, size budgets and checksums are validated. Stored entries use byte views. Unsupported JSON entries are discarded before joining the imported data. Imports have a 5,000-file workspace limit. Memory use still depends on record count and the browser. Original files do not leave the importer. The optional player receives approved API inputs and Spotify's artwork host receives image requests. The hosting service sees normal static resource requests.
+
+
 ## 3.1 checks
 
 Run `node build.mjs`, then `node tests/test.mjs` and `node tests/player.mjs`. With @napi-rs/canvas installed, run `node tests/artwork.mjs` and `node tests/release.mjs`. The latter exercises dashboard and comparison rendering, time filters, both directions of the artwork interface with synthetic messages, all six story canvases, masks and workspace reset. For visual inspection set VISUAL_DIR to an existing temporary directory. The fixture includes a user caption.

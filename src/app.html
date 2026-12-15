@@ -74,10 +74,10 @@
 }</script>
 <style>/*CSS*/</style></head>
 <body class="landing minimal">
-<div id="welcome"><!--WELCOME--></div><div id="backdrop"></div><aside id="side"></aside>
+<main id="welcome" tabindex="-1"><!--WELCOME--></main><div id="backdrop"></div><aside id="side"></aside>
 <header id="top"></header>
-<main id="main" data-nosnippet></main><nav id="dock"></nav>
-<div id="playerHost" hidden></div><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<main id="main" hidden tabindex="-1" data-nosnippet></main><nav id="dock" aria-label="Workspace"></nav>
+<div id="playerHost" data-nosnippet hidden></div><dialog id="modal" aria-labelledby="modalTitle" data-nosnippet></dialog><div id="toast" data-nosnippet role="status"></div>
 <input id="files" type="file" accept=".zip,.json" multiple hidden>
 <noscript>Enable JavaScript to analyse files on this device.</noscript>
 <script>/*APP*/</script></body></html>

@@ -8,7 +8,7 @@
 
 A privacy-first listening archive and music intelligence workspace.
 
-`v3.1` · `Local-first` · `Spotify history` · `No build dependencies`
+`v3.2` · `Local-first` · `Spotify history` · `No build dependencies`
 
 [**Open Audexify**](https://www.audexify.in/) · [Quick start](#run) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
 
@@ -53,11 +53,11 @@ Audexify is an independent project and is not affiliated with or endorsed by Spo
 
 ## Documentation
 
-[Run locally](#run) · [Build and verify](#build-and-verify) · [Creative tools](#public-site-and-creative-tools) · [3.1 changes](#31-changes) · [Existing features](#existing-features) · [Spotify setup](#optional-spotify-setup) · [First use](#first-use-and-coverage) · [Data contract](#data-contract-and-assumptions) · [Privacy](#privacy-and-scope)
+[Run locally](#run) · [Build and verify](#build-and-verify) · [Creative tools](#public-site-and-creative-tools) · [3.2 changes](#32-changes) · [3.1 changes](#31-changes) · [Existing features](#existing-features) · [Spotify setup](#optional-spotify-setup) · [First use](#first-use-and-coverage) · [Data contract](#data-contract-and-assumptions) · [Privacy](#privacy-and-scope)
 
 ## Run
 
-Open dist/index.html in a current browser with JavaScript enabled. Use a real browser instead of an email or file manager preview. Use the welcome guide to request Extended streaming history from Spotify. Upload reads files locally. Explore demo generates a synthetic workspace only on request. On a phone use More for the full menu. Ctrl/Cmd + K searches the current selection and all pages.
+For a portable copy, download [dist/offline.html](dist/offline.html) and open it in a current browser with JavaScript enabled. Use a real browser instead of an email or file manager preview. Use the welcome guide to request Extended streaming history from Spotify. Upload reads files locally. Explore demo generates a synthetic workspace only on request. On a phone use More for the full menu. Ctrl/Cmd + K searches the current selection and all pages.
 
 If you prefer localhost, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` and open http://127.0.0.1:8080/. Stop the server with Ctrl+C. For Spotify, serve dist over HTTPS with clean paths for /player and /callback. The local Python server above is for offline features. Serve over HTTPS and disable analytics, third-party injection and script rewriting. The standalone file is the simplest offline option. There is no service worker.
 
@@ -71,10 +71,11 @@ node tests/test.mjs
 node tests/player.mjs
 ```
 
-The build assembles the source, runs syntax checks, embeds Inter subsets and the importer worker, and writes a portable index.html plus separate player.html and callback.html documents. Source files share one lexical scope in the order listed in build.mjs. Edit the source files and rebuild, as changes made directly to dist are overwritten.
+The build checks JavaScript syntax and writes a hosted homepage, landing script, workspace code and styles, self-hosted Inter fonts, player and callback documents, and the separate single-file offline edition. Both editions embed the local importer worker. Source files share one lexical scope in the order listed in build.mjs. Edit the source files and rebuild, as changes made directly to dist are overwritten.
 
 | Source | Purpose |
 | --- | --- |
+| src/boot.js, landing.js, disc.js, texture.js | Hosted activation, shared interactions, WebGL light and original procedural artwork |
 | src/app.html, style.css, ui.js | Document, themes, responsive navigation, dialogs, controls and render state |
 | src/zip.js, normalize.js, engine.js | Bounded ZIP reading, schema adaptation, reconciliation, grouping, metrics and rule-based questions |
 | src/demo.js | Generated listening events, seeded with a small catalogue of song names |
@@ -94,6 +95,14 @@ The build assembles the source, runs syntax checks, embeds Inter subsets and the
 - Choose a year on Home to play Your year in sound. Rankings use recorded listening time. Repeat play counts use the 30-second threshold. New tracks are compared with earlier imported years only. Comparisons use each year's available dates. This independent recap does not reproduce Spotify's rankings.
 - Studio has Design, Layers, Motion and Export tabs. Edit headings, colours, order and visibility for recap slides. The recap uses portrait output. Design edits are temporary. Changing recap year or resetting the workspace clears chapter edits. The layer stack is shared across templates until cleared.
 - Record movement is rendered separately from stationary type. The default duration is four seconds per slide. Choose a transition and speed in Motion. The player respects reduced motion by starting paused.
+
+## 3.2 changes
+
+- The hosted homepage displays the existing holographic CD from two responsive renders of the original canvas artwork. Spin and tilt stay interactive. WebGL starts on a lighting change on supported desktops. The standalone edition retains the original local renderer.
+- The first workspace action loads the full styles and code. A failed load can be retried. Standalone use requires only `dist/offline.html`. Keep the entire `dist` directory together for hosting.
+- Imports now compute initial rankings in the worker, validate ZIP boundaries and discard incomplete entries. Studio draws templates near the visible strip. Paused recaps stop scheduling frames.
+- Each view has a main landmark. Dialog headings, navigation, screen-reader labels, keyboard focus and reduced motion have dedicated checks. Player requests bypass browser caches. Expiry and disconnect cancel requests and clear the local player state.
+- In three paired local Lighthouse runs per profile, median performance went from 72 to 100 mobile and 81 to 100 desktop. Median blocking time fell from 1,728 ms and 451 ms to 0 ms. Accessibility reached 100. The CD increased desktop transfer size and LCP rose slightly. [Measurements and test scope](TESTING.md) include the local robots.txt audit limitation.
 
 ## 3.1 changes
 
@@ -141,7 +150,7 @@ Artist diversity is normalized Shannon entropy. Monthly era boundaries use total
 
 ## Privacy and scope
 
-The archive makes no network analysis calls. Its content security policy blocks outbound connections and permits inline application code, local fonts, data images, Spotify cover images and a blob worker. Opening a hosted page still contacts the host. Only after choosing Spotify does the archive load a same-origin player frame, with its own policy allowing Spotify API, token and artwork hosts. The iframe separates code paths but shares the site origin. Signed-in playback refreshes every 20 seconds in the foreground, even when minimised. Catalogue searches and deliberately submitted track identifiers go to Spotify. The archive receives a colour, track details for the playback strip and requested artwork matches. The player retains the OAuth token. Displaying remote covers loads images from i.scdn.co. Disconnect clears remote matches. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
+The archive makes no network analysis calls. Its content security policy blocks fetch and socket connections. The hosted homepage runs scripts and fonts only from its own origin. The offline file embeds both. Each permits local images, Spotify artwork and a blob worker. Opening a hosted page still contacts the host. Only after choosing Spotify does the archive load a same-origin player frame, with its own policy allowing Spotify API, token and artwork hosts. The iframe separates code paths but shares the site origin. Signed-in playback refreshes every 20 seconds in the foreground, even when minimised. Catalogue searches and deliberately submitted track identifiers go to Spotify. The archive receives a colour, track details for the playback strip and requested artwork matches. The player holds the access token in memory until expiry, reload or disconnect. Hiding controls keeps the connection active. Displaying remote covers loads images from i.scdn.co. Disconnect clears remote matches. For stronger isolation open the standalone file offline. Browser extensions, a modified host, shared profiles and device-level access are outside the app's protection.
 
 Raw account values are not preserved for a detailed account viewer. Field names are sampled, and sensitivity rules may miss unusual keys or label harmless ones. Raw platform strings are reduced to families. Technical log values are not interpreted as volume, battery measurements or device identities. Reduced exports omit account fields and device metadata but remain identifying. Redaction codes are pseudonyms. Even daily totals can be sensitive.
 

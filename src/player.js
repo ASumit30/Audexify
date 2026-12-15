@@ -6,16 +6,26 @@ const note=t=>el('status').textContent=t
 let access='',expires=0,queue=[],login=null,ticker,blocked=0,writing=false,shown='',lastRequest=0
 const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')
 const scopes={now:'user-read-playback-state',control:'user-modify-playback-state',lists:'playlist-modify-private',library:'user-library-read playlist-read-private'}
-let allowed={}
+let allowed={},expiryTimer,session=new AbortController(),transportTimer
+function endSession(){
+ session.abort()
+ session=new AbortController()
+ clearTimeout(expiryTimer);clearTimeout(transportTimer);clearInterval(ticker)
+ closeLogin();access='';expires=0;queue=[];shown='';allowed={};lastRequest++
+ el('search').value=''
+ for(const key of ['playing','transport','tabs','results','writes'])el(key).replaceChildren()
+ el('active').hidden=true;el('intro').hidden=false
+ tint('');review()
+}
 function closeLogin(){
  if(!login)return
  clearTimeout(login.timeout);login.channel.close();login=null
 }
 function disconnect(){
- closeLogin();access='';queue=[];clearInterval(ticker);send('disconnect')
+ endSession();send('disconnect')
 }
 function run(fn){
- return async()=>{try{await fn()}catch(e){note(e instanceof TypeError?'Check your connection and try again.':e.message)}}
+ return async()=>{try{await fn()}catch(e){if(e.name==='AbortError')return;note(e instanceof TypeError?'Check your connection and try again.':e.message)}}
 }
 function button(parent,label,fn){
  const b=document.createElement('button')
@@ -28,22 +38,28 @@ async function authorize(){
  const popup=window.open('about:blank','_blank','popup,width=540,height=760')
  if(!popup)throw Error('Allow the Spotify sign-in window and retry.')
  popup.opener=null
+ const {signal}=session
  const verifier=random(48),state=random(24),channel=new BroadcastChannel('audexify-'+state)
  const scope=Object.entries(scopes).filter(([id])=>el(id).checked).map(([,v])=>v).join(' ')
  login={channel,timeout:setTimeout(()=>{closeLogin();note('Login timed out. Please retry.')},300000)}
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+ if(signal.aborted||login?.channel!==channel){popup.close();return}
  const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
  channel.onmessage=({data})=>{
   if(data?.state!==state||login?.channel!==channel)return
   channel.postMessage('received');closeLogin()
-  if(data.error||!data.code)return note('Sign-in cancelled. Local features stay available.')
+  if(data.error||typeof data.code!=='string'||!data.code||data.code.length>4096)return note('Sign-in cancelled. Local features stay available.')
   el('authorize').disabled=true
   run(async()=>{
-   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',credentials:'omit',redirect:'error',body:new URLSearchParams({grant_type:'authorization_code',client_id:client,code_verifier:verifier,redirect_uri:redirect,code:data.code})})
+   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',signal,cache:'no-store',credentials:'omit',redirect:'error',body:new URLSearchParams({grant_type:'authorization_code',client_id:client,code_verifier:verifier,redirect_uri:redirect,code:data.code})})
    if(!res.ok)throw Error('Could not finish sign-in. Check the registered /callback URL and invite list.')
    const token=await res.json()
-   if(!token.access_token)throw Error('Missing access token. Try again.')
-   access=token.access_token;expires=Date.now()+Number(token.expires_in)*1000
+   if(signal.aborted)return
+   const ttl=Number(token.expires_in)
+   if(typeof token.access_token!=='string'||!token.access_token||!Number.isFinite(ttl)||ttl<=0||ttl>86400||
+      (token.scope!=null&&typeof token.scope!=='string'))throw Error('Invalid session. Try again.')
+   access=token.access_token;expires=Date.now()+ttl*1000
+   expiryTimer=setTimeout(expired,ttl*1000)
    allowed=Object.fromEntries(Object.entries(scopes).map(([k,v])=>[k,v.split(' ').every(t=>(token.scope??scope).split(' ').includes(t))]))
    connected()
   })().finally(()=>el('authorize').disabled=false)
@@ -56,17 +72,19 @@ async function authorize(){
 async function api(path,method='GET',body){
  if(!access||Date.now()>=expires){expired();throw Error('Session expired. Reconnect to continue.')}
  if(Date.now()<blocked)throw Error('Rate limited. Retry in '+Math.ceil((blocked-Date.now())/1000)+' seconds.')
- const res=await fetch('https://api.spotify.com/v1/'+path,{method,redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},body:body?JSON.stringify(body):undefined})
+ const {signal}=session
+ const res=await fetch('https://api.spotify.com/v1/'+path,{method,signal,cache:'no-store',redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},body:body?JSON.stringify(body):undefined})
+ signal.throwIfAborted()
  if(res.status===401)expired()
  if(res.status===429)blocked=Date.now()+Math.max(1,Number(res.headers.get('Retry-After'))||30)*1000
  if(!res.ok)throw Error(({401:'Session expired. Reconnect.',403:'Access denied. Check permissions, Premium and the app’s invite list.',404:'Item or active device unavailable. Open Spotify and play a track.',429:'Spotify rate limit reached. Please wait before retrying.'})[res.status]||'Spotify could not complete that request.')
  const text=await res.text()
+ signal.throwIfAborted()
+ if(Date.now()>=expires){expired();throw Error('Session expired. Reconnect.')}
  return text?JSON.parse(text):null
 }
 function expired(){
- send('expired')
- access='';clearInterval(ticker);shown='';el('active').hidden=true;el('intro').hidden=false
- el('playing').replaceChildren();el('results').replaceChildren();tint('');review()
+ endSession();send('expired');note('Session expired. Reconnect to continue.')
 }
 function tint(value){document.body.style.setProperty('--tint',value?value+'66':'#282828');send('tint',value)}
 function sampleArt(img){
@@ -131,7 +149,7 @@ function connected(){
  if(el('search').value)el('search').focus()
  if(allowed.control){
   for(const [label,path,method] of [['Previous','previous','POST'],['Play','play','PUT'],['Pause','pause','PUT'],['Next','next','POST']]){
-   button(t,label,async()=>{await api('me/player/'+path,method);note('Request accepted.');if(allowed.now)setTimeout(run(nowPlaying),650)})
+   button(t,label,async()=>{await api('me/player/'+path,method);note('Request accepted.');if(allowed.now){clearTimeout(transportTimer);transportTimer=setTimeout(run(nowPlaying),650)}})
   }
  }
  if(allowed.now){
@@ -172,6 +190,7 @@ function review(){
     const selected=queue.slice()
     try{
      playlist=await api('me/playlists','POST',{name:name.value.trim(),public:false})
+     if(!/^[a-zA-Z0-9]{22}$/.test(playlist?.id))throw Error('No valid playlist ID returned.')
      item(playlist,el('results'))
      while(count<selected.length){
       const uris=selected.slice(count,count+100)
@@ -209,6 +228,8 @@ window.addEventListener('message',async e=>{
   send('artResults',{key,exact,items:items.slice(0,5).map(t=>({id:t.id,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album?.name||'',url:t.album?.images?.[0]?.url||''}))})
  }catch(err){send('artResults',{key,items:[],error:err.message})}
 })
+window.addEventListener('pagehide',endSession)
+window.addEventListener('keydown',e=>{if(e.key==='Escape')send('hide')})
 el('authorize').onclick=run(authorize)
 el('disconnect').onclick=disconnect
 el('close').onclick=()=>send('hide')

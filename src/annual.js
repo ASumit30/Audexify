@@ -147,34 +147,40 @@ function openYear(start=0){
   canvas.setAttribute('aria-label',[card.tag,card.big,card.sub,card.foot].join(' · '))
   if(!noMotion()&&motion.transition==='Fade')canvas.animate([{opacity:.32,transform:'scale(.985)'},{opacity:1,transform:'none'}],280)
   status()
+  bars.forEach((b,i)=>b.style.setProperty('--fill',i<pos?'100%':'0%'))
  }
  function advance(step){
-  if(pos+step>=cards.length){ms=duration;paused=done=true;status();return}
+  if(pos+step>=cards.length){ms=duration;paused=done=true;status();bars[pos].style.setProperty("--fill","100%");return}
   scene(Math.max(0,pos+step))
  }
- function play(){if(done){scene(0);paused=false}else paused=!paused;status()}
+ function play(){if(done){scene(0);paused=false}else paused=!paused;status();last=0;schedule()}
+ function schedule(){
+  if(!frame&&!paused&&!holding&&!document.hidden)frame=requestAnimationFrame(tick)
+ }
+ function visibility(){last=0;schedule()}
  function tick(t){
+  frame=0
   if(!canvas.isConnected||!dlg.open){stopPlayer?.();return}
   if(!paused&&!holding&&!document.hidden&&last)ms+=Math.min(150,t-last)
   last=t
   if(ms>=duration&&!done)advance(1)
   if(t-prevPaint>=40){
    if(!paused&&!holding)paint(canvas,ms/1000,ms/duration,pos>0)
-   bars.forEach((b,i)=>b.style.setProperty('--fill',(i<pos?100:i===pos?ms/duration*100:0)+'%'))
+   bars[pos].style.setProperty('--fill',ms/duration*100+'%')
    prevPaint=t
   }
-  frame=requestAnimationFrame(tick)
+  schedule()
  }
  canvas.onpointerdown=e=>{holding=true;clickStart=[performance.now(),e.clientX];canvas.setPointerCapture(e.pointerId)}
  canvas.onpointerup=e=>{
-  holding=false
+  holding=false;last=0;schedule()
   if(!clickStart)return
   const [t,x]=clickStart,delta=e.clientX-x
   clickStart=null
   if(Math.abs(delta)>45)advance(delta<0?1:-1)
   else if(performance.now()-t<350)advance(e.offsetX<canvas.clientWidth*.33?-1:1)
  }
- canvas.onpointercancel=()=>{holding=false;clickStart=null}
+ canvas.onpointercancel=()=>{holding=false;clickStart=null;last=0;schedule()}
  dlg.onkeydown=e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1)}
   if(e.code==='Space'&&e.target===canvas){e.preventDefault();play()}
@@ -182,8 +188,9 @@ function openYear(start=0){
  playback={previousYearFrame:()=>advance(-1),nextYearFrame:()=>advance(1),toggleRecap:play,saveYearFrame:async()=>{
   const num=pos+1;paused=true;status();download('recap-'+pad(num)+'.png',await pngBlob(canvas))
  }}
- stopPlayer=()=>{playback=null;cancelAnimationFrame(frame);dlg.classList.remove('yearPlayer');dlg.onkeydown=null;stopPlayer=null}
- scene(pos);canvas.focus({preventScroll:true});frame=requestAnimationFrame(tick)
+ stopPlayer=()=>{document.removeEventListener("visibilitychange",visibility);playback=null;cancelAnimationFrame(frame);dlg.classList.remove('yearPlayer');dlg.onkeydown=null;stopPlayer=null}
+ document.addEventListener('visibilitychange',visibility)
+ scene(pos);canvas.focus({preventScroll:true});schedule()
 }
 const annualActions={
  previousYearFrame:()=>playback?.previousYearFrame(),nextYearFrame:()=>playback?.nextYearFrame(),

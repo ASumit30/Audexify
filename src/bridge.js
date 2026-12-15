@@ -1,10 +1,11 @@
 // Only requested cover results and current playback cross into the interface. Tokens stay in the player.
-let pendingQuery=''
+let pendingQuery='',playerOpener
 let playerTint='',playerReady=false,pendingUris=[]
 function openPlayer(uris=[]){
  closeModal();stopSound()
  if($('#sound'))$('#sound').innerHTML=soundLabel()
  if(location.protocol==='file:')return modal('Connect Spotify',note('Open the hosted version for optional Spotify features. Your local files and queues will stay in this window.')+'<a href="https://www.audexify.in/" target="_blank" rel="noopener noreferrer">Open hosted Audexify ↗</a>')
+ playerOpener=document.activeElement
  const host=$('#playerHost')
  host.hidden=false
  playerButton();pendingUris=uris
@@ -25,6 +26,11 @@ function playerButton(){
  el.id='playerShortcut';el.className='btn';el.dataset.act='connect';el.innerHTML=spotifyMark+'Spotify'
  document.body.append(el)
 }
+function restorePlayerFocus(){
+ const next=playerOpener?.isConnected?playerOpener:$('#playerShortcut')||$('.accountButton')
+ if(next&&next!==document.body)next.focus({preventScroll:true})
+ playerOpener=null
+}
 function disconnectPlayer(){
  connectedSpotify=false;liveTrack=null;pendingQuery='';clearCovers();refreshAccount()
  $('#playerHost').hidden=true;$('#playerHost').replaceChildren();playerReady=false;pendingUris=[];playerTint='';playerButton();theme()
@@ -34,12 +40,12 @@ window.addEventListener('message',e=>{
  if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return
  switch(e.data?.action){
   case 'ready':playerReady=true;deliverUris();break
-  case 'hide':$('#playerHost').hidden=true;playerButton();break
+  case 'hide':$('#playerHost').hidden=true;playerButton();restorePlayerFocus();break
   case 'connected':connectedSpotify=true;refreshAccount();toast('Connected to Spotify');break
   case 'playing':liveTrack=/^[a-zA-Z0-9]{22}$/.test(e.data.value?.id)?e.data.value:null;refreshAccount();break
   case 'artResults':artworkResponse(e.data.value);break
   case 'expired':connectedSpotify=false;liveTrack=null;clearCovers();refreshAccount();if(!landing)render();break
-  case 'disconnect':disconnectPlayer();if(!landing)render();toast('Spotify disconnected');break
+  case 'disconnect':disconnectPlayer();if(!landing)render();restorePlayerFocus();toast('Spotify disconnected');break
   case 'tint':playerTint=/^#[0-9a-f]{6}$/i.test(e.data.value)?e.data.value:'';theme();break
  }
 })

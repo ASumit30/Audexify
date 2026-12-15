@@ -1,4 +1,4 @@
-let stageObserver,deskTab='Design',stopPreview,motion={seconds:4,rpm:12,transition:'Fade'},basePrint
+let thumbObserver,stageObserver,deskTab='Design',stopPreview,motion={seconds:4,rpm:12,transition:'Fade'},basePrint
 function resetDesk(){
  resetAnnual();stopPreview?.();deskTab='Design';basePrint=null;motion={seconds:4,rpm:12,transition:'Fade'};artFont='Inter'
 }
@@ -81,7 +81,17 @@ function drawPosters(onlyMain=false){
  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(basePrint,0,0);paintLayers(c,true);positionHandle()
  $('#dimensions').textContent=c.width+' × '+c.height+' px'
  if(!onlyMain){
-  all('[data-style]').forEach(canvas=>poster(canvas,canvas.dataset.style,s,true))
+  thumbObserver?.disconnect()
+  const thumbs=all('[data-style]')
+  const draw=canvas=>poster(canvas,canvas.dataset.style,s,true)
+  if('IntersectionObserver' in window){
+   thumbObserver=new IntersectionObserver((entries,observer)=>{
+    for(const entry of entries)if(entry.isIntersecting&&entry.target.isConnected&&observer===thumbObserver){
+     observer.unobserve(entry.target);draw(entry.target)
+    }
+   },{root:$('.thumbs'),rootMargin:'0px 140px'})
+   thumbs.forEach(canvas=>thumbObserver.observe(canvas))
+  }else thumbs.forEach(draw)
   const active=$('.thumbs [aria-pressed=true]');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-20
  }
 }

@@ -77,15 +77,17 @@ function choose(mode='replace'){
 }
 function ingest(files,mode){
  if(!files.length||worker)return
- modal('Reading on this device','<div class="loading"></div><p id="progress" class="shine">Preparing files…</p>'+btn('close','Cancel'))
+ modal('Reading on this device','<div class="loading"></div><p id="progress" role="status" class="shine">Preparing files…</p>'+btn('close','Cancel'))
  const fail=message=>{
   closeModal();modal('Could not import',`<p class="warn fail">${esc(message)}</p><p>Current workspace unchanged. Try extracted JSON files.</p>${btn('retry','Try again','up','btn primary',mode)}`)
  }
  try{
   const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
-  worker=new Worker(url);URL.revokeObjectURL(url)
-  worker.onerror=()=>fail('Background processing unavailable. Try a current browser.')
+  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  const active=worker
+  worker.onerror=()=>worker===active&&fail('Background processing unavailable. Try a current browser.')
   worker.onmessage=({data:msg})=>{
+   if(worker!==active)return
    if(msg.error)return fail(msg.error)
    if(msg.n){$('#progress').textContent='Reading file '+msg.n+' of '+msg.total;return}
    let d=msg.d
@@ -100,11 +102,12 @@ function ingest(files,mode){
    }else{
     if(mode==='merge'&&!data.demo){data=d;cache={};range='all';focusArt='';snapshotReport=null}
     else reset(d)
+    if(msg.stats&&order===msg.order)cache={key:[range,from,to,order].join('/'),s:msg.stats}
     go(d.events.length?'home':'data');confetti()
    }
    toast(fmt(d.events.length)+' events · '+d.warnings.length+' warnings')
    if(d.warnings.length||d.bad||d.ambiguous)modal('Review this import',`<p>${d.bad} invalid events · ${d.ambiguous} ambiguous overlaps</p>${d.warnings.slice(0,10).map(s=>note(esc(s))).join('')}${btn('close','Continue')}`)
   }
-  worker.postMessage({files,zone:config.zone,base:mode==='merge'&&!data.demo?data:null})
+  worker.postMessage({files,zone:config.zone,order,overview:mode!=='friend'&&mode!=='snapshot',base:mode==='merge'&&!data.demo?data:null})
  }catch{fail('This browser could not start the local importer.')}
 }

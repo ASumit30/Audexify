@@ -5,26 +5,28 @@ const blank=()=>({events:[],files:[],library:[],playlists:[],albums:[],artists:[
 const fingerprint=e=>JSON.stringify([e.ts,e.ms,uid(e),e.type])
 const overlapKey=e=>JSON.stringify([e.ts.slice(0,16),e.ms,titleKey(e),e.type])
 function reconcile(d){
- const unique=new Map(), minutes=new Map(),ids=new Map()
+ const unique=new Map(),minutes=new Map(),ids=new Map()
+ const mixed=d.events.some(e=>e.basic)&&d.events.some(e=>!e.basic)
  for(const e of d.events){
   let f=fingerprint(e)
   if(unique.has(f)){d.exact++;if(!unique.get(f).basic||e.basic)continue}
   unique.set(f,e)
  }
  for(const e of unique.values()){
-  if(!e.basic){
+  if(mixed&&!e.basic){
    const m=overlapKey(e);minutes.set(m,(minutes.get(m)||0)+1)
   }
   if(e.id){const k=titleKey(e);ids.set(k,ids.has(k)&&ids.get(k)!==e.id?null:e.id)}
  }
  d.events=[];d.ambiguous=0
  for(const e of unique.values()){
-  if(e.basic){
+  if(mixed&&e.basic){
    const candidates=minutes.get(overlapKey(e))
    if(candidates===1){d.overlaps++;continue}
    if(candidates>1)d.ambiguous++
   }
-  e.key=e.id||ids.get(titleKey(e))||titleKey(e)
+  const title=e.id?'':titleKey(e)
+  e.key=e.id||ids.get(title)||title
   e.t=Date.parse(e.ts)
   d.events.push(e)
  }
@@ -90,6 +92,7 @@ async function readFiles(files,base=null,progress=()=>{}){
  const d=base||blank(),before=d.files.length
  const users=new Set()
  let budget=350e6,idx=0
+ if(files.length>5000)throw Error('Choose at most 5000 files at once.')
  for(const f of files){
   progress(++idx,files.length)
   try{
@@ -98,12 +101,24 @@ async function readFiles(files,base=null,progress=()=>{}){
    if(/\.zip$/i.test(f.name))entries=await unzip(await f.arrayBuffer(),budget)
    else if(/\.json$/i.test(f.name)&&f.size<=Math.min(160e6,budget))entries=[{name:f.name,text:await f.text(),raw:f.size}]
    else throw Error('Choose ZIP or JSON within the size limit')
+   if(d.files.length+entries.length>5000)throw Error('Too many JSON files for one workspace')
    for(const entry of entries){
     budget-=entry.raw
     let json
     try{json=JSON.parse(entry.text.replace(/^\uFEFF/,''))}
     catch{d.warnings.push('Invalid JSON skipped.');continue}
-    try{parseEntry(entry.name,json,d,users)}catch{d.warnings.push('Unsupported JSON structure.')}
+    finally{entry.text=null}
+    // Do not keep partial records from a malformed entry beside otherwise valid files.
+    const part=blank(),listeners=new Set()
+    try{parseEntry(entry.name,json,part,listeners)}catch{d.warnings.push('Unsupported JSON structure.');continue}
+    for(const key of ['events','library','playlists','albums','artists','fields','files','warnings']){
+     for(const row of part[key]){
+      if(key==='events')row.source=d.files.length+1
+      d[key].push(row)
+     }
+    }
+    d.bad+=part.bad
+    for(const listener of listeners)users.add(listener)
    }
   }catch(err){d.warnings.push('File '+idx+' failed. '+(err instanceof RangeError?'Damaged archive':err.message))}
  }
@@ -157,14 +172,15 @@ function sessions(a){
 }
 function totals(a,order='ms'){
  const m=music(a),days=new Map()
- let streak=0,run=0,prev,maxDay=['',0]
+ let streak=0,run=0,prev,maxDay=['',0],ms=0,plays=0
  for(const e of a)if(e.ms){
+  ms+=e.ms;plays+=+qual(e)
   if(e.day!==prev){run=Date.parse(e.day)-Date.parse(prev)===DAY?run+1:1;streak=Math.max(run,streak);prev=e.day}
   const val=(days.get(e.day)||0)+e.ms;days.set(e.day,val)
   if(val>maxDay[1])maxDay=[e.day,val]
  }
  const track=rank(m,'track',order),artist=rank(m,'artist',order),album=rank(m,'album',order)
- return {a,m,ms:sum(a),plays:a.filter(qual).length,days,streak,maxDay,track,artist,album,first:a[0]?.day,last:a.at(-1)?.day}
+ return {a,m,ms,plays,days,streak,maxDay,track,artist,album,first:a[0]?.day,last:a.at(-1)?.day}
 }
 const knownRate=(a,k)=>{let n=0,b=0;for(const e of a)if(typeof e[k]==='boolean'){n++;if(e[k])b++}return {n,b,rate:n?100*b/n:null}}
 const shift=(day,n)=>iso(Date.parse(day)+n*DAY)

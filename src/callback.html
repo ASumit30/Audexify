@@ -8,13 +8,14 @@
 <meta name="description" content="Return to Audexify after signing in to Spotify.">
 <title>Audexify · Spotify sign-in</title>
 <body style="background:#101010;color:white;font:18px system-ui;padding:10vw">
-<h1>Audexify</h1><p id="status">This link needs an active sign-in. Return to Audexify and try again.</p>
+<main><h1>Audexify</h1><p id="status">This link needs an active sign-in. Return to Audexify and try again.</p></main>
 <script>
 const params=new URLSearchParams(location.search),state=params.get('state')
 history.replaceState(null,'','/callback')
 if(/^[a-f0-9]{48}$/.test(state)&&window.BroadcastChannel){
  const channel=new BroadcastChannel('audexify-'+state)
- channel.onmessage=e=>{if(e.data==='received'){document.getElementById('status').textContent='Return to Audexify to finish.';channel.close();window.close()}}
+ const timer=setTimeout(()=>channel.close(),15000)
+ channel.onmessage=e=>{if(e.data==='received'){document.getElementById('status').textContent='Return to Audexify to finish.';clearTimeout(timer);channel.close();window.close()}}
  channel.postMessage({code:params.get('code'),error:params.get('error'),state})
 }
 </script></body></html>

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas')
-const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const code=fs.readFileSync('dist/offline.html','utf8').split('<script>')[1].split('</script>')[0]
 const origin='https://example.test',messages=[],listeners=[],target={},elements={
  '#playerHost iframe':{contentWindow:{postMessage:(payload,to)=>messages.push({payload,to})}},
  '#artResults':target,'#uploadArtwork':{},'#modal':{showModal(){},close(){}}

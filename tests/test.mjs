@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
-const html=fs.readFileSync('dist/index.html','utf8')
+const html=fs.readFileSync('dist/offline.html','utf8')
 const source=html.split('<script>')[1].split('</script>')[0]
 const context=vm.createContext({File,Blob,TextDecoder,DecompressionStream,Response,setTimeout,clearTimeout,console})
 vm.runInContext(source.slice(0,source.indexOf('const $=')),context)
@@ -54,6 +54,15 @@ const w=vm.createContext({postMessage:m=>result=m,Blob,TextDecoder,Response,Deco
 vm.runInContext(api.workerSource,w)
 await w.onmessage({data:{files:[z],zone:'UTC'}})
 assert.equal(result.d.events.length,3)
+await w.onmessage({data:{files:[z],zone:'UTC',overview:true,order:'plays'}})
+assert.equal(result.stats.a,result.d.events)
+assert.equal(result.stats.ms,api.totals(result.d.events).ms)
+const brokenDirectory=await z.arrayBuffer()
+new DataView(brokenDirectory).setUint32(brokenDirectory.byteLength-6,0xffffffff,true)
+await assert.rejects(api.unzip(brokenDirectory),/ZIP directory/)
+const partial=await load([b,json({tracks:[{track:'Example'}],artists:{}},'YourLibrary.json')])
+assert.equal(partial.library.length,0)
+assert.equal(partial.warnings.length,1)
 assert.ok(!/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(/.test(source))
 console.log('PASS worker entry and static network-call check')
 await assert.rejects(()=>load([json([{...e,username:'one'},{...e,username:'two'}])]),/Multiple usernames/)

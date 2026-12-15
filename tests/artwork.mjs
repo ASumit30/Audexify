@@ -5,7 +5,7 @@ import vm from 'node:vm'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas')
-const text=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const text=fs.readFileSync('dist/offline.html','utf8').split('<script>')[1].split('</script>')[0]
 const ctx=vm.createContext({document:{addEventListener(){},querySelector(){return {}},createElement:()=>createCanvas(1,1)},window:{addEventListener(){}},console,setTimeout,clearTimeout,TextEncoder,Blob})
 vm.runInContext(text.slice(0,text.lastIndexOf('render()')),ctx)
 const evaluate=src=>vm.runInContext(src,ctx)

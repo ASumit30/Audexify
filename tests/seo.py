@@ -1,5 +1,7 @@
 """Run after node build.mjs. Optional --live checks the public deployment."""
 import json, sys, struct
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import urlopen
@@ -8,11 +10,16 @@ import xml.etree.ElementTree as ET
 
 root = 'https://www.audexify.in/'
 live = '--live' in sys.argv
-def get(path, private=False):
+@lru_cache(maxsize=None)
+def get(path, private=False, offline=False):
     if live:
-        with urlopen(root + path, timeout=20) as result:
+        with urlopen(root + path, timeout=45) as result:
             assert result.status == 200
-            assert ('noindex' in result.headers.get('X-Robots-Tag','')) == private
+            assert ('noindex' in result.headers.get('X-Robots-Tag','')) == (private or offline)
+            if not path:
+                assert result.geturl()==root
+                for header in ('Strict-Transport-Security','Content-Security-Policy','Permissions-Policy','Referrer-Policy','X-Content-Type-Options','X-Frame-Options'):
+                    assert result.headers.get(header), header
             if private:
                 assert 'no-store' in result.headers['Cache-Control']
             return result.read()
@@ -42,7 +49,15 @@ class Head(HTMLParser):
         if self.tag=='title': self.title+=s
         if not self.head and self.tag not in ('script','style'): self.text.append(s)
 
+assets=('landing.js','workspace.js','workspace.css','brand/disc.webp','brand/disc-small.webp','brand/400Regular.woff','brand/700Bold.woff')
+if live:
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        checks=[pool.submit(get,k) for k in ('','brand/wave.svg','brand/preview.png','brand/wave-512.png','brand/wave-32.png','robots.txt','sitemap.xml',*assets)]
+        checks.extend([pool.submit(get,'player',True),pool.submit(get,'callback',True),pool.submit(get,'offline',offline=True)])
+        for check in checks: check.result()
 page=Head(get(''))
+assert b"connect-src 'none'" in get('')
+assert get('')==Path('dist/index.html').read_bytes()
 assert page.meta['google-site-verification']=='YylrCKIPyS7R426qDt9W24Bc_OSTd35hJK5YEPvlpNg'
 assert 'noindex' not in page.meta.get('robots','')
 assert page.links['canonical']==[root] and page.meta['og:url']==root
@@ -78,4 +93,11 @@ for path in ('player','callback'):
     for suffix in ('','.html'):
         row=headers['/'+path+suffix]
         assert 'noindex' in row['X-Robots-Tag'] and 'no-store' in row['Cache-Control']
+standalone = Head(get('offline' if live else 'offline.html',offline=True))
+assert 'noindex' in standalone.meta['robots']
+assert 'aggregateRating' not in app and 'review' not in app
+assert all('noindex' in headers[path]['X-Robots-Tag'] for path in ['/offline','/offline.html'])
+for path in assets:
+    data = get(path)
+    assert data == Path('dist',path).read_bytes() and len(data)>1000
 print('PASS', 'production' if live else 'build', 'verification tag, static text, schema, canonical, social cards, icons, robots, sitemap and private routes')
