@@ -23,5 +23,12 @@ const {chromium}=require('playwright')
  for(let k of ['home','timeline','studio','story','queue','library','analytics','privacy','research','settings','data']){
   await p.evaluate(k=>go(k),k);await scan(k)
  }
+ await p.setViewportSize({width:320,height:820})
+ for(const path of ['privacy','terms','404','500','player','callback']){
+  await p.goto('http://127.0.0.1:8183/'+path)
+  await p.evaluate(require('axe-core').source)
+  await scan('/'+path)
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+' mobile overflow')
+ }
  }finally{await browser.close()}
 })()

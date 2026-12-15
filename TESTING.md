@@ -1,5 +1,9 @@
 # Audexify 3.2 verification
 
+## Release checks added 16 December 2026
+
+See [Operations](OPERATIONS.md) for reproducible commands, the release gates and the scope of the checks. Test-only packages are locked under tests/. The hosted and standalone variants use synthetic fixtures. Current checks include a save, restore, delete and re-import drill, callback cleanup, permission denial, quota and outage handling, script integrity, static-page accessibility and compressed size budgets. Historical measurements below apply to the named builds.
+
 ## Performance on 15 December 2026
 
 The supplied 3.1 PageSpeed report recorded performance of 74 on mobile and 83 on desktop. Blocking time was 1,390 ms and 390 ms. Accessibility was 98 on both profiles. Best Practices and SEO scored 100. Those are external lab results.

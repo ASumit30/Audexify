@@ -8,10 +8,10 @@ const root=process.env.LAB_DIST||'dist'
 const types={html:'text/html',js:'text/javascript',css:'text/css',woff:'font/woff',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',webp:'image/webp',webmanifest:'application/manifest+json',txt:'text/plain',xml:'application/xml'}
 http.createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
- const file=path==='/'?'/index.html':/^\/(player|callback|offline)$/.test(path)?path+'.html':path
+ let file=path==='/'?'/index.html':/^\/(player|callback|offline|privacy|terms|404|500)$/.test(path)?path+'.html':path
  if(!/^\/[\w.\/-]+$/.test(file)||file.includes('..')||!fs.statSync(root+file,{throwIfNoEntry:false})?.isFile()){
-  res.writeHead(404)
-  return res.end()
+  res.statusCode=404
+  file='/404.html'
  }
  const ext=file.split('.').pop()
  res.setHeader('Content-Type',types[ext]||'application/octet-stream')

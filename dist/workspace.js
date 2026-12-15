@@ -3135,7 +3135,11 @@ const actions={...annualActions,...deskActions,...experienceActions,...queueActi
  restore:async()=>restoreSnapshot(await storage('get')),
  diagnostics:showDiagnostics,
  backup:()=>data.events.length?modal('Back up all listening history?',note('Downloads an unencrypted JSON file with all dates, listening times, titles, artists, albums and recording IDs. Anyone with the file can read it. Re-import it with Upload Spotify data. Keep your original archive for device details, flags and library data. This backup excludes notes, queues, preferences and other listeners.')+btn('confirmBackup','Download history','down','btn primary')):toast('Import a listening history first.'),
- confirmBackup:()=>{saveJSON('history-backup',reduced(data.events));closeModal()},
+ confirmBackup:()=>{
+  const file=new Blob([JSON.stringify(reduced(data.events))],{type:'application/json'})
+  if(file.size>160e6)return modal('History exceeds the import limit',note('Keep your original Spotify files. This backup would exceed the 160 MB single-file limit. Export shorter periods as Reduced JSON in Data centre instead.')+btn('close','Done'))
+  download('history-backup.json',file);closeModal()
+ },
  clear:()=>modal('Clear your workspace?',note('Removes this tab’s session, Spotify connection, comparisons, memories and saved browser snapshot. Close other open tabs separately. Downloads and Spotify playlists are unchanged.')+btn('confirmClear','Clear all','close','btn primary')),
  confirmClear:async()=>{
   disconnectPlayer();reset(blank());diagnostics.reset();go('data')

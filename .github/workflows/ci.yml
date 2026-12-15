@@ -35,6 +35,7 @@ jobs:
           node tests/guards.mjs
           node tests/secrets.mjs --history
           python3 tests/seo.py
+          node tests/uptime.mjs --local --release
       - name: Audit and install isolated test tools
         run: |
           npm audit --prefix tests --audit-level=moderate
@@ -47,6 +48,7 @@ jobs:
       - name: Exercise imports, snapshots, mock playback and accessibility
         run: |
           export CHROMIUM_PATH="$(command -v google-chrome)"
+          node tests/smoke.cjs --local
           node tests/stability.cjs
           node tests/accessibility.cjs
           node tests/browser.cjs

@@ -10,7 +10,7 @@ A privacy-first listening archive and music intelligence workspace.
 
 `v3.2` · `Local-first` · `Spotify history` · `No build dependencies`
 
-[**Open Audexify**](https://www.audexify.in/) · [Quick start](#run) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
+[**Open Audexify**](https://www.audexify.in/) · [Quick start](#run) · [Operations](OPERATIONS.md) · [Development history](DEVELOPMENT_HISTORY.md) · [Privacy](#privacy-and-scope)
 
 </div>
 
@@ -55,6 +55,13 @@ Audexify is an independent project and is not affiliated with or endorsed by Spo
 
 [Run locally](#run) · [Build and verify](#build-and-verify) · [Creative tools](#public-site-and-creative-tools) · [3.2 changes](#32-changes) · [3.1 changes](#31-changes) · [Existing features](#existing-features) · [Spotify setup](#optional-spotify-setup) · [First use](#first-use-and-coverage) · [Data contract](#data-contract-and-assumptions) · [Privacy](#privacy-and-scope)
 
+## Operations and recovery
+
+- [Privacy policy](https://www.audexify.in/privacy) · [Terms of use](https://www.audexify.in/terms) · [Report a security issue privately](SECURITY.md)
+- [Build checks](https://github.com/ASumit30/Audexify/actions/workflows/ci.yml) · [Production availability](https://github.com/ASumit30/Audexify/actions/workflows/availability.yml) · [Release, restore and rollback guide](OPERATIONS.md)
+- **Settings → Back up history** exports the entire listening history as unencrypted JSON, even with filters applied. Restore it through **Upload Spotify data**. Keep original archives for fields omitted from the backup. **Save snapshot** also keeps local preferences, notes and queues in this browser.
+- **Settings → Clear all data** removes the current workspace and saved snapshot. Close other tabs and remove downloaded copies separately. **View diagnostics** shows timings and error counts in this tab only.
+
 ## Run
 
 For a portable copy, download [dist/offline.html](dist/offline.html) and open it in a current browser with JavaScript enabled. Use a real browser instead of an email or file manager preview. Use the welcome guide to request Extended streaming history from Spotify. Upload reads files locally. Explore demo generates a synthetic workspace only on request. On a phone use More for the full menu. Ctrl/Cmd + K searches the current selection and all pages.
@@ -63,12 +70,13 @@ If you prefer localhost, run `python -m http.server 8080 --bind 127.0.0.1 --dire
 
 ## Build and verify
 
-Use Node.js 24. No package install or network connection is required.
+Use Node.js 24. The build and core checks need no package installation or network connection. Additional browser, accessibility and rendering checks use the isolated lockfile in tests/. See [Operations](OPERATIONS.md) for the complete commands.
 
 ```sh
 node build.mjs
 node tests/test.mjs
 node tests/player.mjs
+node tests/guards.mjs
 ```
 
 The build checks JavaScript syntax and writes a hosted homepage, landing script, workspace code and styles, self-hosted Inter fonts, player and callback documents, and the separate single-file offline edition. Both editions embed the local importer worker. Source files share one lexical scope in the order listed in build.mjs. Edit the source files and rebuild, as changes made directly to dist are overwritten.
@@ -122,7 +130,7 @@ The build checks JavaScript syntax and writes a hosted homepage, landing script,
 
 ## Optional Spotify setup
 
-1. Vercel runs node build.mjs and serves dist with clean URLs. Register https://www.audexify.in/callback exactly in Spotify for Developers. Keep https://audexify-five.vercel.app/callback while the legacy deployment remains available. The player derives the redirect URI from the current origin. For another host use its exact HTTPS origin plus /callback and set VITE_SPOTIFY_CLIENT_ID at build time to your public client ID. Never set a client secret or Soloist key. The default public client ID belongs to this project.
+1. Vercel runs node build.mjs and the core checks, then serves dist with clean URLs. Register https://www.audexify.in/callback exactly in Spotify for Developers. Keep https://audexify-five.vercel.app/callback while the legacy deployment remains available. The player derives the redirect URI from the current origin. For another host use its exact HTTPS origin plus /callback and set VITE_SPOTIFY_CLIENT_ID at build time to your public client ID. Never set a client secret or Soloist key. The default public client ID belongs to this project.
 2. Use an invited account on the Personal tier. Open Connect Spotify, select permissions and complete authorization in the pop-up. This uses PKCE, a fresh state and a same-origin BroadcastChannel. The original tab must stay open. Sign in again after expiry or reload. No refresh token is saved. Disconnect removes the player. Revoke access separately at https://www.spotify.com/account/apps/.
 3. The separate player displays playback and artwork, supports search, library browsing, active-device controls, queueing and private playlist creation for permitted accounts. Playback controls require an eligible Premium account and active device. Local demo IDs are never sent. A batch sends up to 25 tracks per queue action. A partial write can leave a playlist or tracks in Spotify. Verify there before retrying.
 4. For public rollout, review Spotify's current developer terms and access tier. Keep API content separate from metrics, games, generated images, exports and model training. No public API approval is implied.
