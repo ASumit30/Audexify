@@ -1,0 +1,9 @@
+{
+  "name": "audexify-checks",
+  "private": true,
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "axe-core": "4.11.1",
+    "playwright": "1.62.1"
+  }
+}
