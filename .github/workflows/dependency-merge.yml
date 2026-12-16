@@ -92,7 +92,7 @@ jobs:
               if {f['filename'] for f in files if f['status']=='modified'} != {'tests/package.json','tests/package-lock.json'}:
                   print('Blocked by file scope')
                   return False
-              base = p['base']['sha']
+              base = api('git/ref/heads/main')['object']['sha']
               parent = commit['parents'][0]['sha']
               if parent != base:
                   diff = api(f'compare/{parent}...{base}')
