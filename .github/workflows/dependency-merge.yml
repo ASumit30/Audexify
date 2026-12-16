@@ -68,6 +68,13 @@ jobs:
           def check(n):
               path = f'pulls/{n}'
               p = api(path)
+              import time
+              for delay in (2, 4, 8):
+                  if p['mergeable_state'] != 'unknown':
+                      break
+                  time.sleep(delay)
+                  p = api(path)
+              print(n, p['mergeable_state'], 'labels', len(p['labels']), 'reviewers', len(p['requested_reviewers']))
               h = p['head']
               sha = h['sha']
               if (p['state'] != 'open' or p['draft'] or p['base']['ref'] != 'main'
