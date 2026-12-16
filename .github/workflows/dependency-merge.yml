@@ -1,0 +1,114 @@
+name: Merge low-risk test dependencies
+on:
+  workflow_run:
+    workflows: ["Audexify checks"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [.github/workflows/dependency-merge.yml]
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  checks: read
+  statuses: read
+  contents: write
+  pull-requests: read
+concurrency: dependency-merge
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed Dependabot changes and merge one green PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os, subprocess, json, base64, re
+          
+          repo = os.environ['GITHUB_REPOSITORY']
+          policy = '.github/workflows/dependency-merge.yml'
+          
+          def api(path, *args):
+              return json.loads(subprocess.check_output(['gh', 'api', 'repos/'+repo+'/'+path, *args]))
+          
+          def read(path, sha):
+              return json.loads(base64.b64decode(api('contents/tests/'+path+'?ref='+sha)['content']))
+          
+          def eligible(a, b, old, new):
+              deps = a['devDependencies']
+              changed = [k for k in deps if deps[k] != b['devDependencies'].get(k)]
+              if len(changed) != 1 or changed[0] not in ('axe-core', 'playwright'):
+                  return False
+              pkg = changed[0]
+              x, y = deps[pkg], b['devDependencies'][pkg]
+              if not all(re.fullmatch(r'\d+\.\d+\.\d+', v) for v in (x,y)):
+                  return False
+              before, after = [tuple(map(int,v.split('.'))) for v in (x,y)]
+              if after <= before or before[0] != after[0] or (pkg == 'playwright' and before[1] != after[1]):
+                  return False
+              deps[pkg] = y
+              if a != b or new['packages']['']['devDependencies'] != deps:
+                  return False
+              old['packages']['']['devDependencies'][pkg] = y
+              for name in ([pkg, 'playwright-core'] if pkg == 'playwright' else [pkg]):
+                  key = 'node_modules/'+name
+                  entry = old['packages'][key]
+                  target = new['packages'][key]
+                  if entry['version'] != x or not re.fullmatch(r'sha512-[A-Za-z0-9+/]{86}==', target['integrity']):
+                      return False
+                  entry.update(version=y, resolved=f'https://registry.npmjs.org/{name}/-/{name}-{y}.tgz', integrity=target['integrity'])
+                  if name == 'playwright':
+                      entry['dependencies']['playwright-core'] = y
+              return old == new
+          
+          def check(n):
+              path = f'pulls/{n}'
+              p = api(path)
+              h = p['head']
+              sha = h['sha']
+              if (p['state'] != 'open' or p['draft'] or p['base']['ref'] != 'main'
+                  or p['user']['login'] != 'dependabot[bot]' or h['repo']['full_name'] != repo
+                  or not h['ref'].startswith('dependabot/npm_and_yarn/tests/')
+                  or p['commits'] != 1 or p['changed_files'] != 2 or p['mergeable_state'] != 'clean'
+                  or p['requested_reviewers'] or p['requested_teams'] or any(l['name'].lower() not in ('dependencies','javascript','npm') for l in p['labels'])):
+                  return False
+              commit = api('commits/'+sha)
+              if commit['author']['login'] != 'dependabot[bot]' or not commit['commit']['verification']['verified']:
+                  return False
+              files = api(path+'/files')
+              if {f['filename'] for f in files if f['status']=='modified'} != {'tests/package.json','tests/package-lock.json'}:
+                  return False
+              base = p['base']['sha']
+              parent = commit['parents'][0]['sha']
+              if parent != base:
+                  diff = api(f'compare/{parent}...{base}')
+                  if diff['status'] != 'ahead' or [f['filename'] for f in diff['files']] != [policy]:
+                      return False
+              if not eligible(*(read(file, ref) for file in ('package.json','package-lock.json') for ref in (base,sha))):
+                  return False
+              runs = api(f'actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1')['workflow_runs']
+              if not runs or runs[0]['conclusion'] != 'success' or runs[0]['head_branch'] != h['ref']:
+                  return False
+              jobs = api('actions/runs/'+str(runs[0]['id'])+'/jobs')['jobs']
+              if not any(j['name']=='test' and j['conclusion']=='success' for j in jobs):
+                  return False
+              if api(path+'/reviews') or api('commits/'+sha+'/status')['state'] != 'success':
+                  return False
+              checks = api('commits/'+sha+'/check-runs?per_page=100')
+              if checks['total_count'] > 100 or any(c['conclusion'] not in ('success','neutral','skipped') for c in checks['check_runs']):
+                  return False
+              if api('git/ref/heads/main')['object']['sha'] != base:
+                  return False
+              return api(path+'/merge','-X','PUT','-f','sha='+sha,'-f','merge_method=squash')['merged']
+          
+          for pr in api('pulls?state=open&base=main&per_page=100'):
+              if pr['user']['login'] == 'dependabot[bot]':
+                  n = pr['number']
+                  if check(n):
+                      print('Merged', n)
+                      break
+                  print('Skipped', n)
