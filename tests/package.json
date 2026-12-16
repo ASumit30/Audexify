@@ -4,6 +4,6 @@
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",
     "axe-core": "4.14.1",
-    "playwright": "1.62.1"
+    "playwright": "1.66.0"
   }
 }
