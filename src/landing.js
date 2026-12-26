@@ -30,6 +30,12 @@ function mountLanding(){
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('current',e.isIntersecting)},{rootMargin:'-12% 0px -18%'})
   all('.walk li,.tour article').forEach(el=>observer.observe(el))
+  const mobileImport=$('.mobileImport'), heroActions=$('.landActions')
+  if(mobileImport&&heroActions){
+   const ctaObserver=new IntersectionObserver(entries=>{mobileImport.hidden=entries[0].isIntersecting})
+   ctaObserver.observe(heroActions)
+   $('#welcome')._ctaObserver?.disconnect();$('#welcome')._ctaObserver=ctaObserver
+  }
 
  $('#welcome')._observer?.disconnect();$('#welcome')._observer=observer
  }
