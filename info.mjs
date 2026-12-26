@@ -34,11 +34,13 @@ const pages={
 export function documents(){
  return Object.entries(pages).map(([path,[title,body]])=>{
   const error=/^\d+$/.test(path)
+  const description={privacy:'Learn how Audexify handles your Spotify listening history, browser storage, and optional Spotify connection.',terms:'Read the terms for using Audexify, your listening data, and optional Spotify features.', '404':'This Audexify page could not be found.', '500':'Audexify is temporarily unavailable. Try again later.'}[path]
   return [path,`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="${description}">
 ${error?'<meta name="robots" content="noindex">':'<link rel="canonical" href="https://www.audexify.in/'+path+'">'}
 <link rel="icon" href="/brand/wave.svg"><title>${title} · Audexify</title>
 <style>

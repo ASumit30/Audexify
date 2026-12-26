@@ -1483,7 +1483,7 @@ function instructions(){
  <li><b>Open the ZIP here</b><p>Choose one listener’s files together. You can also extract the ZIP and select JSON files. They stay on this device.</p></li></ol>`
 }
 function stopLanding(){
- disposeDisc?.();$('#welcome')._observer?.disconnect();stopSound();$('#welcome').replaceChildren()
+ disposeDisc?.();$('#welcome')._observer?.disconnect();$('#welcome')._ctaObserver?.disconnect();stopSound();$('#welcome').replaceChildren()
 }
 function welcomeMarkup(resume=false){
  return `<div class="intro">
@@ -1507,6 +1507,7 @@ function welcomeMarkup(resume=false){
  <section id="features" class="section"><div class="kicker">02 &nbsp; / &nbsp; Explore Audexify</div><h2>A closer <em>listen.</em></h2>
  <div class="tour">${[['timeline','Time machine','Revisit the tracks you played on a birthday or the month you found a new favourite.'],['queue','Smart queues','Type “my songs at 2am” and build a queue from recorded listening times.'],['studio','Creative studio','Design a recap of your top songs and artists. Export a story, a video or a listening receipt.']].map(([k,title,copy],i)=>`<article class="card"><div class="featureVisual f${i}">${figure(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
  <div class="wrap">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo','play')}</div></section>
+ <div class="mobileImport" hidden>${btn('import','Upload Spotify data','up','btn primary')}</div>
  <footer class="section wrap">${brand}<small class="grow">Free to use · Independent of Spotify</small>${policyLinks()+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
  }
 const landingTitle=document.title

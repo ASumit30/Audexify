@@ -61,3 +61,8 @@
 /* home:end */
 @media(max-width:420px){.minimal #top .demoTag{display:none}.minimal #dock button{font-size:10px}.minimal #dock .navbtn{width:auto}.minimal #top .brand{gap:4px}.minimal #top .brand span{font-size:17px}.homeSearchPanel .right{display:none}.roomPromo .btn{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.verse{transition:none;opacity:1}}
+
+/* home:start */
+.mobileImport{display:none}
+@media(max-width:760px){.mobileImport:not([hidden]){display:block;position:fixed;z-index:10;bottom:max(12px,env(safe-area-inset-bottom));left:16px;right:16px}.mobileImport .btn{width:100%;justify-content:center;box-shadow:0 4px 24px #0009}body.landing footer{padding-bottom:90px}}
+/* home:end */

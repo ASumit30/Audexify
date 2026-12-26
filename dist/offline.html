@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://www.audexify.in/">
 <meta name="application-name" content="Audexify">
 <meta name="theme-color" content="#080808">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'sha256-LbjzZRYeITrZ8zDpdLzoDAr5GFBSvxGYGBNdDVUXIlA='; worker-src blob:; img-src 'self' data: blob: https://i.scdn.co; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'sha256-IEFVLPcn1IPEDIPKkvxg/3P0sUD67vh5l4wkDkWmU2k='; worker-src blob:; img-src 'self' data: blob: https://i.scdn.co; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self'">
 <meta name="description" content="Explore your Spotify listening history with Audexify. Find your top songs and artists, compare years and design a shareable recap privately in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Audexify">
@@ -587,6 +587,11 @@ body.light{--tint:rgba(60,60,60,.09)}
 /* home:end */
 @media(max-width:420px){.minimal #top .demoTag{display:none}.minimal #dock button{font-size:10px}.minimal #dock .navbtn{width:auto}.minimal #top .brand{gap:4px}.minimal #top .brand span{font-size:17px}.homeSearchPanel .right{display:none}.roomPromo .btn{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.verse{transition:none;opacity:1}}
+
+/* home:start */
+.mobileImport{display:none}
+@media(max-width:760px){.mobileImport:not([hidden]){display:block;position:fixed;z-index:10;bottom:max(12px,env(safe-area-inset-bottom));left:16px;right:16px}.mobileImport .btn{width:100%;justify-content:center;box-shadow:0 4px 24px #0009}body.landing footer{padding-bottom:90px}}
+/* home:end */
 
 /* Annual recap */
 .yearInvite{isolation:isolate;position:relative;overflow:hidden;padding:clamp(30px,4vw,62px);border-radius:24px;background:#171619;color:#faf9f5;border:1px solid #ffffff15}
@@ -1181,6 +1186,12 @@ function mountLanding(){
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('current',e.isIntersecting)},{rootMargin:'-12% 0px -18%'})
   all('.walk li,.tour article').forEach(el=>observer.observe(el))
+  const mobileImport=$('.mobileImport'), heroActions=$('.landActions')
+  if(mobileImport&&heroActions){
+   const ctaObserver=new IntersectionObserver(entries=>{mobileImport.hidden=entries[0].isIntersecting})
+   ctaObserver.observe(heroActions)
+   $('#welcome')._ctaObserver?.disconnect();$('#welcome')._ctaObserver=ctaObserver
+  }
 
  $('#welcome')._observer?.disconnect();$('#welcome')._observer=observer
  }
@@ -2457,7 +2468,7 @@ function instructions(){
  <li><b>Open the ZIP here</b><p>Choose one listener’s files together. You can also extract the ZIP and select JSON files. They stay on this device.</p></li></ol>`
 }
 function stopLanding(){
- disposeDisc?.();$('#welcome')._observer?.disconnect();stopSound();$('#welcome').replaceChildren()
+ disposeDisc?.();$('#welcome')._observer?.disconnect();$('#welcome')._ctaObserver?.disconnect();stopSound();$('#welcome').replaceChildren()
 }
 function welcomeMarkup(resume=false){
  return `<div class="intro">
@@ -2481,6 +2492,7 @@ function welcomeMarkup(resume=false){
  <section id="features" class="section"><div class="kicker">02 &nbsp; / &nbsp; Explore Audexify</div><h2>A closer <em>listen.</em></h2>
  <div class="tour">${[['timeline','Time machine','Revisit the tracks you played on a birthday or the month you found a new favourite.'],['queue','Smart queues','Type “my songs at 2am” and build a queue from recorded listening times.'],['studio','Creative studio','Design a recap of your top songs and artists. Export a story, a video or a listening receipt.']].map(([k,title,copy],i)=>`<article class="card"><div class="featureVisual f${i}">${figure(i)}</div><h3>${title}</h3><p>${copy}</p></article>`).join('')}</div>
  <div class="wrap">${btn('import','Upload Spotify data','up','btn primary')+btn(resume?'resume':'demo',resume?'Resume session':'Explore demo','play')}</div></section>
+ <div class="mobileImport" hidden>${btn('import','Upload Spotify data','up','btn primary')}</div>
  <footer class="section wrap">${brand}<small class="grow">Free to use · Independent of Spotify</small>${policyLinks()+btn('restore','Restore snapshot','','plain')+select('landingMotion',opts(['Calm','Immersive','Reduced']),config.intensity,'Motion')}</footer>`
  }
 const landingTitle=document.title
